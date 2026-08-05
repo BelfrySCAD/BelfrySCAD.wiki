@@ -101,9 +101,13 @@ All View shortcuts are **application-wide** — they act on whichever viewport h
 | ⇧ + scroll | Adjust field of view (1°–120°) |
 | ⌘ + click | Select the geometry under the cursor |
 | Trackpad click+drag | Orbit |
-| Trackpad two-finger scroll | Zoom (arrives as a wheel event) |
+| Two-finger scroll | Pan |
+| Pinch | Zoom |
+| Two-finger twist | Roll |
+| Two-finger double-tap | View All |
+| ⌘ + two-finger scroll | Zoom |
 
-There is no multi-touch gesture support — pinch, rotate and swipe do nothing. See [Viewport ▸ Trackpad](Viewport-and-Navigation#trackpad).
+See [Viewport ▸ Trackpad](Viewport-and-Navigation#trackpad).
 
 ### Editor
 

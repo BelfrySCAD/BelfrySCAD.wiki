@@ -18,17 +18,19 @@ One viewport is shared by every tab. It always shows the last render's result an
 
 ### Trackpad
 
-There is **no multi-touch gesture support**. A trackpad works only insofar as it produces ordinary mouse and wheel events:
-
-| Input | What actually happens |
+| Gesture | Action |
 |---|---|
-| Click and drag | Orbit — an ordinary mouse drag |
-| Two-finger scroll | **Zooms**, not pans — it arrives as a wheel event |
-| Pinch | **Nothing.** Pinch, rotate and swipe gestures are ignored entirely |
+| Click and drag | Orbit |
+| **Two-finger scroll** | Pan |
+| **Pinch** | Zoom, centred on the cursor |
+| **Two-finger twist** | Roll the view |
+| **Two-finger double-tap** | View All |
+| **⌘ + two-finger scroll** | Zoom |
+| ⇧ + two-finger scroll | Field of view |
 
-Scrolling also applies a fixed ±1% step per event regardless of how fast you scroll, so trackpad zoom feels slow compared to a mouse wheel.
+Two-finger scroll pans rather than zooms, matching the platform convention — use ⌘+scroll or a pinch to zoom.
 
-To pan, use a right-button drag.
+Unlike the mouse wheel's fixed step per notch, pinch zoom and two-finger pan are continuous and track your fingers 1:1.
 
 ### Turntable vs trackball
 
