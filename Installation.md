@@ -1,0 +1,122 @@
+# Installation
+
+BelfrySCAD requires **Python 3.12 or newer** and a GPU/driver supporting OpenGL 3.3 core profile.
+
+---
+
+## From source
+
+### With `uv` (recommended)
+
+```bash
+git clone https://github.com/BelfrySCAD/BelfrySCAD.git
+cd BelfrySCAD
+uv sync
+uv run belfryscad
+```
+
+### With `pip`
+
+```bash
+git clone https://github.com/BelfrySCAD/BelfrySCAD.git
+cd BelfrySCAD
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e .
+belfryscad
+```
+
+Opening a file directly:
+
+```bash
+belfryscad model.scad
+belfryscad a.scad b.scad c.scad     # one tab each
+```
+
+---
+
+## Dependencies
+
+Everything installs automatically. For reference:
+
+| Package | Role |
+|---|---|
+| `PySide6` | Qt UI |
+| `openscad_cpp_evaluator` | Parser and evaluator (C++ extension) |
+| `manifold3d` | CSG kernel |
+| `moderngl` | GPU rendering |
+| `numpy` | Mesh arrays |
+| `lib3mf` | 3MF export (not available on ARM64 — the 3MF option is hidden there) |
+| `keyring` | OS keychain storage for AI API keys |
+| `setproctitle`, `certifi` | Process naming, TLS roots |
+
+### Optional
+
+| Package | Enables |
+|---|---|
+| `Pillow` | `surface()` from PNG heightmaps |
+| `ezdxf` | `import()` of `.dxf` files |
+
+```bash
+pip install Pillow ezdxf
+```
+
+Neither is bundled. Without them, the corresponding feature reports a clear error naming the missing package.
+
+---
+
+## Building installers
+
+BelfrySCAD packages with [Briefcase](https://briefcase.readthedocs.io/).
+
+```bash
+# macOS (.dmg)
+uv run briefcase create macOS app
+uv run briefcase build macOS app
+uv run briefcase package macOS app --adhoc-sign
+
+# Windows (.msi)
+uv run briefcase create windows app
+uv run briefcase build windows app
+uv run briefcase package windows app
+
+# Linux (.AppImage)
+uv run briefcase create linux appimage
+uv run briefcase build linux appimage
+uv run briefcase package linux appimage
+```
+
+The macOS bundle registers `.scad` as a document type, so double-clicking a `.scad` file in Finder opens it in BelfrySCAD.
+
+---
+
+## Running the tests
+
+```bash
+uv run pytest
+```
+
+---
+
+## Where things live
+
+| | Path |
+|---|---|
+| OpenSCAD libraries | macOS/Windows: `~/Documents/OpenSCAD/libraries`<br>Linux: `~/.local/share/OpenSCAD/libraries` |
+| Preferences | `QSettings` under the `BelfrySCAD` organisation (macOS: `~/Library/Preferences`, Windows: registry, Linux: `~/.config`) |
+| AI API keys | The OS keychain — never in the settings file |
+| Library thumbnails cache | `~/.cache/BelfrySCAD/thumbnails` |
+
+The library path is the same one OpenSCAD itself uses, so an existing OpenSCAD installation's libraries are picked up with no extra work.
+
+---
+
+## Troubleshooting a fresh install
+
+**A black viewport.** The OpenGL 3.3 core context failed to initialise. On a remote desktop or a VM, check that hardware acceleration is enabled.
+
+**`ImportError` for `lib3mf` on Apple Silicon or ARM Linux.** Expected — `lib3mf` has no ARM64 wheel, and the 3MF export option is simply omitted. STL and OBJ are unaffected.
+
+**No fonts available to `text()`.** BelfrySCAD ships a default font; system fonts are resolved by name where the platform provides them.
+
+See [Troubleshooting](Troubleshooting) for more.

@@ -1,0 +1,111 @@
+# 2D Primitives
+
+2D shapes live in the XY plane. They can be combined with the same boolean and transform operations as solids, but a 2D shape and a 3D solid can never be mixed in one operation — booleans dispatch on the type of their children, and mixing them is an error.
+
+A 2D shape becomes a solid via [`linear_extrude`, `rotate_extrude` or `roof`](Language-2D-to-3D).
+
+---
+
+## `circle`
+
+```openscad
+circle(r = 1)
+circle(d = ...)
+```
+
+| Argument | Positional | Default | Meaning |
+|---|---|---|---|
+| `r` | 1st | `1` | Radius |
+| `d` | named only | — | Diameter; overrides `r` |
+
+```openscad
+circle(10);
+circle(d=20, $fn=64);
+circle(5, $fn=6);        // a hexagon
+```
+
+Low `$fn` values give regular polygons — `$fn=3` a triangle, `$fn=6` a hexagon, and so on.
+
+---
+
+## `square`
+
+```openscad
+square(size = 1, center = false)
+```
+
+| Argument | Positional | Default | Meaning |
+|---|---|---|---|
+| `size` | 1st | `1` | A number (a square) or `[x, y]` (a rectangle) |
+| `center` | 2nd | `false` | `true` centres on the origin |
+
+```openscad
+square(10);
+square([10, 20]);
+square([10, 20], center=true);
+```
+
+---
+
+## `polygon`
+
+```openscad
+polygon(points, paths = undef)
+```
+
+| Argument | Positional | Default | Meaning |
+|---|---|---|---|
+| `points` | 1st | — | List of `[x, y]` vertices |
+| `paths` | 2nd | `undef` | List of index lists, each a closed contour |
+
+With no `paths`, the points form one closed contour in order.
+
+```openscad
+polygon([[0,0], [10,0], [10,10], [0,10]]);
+
+// A square with a square hole
+polygon(
+    points = [[0,0],[20,0],[20,20],[0,20],  [5,5],[15,5],[15,15],[5,15]],
+    paths  = [[0,1,2,3], [4,5,6,7]]
+);
+```
+
+**Fill rule.** Polygons are filled with the even-odd rule, matching OpenSCAD: the interior is filled regardless of contour winding direction, and a contour nested inside another becomes a hole. This means clockwise-wound polygons — which some libraries produce, notably BOSL2's `teardrop2d()` — fill correctly rather than coming out empty.
+
+`convexity` is accepted and ignored; it is only a preview hint in OpenSCAD and BelfrySCAD has no preview mode.
+
+---
+
+## `text`
+
+```openscad
+text(text = "", size = 10, font = "", halign = "left", valign = "baseline", spacing = 1)
+```
+
+| Argument | Positional | Default | Meaning |
+|---|---|---|---|
+| `text` | 1st | `""` | The string to render |
+| `size` | 2nd | `10` | Nominal font size (em height, in mm) |
+| `font` | named only | `""` | Font specification, e.g. `"Liberation Sans:style=Bold"` |
+| `halign` | named only | `"left"` | `"left"`, `"center"`, `"right"` |
+| `valign` | named only | `"baseline"` | `"baseline"`, `"bottom"`, `"center"`, `"top"` |
+| `spacing` | named only | `1` | Letter-spacing multiplier |
+
+```openscad
+linear_extrude(2) text("BelfrySCAD", size=12, halign="center", valign="center");
+linear_extrude(2) text("Bold", font="Helvetica:style=Bold");
+```
+
+The result is an ordinary 2D shape — extrude it, offset it, subtract it, or use it as a boolean operand like any other.
+
+> **Not implemented.** The `direction`, `language` and `script` arguments of OpenSCAD's `text()` are not supported. Right-to-left and complex-script shaping are therefore unavailable.
+
+Use [`textmetrics()` and `fontmetrics()`](Language-Functions#font-functions) to measure text before laying it out.
+
+---
+
+## See also
+
+- [`offset()`](Language-Transformations#offset) — grow, shrink or round a 2D shape
+- [`projection()`](Language-2D-to-3D#projection) — flatten a solid back to 2D
+- [`import()`](Language-Other-Modules#import) — load SVG or DXF as a 2D shape

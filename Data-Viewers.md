@@ -1,0 +1,135 @@
+# Data Viewers
+
+Numbers in a table are hard to reason about. Data viewers show a list of points as a **path in 3D**, a mesh as a **shaded solid with pickable faces**, a matrix as a **transformed preview** — and, in editable mode, let you drag the geometry and write the result back into your source.
+
+---
+
+## Opening one
+
+There are two independent routes.
+
+### From the source (no render needed)
+
+Right-click a **numeric literal** in the editor:
+
+- **View as…** — List, VNF, Grid, Path, Region
+- **Edit as…** — Path, Grid, Matrix, Affine, VNF, Region
+
+This is purely lexical: it reads the bracketed literal straight out of the text, so it works with no render and no debug session. Anything containing an identifier, a call or a range is skipped.
+
+Each shape is matched **independently**, walking outward from your click. So clicking inside a grid row offers *Edit as Path* (that row) **and** *Edit as Grid* (the whole structure) — you pick which level you meant.
+
+### From a value
+
+Right-click a variable in the [Debugger](Debugger)'s variable panel, a variable in the editor while paused, or a value in the [Console](User-Interface#console) that came from `echo()` or a stepped-over return, then choose **View 'name'…**.
+
+---
+
+## The viewers
+
+| Viewer | Shape | Editable |
+|---|---|---|
+| **ListViewer** | Any list or object | no |
+| **PathViewer** | A sequence of 2D or 3D points | yes |
+| **GridViewer** | A list of lists of points | yes |
+| **RegionViewer** | A list of closed paths | yes |
+| **VNFViewer** | `[vertices, faces]` | yes |
+| **MatrixViewer** | A square matrix | yes |
+| **AffineMatrixViewer** | A 4×4 / 4×3 transform | yes |
+| **ProfileViewer** | Profiling results — see [Rendering](Rendering#profiling) | no |
+
+Every 3D viewer embeds the **same viewport** the main window uses. Perspective/orthographic, stereo, spin, axes, edges, scale markers, crosshairs, view presets and cursor-centred zoom all work, and the View-menu shortcuts (⌘0–⌘9, ⌘1–⌘3, ⇧⌘V) act on whichever viewer has focus.
+
+Dialogs are non-modal — leave several open side by side.
+
+---
+
+## Selecting and viewing
+
+Selected vertices blink red/white as dodecahedron markers, sized to stay about 12 px on screen regardless of zoom or projection. Hovering one shows its index and coordinates.
+
+Table and viewport selection stay in sync in both directions.
+
+| Click | |
+|---|---|
+| Plain click a marker | Replace the selection with that vertex |
+| ⇧ + click | Add it to the selection |
+| ⌘ + click | Toggle its membership |
+| Click blank space | Clear the selection |
+
+**Show Vertices** (in VNFViewer) draws every unselected vertex too — off by default, since a mesh can have a great many.
+
+2D data opens in a locked top-down orthographic view with orbiting disabled; 3D data opens in perspective orbit. Panning and zooming work in both.
+
+---
+
+## Editing
+
+Opened via **Edit as…**, a viewer gains Save and Cancel.
+
+- Type into a table cell — invalid input reverts, the 3D preview updates live.
+- **⌘ + drag a vertex** in the viewport to move it. A bottom overlay shows the plane you're constrained to (`Plane: XY`), chosen automatically as the two axes most perpendicular to your view — the third can't be controlled by a 2D mouse anyway.
+- **Arrow keys** nudge every selected vertex, snapping to one axis at a time so a press always reads as one changed coordinate. Default step 1.0; **⌘** gives 0.1, **⇧** gives 10.
+- **Reset to Original** restores the value you opened with. Matrix viewers also offer **Reset to Identity**.
+- **⌘Z / ⇧⌘Z** undo within the dialog. A whole drag or nudge gesture is one undo step, not one per frame.
+
+**Save** writes the edited value back to that exact source span and triggers a render, as one undo step on the main editor's stack. **Cancel** discards everything. Nothing is written until you press Save.
+
+While an editor is open the parent source is locked read-only, so the span it's tracking can't move underneath it.
+
+The saved value is pretty-printed with the same formatter the rest of the app uses — line-wrapped past 80 columns, not dumped as one long line.
+
+---
+
+## PathViewer
+
+Beyond vertex editing:
+
+- **Close Path** connects the last vertex back to the first.
+- **Bezier** interprets the points as cubic segments — every 4 points form one segment (P0, C1, C2, P3), sharing endpoints. Open paths need 3k+1 points, closed paths 3k. Each curve tessellates to 32 segments.
+- **Right-click a line segment ▸ Add Vertex** inserts a point exactly where you clicked.
+- **Right-click a vertex ▸ Delete Vertex**, or select and press Delete/Backspace. It refuses to drop below two points.
+
+### Bezier node types
+
+In Bezier mode, right-click an on-curve point for **Bezier Node Type**:
+
+| Type | Effect on the opposite handle |
+|---|---|
+| **Disjointed** | Independent — a corner or cusp |
+| **Same Angle** | Mirrors direction, keeps its own length — continuous tangent |
+| **Symmetric** | Mirrors direction *and* length — fully smooth |
+
+Types are detected automatically from the existing handle geometry when you switch Bezier on, and **choosing one snaps both handles into line with it immediately**. They are a viewer-only concept — an OpenSCAD path is a plain point list with nowhere to record them, so they aren't saved.
+
+---
+
+## VNFViewer
+
+A splitter with the mesh on the left and **Vertices** / **Faces** tabs on the right. Backfaces are drawn magenta, which makes an inverted face obvious at a glance.
+
+- **Click a face** in the viewport to select it — it highlights green and its vertices are selected. Click a vertex and the vertex wins; faces are the fallback.
+- **Vertices tab**: `+` duplicates a vertex at a nearby free position; `−` (or Delete) removes the selected ones, **cascade-deleting** any face that referenced them and renumbering the survivors.
+- **Faces tab**: **Add Face** is enabled with exactly three vertices selected and appends them in ascending order. Right-click a face — in the table or in the viewport — for **Delete Face** and **Reverse Face**.
+
+Winding isn't inferred from geometry, so a new face may come out backwards. Reverse it if the magenta backface is showing.
+
+---
+
+## GridViewer and RegionViewer
+
+**GridViewer** handles a list of lists of points — a surface control net, a set of profile rings. **RegionViewer** handles a list of closed paths, the shape `import()` returns for SVG and DXF, and what `polygon(paths=…)` describes. Both use the same selection, dragging, nudging and add/delete conventions as PathViewer, with the table showing one row or path at a time.
+
+---
+
+## Matrix viewers
+
+**MatrixViewer** shows a square matrix; **AffineMatrixViewer** shows a 4×4 or 4×3 transform with a live preview of what it does to a reference object. Both are editable with Save/Cancel and offer **Reset to Identity** alongside **Reset to Original**.
+
+Since `multmatrix()` is otherwise a wall of sixteen numbers, this is by far the quickest way to work out whether a hand-written transform does what you meant.
+
+---
+
+## Colours
+
+Marker colour for unselected vertices comes from the active [colour theme](Preferences#color-themes), which every viewer picks up on open — including the theme and field of view of the main window, so a viewer never looks jarringly different from the main viewport.

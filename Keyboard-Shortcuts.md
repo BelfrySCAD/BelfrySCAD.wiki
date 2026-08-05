@@ -1,0 +1,123 @@
+# Keyboard Shortcuts
+
+Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ → Alt**.
+
+---
+
+## File
+
+| Key | Action |
+|---|---|
+| ⌘N | New |
+| ⌘O | Open |
+| ⌘W | Close tab |
+| ⌘S | Save (also renders) |
+| ⇧⌘S | Save As |
+| ⌘Q | Quit |
+
+## Edit
+
+| Key | Action |
+|---|---|
+| ⌘Z / ⇧⌘Z | Undo / Redo |
+| ⌘X / ⌘C / ⌘V | Cut / Copy / Paste |
+| ⌘A | Select All |
+| Tab / ⇧Tab | Indent / Undent line or selection |
+| ⌃/ | Comment |
+| ⌃⇧/ | Uncomment |
+| ⌘F | Find |
+| ⌘H | Find & Replace |
+| ⌘, | Preferences |
+| ⌘+ / ⌘− | Increase / decrease editor font size |
+
+### Inside the Find bar
+
+| Key | Action |
+|---|---|
+| Enter | Next match |
+| ⇧Enter | Previous match |
+| Escape | Close and return focus to the editor |
+
+## Design
+
+| Key | Action |
+|---|---|
+| **F6** | Render |
+| **⇧F6** | Debug |
+| **F7** | Animate |
+| Escape | Cancel an in-progress render |
+
+## View
+
+| Key | Action |
+|---|---|
+| ⌘0 | Isometric |
+| ⌘4 / ⌘5 | Top / Bottom |
+| ⌘6 / ⌘7 | Left / Right |
+| ⌘8 / ⌘9 | Front / Back |
+| ⇧⌘V | View All (fit to window) |
+| ⌘] / ⌘[ | Zoom In / Out |
+| ⌘1 | Toggle Show Edges |
+| ⌘2 | Toggle Show Axes |
+| ⌘3 | Toggle Show Crosshairs |
+| ⌃⌘1 | Toggle Spin |
+| ⌃⌘2 | Toggle Perspective |
+| ⌃⌘3 | Toggle Stereo (Cross-eye) |
+
+All View shortcuts are **application-wide** — they act on whichever viewport has focus, including one embedded in a [data viewer](Data-Viewers) dialog.
+
+## Debugger
+
+| Key | Action |
+|---|---|
+| **F5** | Continue / Pause |
+| **F10** | Step Over |
+| **F11** | Step Into |
+| **⌃F11** | Step to Child |
+| **⇧F11** | Step Out |
+| ⇧⌘F5 | Restart |
+| ⇧F5 | Stop |
+
+## Window
+
+| Key | Action |
+|---|---|
+| ⌘M | Minimize |
+| ⇧⌘N | New Window |
+
+---
+
+## Mouse
+
+### Viewport
+
+| Input | Action |
+|---|---|
+| Left drag | Orbit (turntable — world Z stays up) |
+| ⇧ + left drag | Orbit (trackball — free tumble; grab the outer 20% to roll) |
+| ⌥ + left drag | Rotate the lighting |
+| Right drag | Pan |
+| Scroll | Zoom toward the cursor |
+| ⇧ + scroll | Adjust field of view (1°–120°) |
+| ⌘ + click | Select the geometry under the cursor |
+| Trackpad drag | Orbit |
+| Two-finger scroll | Pan |
+| Pinch | Zoom |
+
+### Editor
+
+| Input | Action |
+|---|---|
+| Click the gutter | Toggle a breakpoint |
+| Click a fold marker | Fold / unfold |
+| Right-click an identifier | Go to Definition, and — while paused — Print / View value |
+| Right-click a numeric literal | View as… / Edit as… (list, path, grid, matrix, VNF, region) |
+
+### Completion popup
+
+| Key | Action |
+|---|---|
+| Enter or Tab | Accept |
+| Escape | Dismiss |
+
+The popup appears after two identifier characters. Tab only indents when the popup is *not* showing.

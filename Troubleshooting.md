@@ -1,0 +1,165 @@
+# Troubleshooting
+
+---
+
+## Nothing happens when I edit the code
+
+**There is no live preview.** Press **F6** to render. See [Rendering](Rendering).
+
+---
+
+## The viewport is blank
+
+- Nothing rendered yet — press **F6**.
+- The model rendered but is off-screen — press **⇧⌘V** (View All).
+- The model produced no geometry — check the [Console](User-Interface#console), which reports it explicitly.
+- Everything is disabled with `*`, or backgrounded with `%`. Search your source for stray [modifier characters](Language-Modifier-Characters).
+- A black viewport on first launch means the OpenGL 3.3 core context failed. Check hardware acceleration, especially on a VM or remote desktop.
+
+---
+
+## The viewport shows an old model
+
+That's the design — the viewport holds the last successful render while your source is invalid or unrendered. Check the console for a parse or evaluation error.
+
+---
+
+## Part of my model is missing
+
+In roughly descending order of likelihood:
+
+1. **A stray modifier character.** `*` disables, `%` backgrounds, `!` hides everything *else*. All easy to leave behind.
+2. **A body failed to build a valid manifold** — self-intersecting, open, or inconsistently wound. Invalid operands are dropped rather than poisoning the whole boolean, with the reason in the console.
+3. **An empty operand.** `intersection()` with any empty child is empty; `difference()` with an empty *first* operand is empty. This is correct set semantics, and usually means an earlier statement produced nothing.
+4. **A `difference()` operand-order mistake.** The first top-level statement is the positive; everything after subtracts. Adding a statement in the wrong place silently turns your part into a cutter.
+
+**Design ▸ Dump CSG Tree to Console** shows exactly what the evaluator built, which settles most of these in seconds.
+
+---
+
+## My variable has the wrong value
+
+Read the assignment rules again — this is the most common OpenSCAD surprise:
+
+```openscad
+x = 1;
+echo(x);   // 2
+x = 2;
+```
+
+Within a scope, **the last assignment wins regardless of position**. Assignments are not sequential statements. If you need sequential behaviour, use `let()` or module parameters. See [Syntax ▸ Variables](Language-Syntax#variables).
+
+---
+
+## `WARNING: Ignoring unknown function 'is_range'`
+
+`is_range`, `is_nan` and `is_finite` are **not** language builtins despite the naming — they're BOSL2 functions. Add `include <BOSL2/std.scad>`.
+
+The same warning for any other name means the defining file wasn't included, or was `use`d where `include` was needed.
+
+---
+
+## A cone came out as a cylinder
+
+```openscad
+cylinder(10, 5, 2);          // straight cylinder, r = 5 — positional r2 is ignored
+cylinder(h=10, r1=5, r2=2);  // correct
+```
+
+Only `h` and `r` are positional. Use named arguments. Same story for `resize(auto=…)` (not implemented) and `offset(2)` (needs `r=` or `delta=`). See [3D Primitives](Language-3D-Primitives#cylinder) and [Transformations](Language-Transformations).
+
+---
+
+## A misspelled variable produced plausible geometry
+
+Single-argument numeric functions currently treat `undef` as `0` instead of returning `undef`, so `cos(widht)` quietly gives `1` rather than an obvious failure. `echo()` the variable itself — `is_undef()` on the *input* still tells the truth. See [Functions ▸ Behaviour with wrong types](Language-Functions#behaviour-with-wrong-types).
+
+---
+
+## Renders are slow
+
+1. **Profile it.** Design ▸ Render with Profiling shows per-call-site timing. Guessing is usually wrong.
+2. **`minkowski()`** costs rise steeply with the sweeping shape's facet count. Keep its `$fn` low; use `offset(r=…)` for 2D rounding.
+3. **Use `$fa`/`$fs`, not `$fn`.** `$fn` is size-blind, so tiny features get as many facets as huge ones.
+4. **Seed `rands()`.** Without a seed nothing depending on it can ever be cached.
+5. **Group before subtracting.** One `union()` then one `difference()` usually beats subtracting from each part.
+
+Press **Escape** to cancel a render that's taking too long.
+
+---
+
+## `text()` renders nothing, or the wrong font
+
+- The font name must match what the platform reports. Try `fontmetrics(font="…").font` to see what actually resolved.
+- `direction`, `language` and `script` are **not implemented**, so right-to-left and complex scripts won't shape correctly.
+
+---
+
+## `import()` or `surface()` fails
+
+| Message | Fix |
+|---|---|
+| Missing `ezdxf` | `pip install ezdxf` — required for `.dxf` |
+| Missing Pillow | `pip install Pillow` — required for PNG heightmaps |
+| `.json returns data, not geometry` | Use it as an expression: `data = import("f.json");` |
+| An STL loads as non-manifold | The file itself is open or self-intersecting. Repair it upstream |
+
+Paths resolve relative to the `.scad` file, not the working directory.
+
+---
+
+## 3MF export isn't offered
+
+`lib3mf` has no ARM64 wheel, so 3MF is unavailable on Apple Silicon and ARM Linux. STL and OBJ are unaffected.
+
+---
+
+## Go to Definition says to render first
+
+It uses the scope table built during evaluation. Press **F6** once; after that it works.
+
+---
+
+## I can't edit a library file
+
+Files under the library directory open read-only — the tab shows `(ro)` — so following a definition into BOSL2 can't become an accidental edit. Untick **Edit ▸ Read Only** if you really do mean to edit it.
+
+---
+
+## The AI pane looks hung
+
+Watch the elapsed-seconds counter on the activity line. A local model can take a minute or more before its first token; that's slow, not stuck.
+
+If it errors instead:
+
+| Symptom | Cause |
+|---|---|
+| `does not support tools`, or a Jinja template traceback | The model lacks the `tools` capability. Pick another — the pane always sends tools |
+| 404 naming the URL | Wrong base URL. For Ollama use `http://localhost:11434` |
+| 401 / 403 | API key problem |
+| It answers in prose instead of acting | Some small tool-capable models do this. Try a larger one |
+
+---
+
+## The camera keeps jumping back while debugging
+
+It shouldn't — only a script that **assigns** `$vpt`/`$vpr`/`$vpd`/`$vpf` moves the camera. If yours does and you'd rather it didn't, comment out the assignment.
+
+---
+
+## My layout is broken
+
+Drag docks back where you want them; the layout saves on quit. Panes can also be re-shown from the **View** menu if one has been closed.
+
+---
+
+## Something looks like a real bug
+
+Useful things to include in a report:
+
+- The output of `belfryscad --info`
+- The smallest `.scad` file that reproduces it
+- The console output
+- For a geometry difference, what real OpenSCAD produces for the same file
+
+[github.com/BelfrySCAD/BelfrySCAD/issues](https://github.com/BelfrySCAD/BelfrySCAD/issues)

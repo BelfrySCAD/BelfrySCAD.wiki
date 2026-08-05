@@ -1,0 +1,297 @@
+# Built-in Functions
+
+Functions return values. They can appear anywhere an expression can.
+
+---
+
+## Mathematical
+
+| Function | Result |
+|---|---|
+| `abs(x)` | Absolute value |
+| `sign(x)` | `-1`, `0` or `1` |
+| `ceil(x)` | Smallest integer ≥ x |
+| `floor(x)` | Largest integer ≤ x |
+| `round(x)` | Nearest integer; halves round away from zero |
+| `sqrt(x)` | Square root; `nan` for negative x |
+| `ln(x)` | Natural logarithm |
+| `log(x)` | Base-10 logarithm |
+| `exp(x)` | e<sup>x</sup> |
+| `pow(b, e)` | b<sup>e</sup> — same as the `^` operator |
+| `min(a, b, …)` / `min(list)` | Smallest value |
+| `max(a, b, …)` / `max(list)` | Largest value |
+| `norm(v)` | Euclidean length of a vector |
+| `cross(a, b)` | Cross product of two 3-vectors (or the scalar 2D cross of two 2-vectors) |
+
+```openscad
+echo(round(2.5));          // 3
+echo(round(-2.5));         // -3
+echo(pow(2, 10));          // 1024
+echo(2 ^ 10);              // 1024
+echo(norm([3, 4]));        // 5
+echo(cross([1,0,0], [0,1,0]));   // [0, 0, 1]
+echo(max([4, 9, 2]));      // 9
+```
+
+### Trigonometry
+
+All angles are in **degrees**.
+
+| Function | Result |
+|---|---|
+| `sin(a)` `cos(a)` `tan(a)` | Standard trig |
+| `asin(x)` `acos(x)` | Inverse; `nan` outside −1…1 |
+| `atan(x)` | Inverse tangent, −90…90 |
+| `atan2(y, x)` | Inverse tangent using both signs, −180…180 |
+
+```openscad
+echo(sin(30));             // 0.5
+echo(atan2(1, 1));         // 45
+for (a = [0:15:345]) rotate([0,0,a]) translate([20,0,0]) cylinder(h=5, r=2);
+```
+
+Exact values are returned at multiples of 90°, so `cos(90)` is exactly `0` rather than a tiny float residue.
+
+### `rands`
+
+```openscad
+rands(min_value, max_value, value_count, seed = undef)
+```
+
+Returns a list of `value_count` pseudo-random numbers in `[min_value, max_value)`. Passing the same `seed` gives the same sequence, which is what you want for a reproducible model.
+
+```openscad
+pts = rands(0, 100, 20, 42);
+for (i = [0:2:18]) translate([pts[i], pts[i+1], 0]) cylinder(h=5, r=1);
+```
+
+Without a `seed`, results differ on every render — the model is no longer deterministic, and the render cache cannot reuse anything that depends on it.
+
+### `lookup`
+
+```openscad
+lookup(key, table)
+```
+
+Linearly interpolates `key` into a table of `[key, value]` pairs. Keys outside the table clamp to the nearest end.
+
+```openscad
+profile = [[0, 5], [10, 8], [20, 2]];
+echo(lookup( 5, profile));    // 6.5
+echo(lookup(99, profile));    // 2
+```
+
+---
+
+## Strings and lists
+
+| Function | Result |
+|---|---|
+| `str(a, b, …)` | Concatenates every argument into one string |
+| `len(x)` | Length of a string or list; `undef` for a number |
+| `concat(a, b, …)` | Concatenates lists, splicing one level; non-lists are appended as single elements |
+| `chr(n)` / `chr(list)` | Unicode code point(s) → string |
+| `ord(s)` | First character of a string → code point |
+| `search(match, table, num_returns = 1, index = 0)` | Index search |
+
+```openscad
+echo(str("width is ", 10, "mm"));      // "width is 10mm"
+echo(len("hello"));                    // 5
+echo(len([1,2,3]));                    // 3
+echo(concat([1,2], [3,4], 5));         // [1, 2, 3, 4, 5]
+echo(chr(65));                         // "A"
+echo(chr([72, 105]));                  // "Hi"
+echo(ord("A"));                        // 65
+```
+
+`chr()` skips non-finite or `undef` elements inside a list argument rather than failing the whole call, and returns `""` for a non-finite scalar.
+
+### `search`
+
+```openscad
+echo(search("b", "abcabc"));                    // [1]
+echo(search("b", "abcabc", 0));                 // [[1, 4]]   — 0 = all matches
+echo(search(3, [[1,"a"],[2,"b"],[3,"c"]]));     // [2]
+```
+
+`num_returns = 0` returns every match instead of just the first. `index` selects which element of each table row is compared.
+
+---
+
+## Type checks
+
+| Function | True when |
+|---|---|
+| `is_undef(x)` | `x` is `undef` |
+| `is_bool(x)` | `x` is `true` or `false` |
+| `is_num(x)` | `x` is a number |
+| `is_string(x)` | `x` is a string |
+| `is_list(x)` | `x` is a list or vector |
+| `is_function(x)` | `x` is a function *literal* value |
+| `is_object(x)` | `x` is an object |
+
+```openscad
+module part(size) {
+    assert(is_num(size) || is_list(size), "size must be a number or a vector");
+    // ...
+}
+```
+
+Two things to know:
+
+- **`is_num(nan)` is `false`**, even though `nan` is numerically a float. `inf` and `-inf` both pass. This matches OpenSCAD.
+- **`is_function(f)` is `false` for a named function** `f` declared with `function f(x) = …`. Only values created by a function literal (`g = function (x) …`) satisfy it.
+
+### Not built in
+
+`is_range`, `is_nan` and `is_finite` **are not builtins**, despite the naming. They are ordinary functions defined by BOSL2's `utility.scad`. Without BOSL2 included, calling them warns `Ignoring unknown function '...'` and evaluates to `undef` — exactly as in OpenSCAD.
+
+---
+
+## Objects
+
+An object is a keyed container, comparable to a dictionary.
+
+| Function | Result |
+|---|---|
+| `object(k = v, …)` | Creates an object |
+| `is_object(x)` | Type check |
+| `has_key(obj, key)` | `true` if the string `key` exists; `undef` if `obj` is not an object |
+
+```openscad
+cfg = object(width = 20, height = 10, name = "plate");
+
+echo(cfg.width);              // 20
+echo(cfg["height"]);          // 10
+echo(has_key(cfg, "name"));   // true
+
+for (k = cfg) echo(k, cfg[k]);   // iterating an object yields its keys
+```
+
+Objects are also what [`import()` produces from a `.json` file](Language-Other-Modules#import), so external configuration drops straight into a model:
+
+```openscad
+cfg = import("dimensions.json");
+cube([cfg.x, cfg.y, cfg.z]);
+```
+
+> Objects are an experimental feature in OpenSCAD (`--enable=object-function`). They are always available in BelfrySCAD.
+
+---
+
+## Font functions
+
+### `textmetrics`
+
+```openscad
+textmetrics(text, size = 10, font = "", halign = "left", valign = "baseline", spacing = 1)
+```
+
+Measures a string laid out with the same arguments as [`text()`](Language-2D-Primitives#text). Returns an object:
+
+| Key | Meaning |
+|---|---|
+| `position` | `[x, y]` of the lower-left corner of the inked area |
+| `size` | `[width, height]` of the inked area |
+| `ascent` | Highest inked point above the baseline |
+| `descent` | Lowest inked point below the baseline (negative) |
+| `offset` | `[x, y]` shift applied by `halign` / `valign` |
+| `advance` | `[x, 0]` — total pen advance, including side bearings |
+
+```openscad
+m = textmetrics("BelfrySCAD", size=12);
+// A plate sized to fit the text, with a 3 mm margin
+linear_extrude(2) translate(m.position - [3,3]) square(m.size + [6,6]);
+linear_extrude(3) text("BelfrySCAD", size=12);
+```
+
+Note `size` (ink extent) differs from `advance` (layout width) — use `advance` to position the *next* string, and `size` to draw a box around this one.
+
+### `fontmetrics`
+
+```openscad
+fontmetrics(size = 10, font = "")
+```
+
+Returns an object describing the font itself:
+
+| Key | Meaning |
+|---|---|
+| `nominal` | `{ ascent, descent }` from the font's declared metrics |
+| `max` | `{ ascent, descent }` from the font's actual glyph bounding box |
+| `interline` | Recommended baseline-to-baseline distance |
+| `font` | `{ family, style }` of the font actually resolved |
+
+```openscad
+fm = fontmetrics(size=10);
+for (i = [0:2])
+    translate([0, -i * fm.interline, 0])
+        linear_extrude(1) text(lines[i], size=10);
+```
+
+---
+
+## Other
+
+| Function | Result |
+|---|---|
+| `version()` | Version as `[year, month, day]` |
+| `version_num()` | Version as a single number |
+| `parent_module(n)` | Name of the module `n` levels up the call stack |
+| `PI` | 3.14159… (a constant, not a function) |
+
+```openscad
+echo(version());
+echo(PI);
+module a() { b(); }
+module b() { echo(parent_module(1)); }    // "a"
+```
+
+See also `$parent_modules` in [Special Variables](Language-Special-Variables).
+
+---
+
+## Behaviour with wrong types
+
+Passing something non-numeric to a numeric function never fails the render. What it produces depends on the function.
+
+**Booleans are rejected** — they yield `undef`, matching OpenSCAD. Without this, `true` would silently behave as `1` in every numeric context.
+
+```openscad
+echo(abs(true));        // undef
+echo(max(true, 1));     // undef
+```
+
+**`max`, `min`, `norm`, `cross`, `len`, `concat`, `chr` and `ord` yield `undef`** for `undef`, string or list input, matching OpenSCAD. So do the arithmetic operators (`1 + undef` is `undef`).
+
+> ### ⚠ Single-argument numeric functions coerce instead of rejecting
+>
+> `abs` `sign` `ceil` `floor` `round` `sqrt` `ln` `log` `exp` `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `pow` `lookup` currently treat `undef`, a string or a list as **`0`**, where OpenSCAD warns and returns `undef`:
+>
+> ```openscad
+> echo(abs(undef));       // BelfrySCAD: 0        OpenSCAD: undef (+ warning)
+> echo(sqrt("hi"));       // BelfrySCAD: 0        OpenSCAD: undef (+ warning)
+> echo(cos(undef));       // BelfrySCAD: 1        OpenSCAD: undef (+ warning)
+> echo(ln(undef));        // BelfrySCAD: -inf     OpenSCAD: undef (+ warning)
+> echo(acos([1,2]));      // BelfrySCAD: 90       OpenSCAD: undef (+ warning)
+> ```
+>
+> The practical consequence: a misspelled variable inside a trig or rounding call produces plausible-looking geometry instead of an obvious `undef`. If a model comes out subtly wrong, `echo()` the suspect variable directly — `is_undef()` on the *input* still tells the truth even when the function's output does not.
+
+## Behaviour with `nan` and `inf`
+
+Non-finite numeric input follows OpenSCAD exactly:
+
+| Expression | Result |
+|---|---|
+| `sqrt(-1)`, `ln(-1)`, `asin(2)` | `nan` |
+| `ceil(inf)`, `floor(nan)` | passes the value through |
+| `pow(0, -1)` | `inf` |
+| `pow(-8, 0.5)` | `nan` |
+| `sin(inf)` | `nan` |
+| `max(0/0, 1)` | `nan` |
+| `max(1, 0/0)` | `1` |
+
+The last two are position-dependent because `nan` never compares greater or less than anything — a quirk inherited from OpenSCAD, not a design choice. Don't rely on it.
+
+`cross()` returns `undef` if any component of either input is `nan` or `inf`, rather than producing a partly-`nan` vector.

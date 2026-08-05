@@ -1,0 +1,159 @@
+# User Interface
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│ [New][Open][Export] │ [Undo][Redo] │ [Render][Debug][Animate] │ [T][R][S] │  toolbar
+├──────────────────────────────────────────────────────────────────────────┤
+│ [file1 ×][file2 ×][file3 ×]                                              │  tab bar
+├──────────────────────┬─────────────────────────────┬─────────────────────┤
+│                      │                             │      Debugger       │
+│                      │      3D Viewport     [cube] ├─────────────────────┤
+│     Code Editor      │      (central widget)       │ Animate│Cust│AI Chat│
+│                      │                             │      (tabbed)       │
+│                      ├─────────────────────────────┤                     │
+│                      │  Console                    │                     │
+├──────────────────────┴─────────────────────────────┴─────────────────────┤
+│ Viewport: translate=[…] rotate=[…] dist=… FoV=…   (1024 × 768)    0 FPS  │  status bar
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+Everything except the viewport is a dock — drag any pane to another edge, float it, or tab it with another. Your layout is saved and restored between sessions.
+
+---
+
+## Panes
+
+| Pane | Default | Toggle |
+|---|---|---|
+| **Code Editor** | visible, left | View ▸ Show Editor |
+| **3D Viewport** | always visible (central) | — |
+| **Console** | visible, bottom | View ▸ Show Console |
+| **Debugger** | visible, right top | View ▸ Show Debugger |
+| **Animate** | hidden, right bottom | View ▸ Show Animate, or **F7** |
+| **Customizer** | hidden, right bottom | View ▸ Show Customizer |
+| **AI Chat** | hidden, right bottom | View ▸ Show AI Chat |
+
+Animate, Customizer and AI Chat share one tabbed dock.
+
+### Viewport
+
+One viewport, shared by every tab — it always shows the result of the last render, whichever file that was. It does not change when you switch tabs; it changes when you render.
+
+A **view cube** in the corner sets the view angle by clicking a face. A small **perspective/orthographic button** in the upper-left toggles projection and always shows the current mode.
+
+See [Viewport and Navigation](Viewport-and-Navigation).
+
+### Console
+
+One running log per window (not per tab). It shows:
+
+- parse and evaluation errors, with file, line and column
+- `echo()` output
+- the bounding box and camera position after each render
+- library install/update progress
+
+Multi-line entries are **collapsible** — click the `▼` to fold a long block.
+
+Right-clicking a value that came from `echo()` or from the debugger offers **View 'name'…**, which opens the appropriate [data viewer](Data-Viewers). Values keep their structure in the console, so a list of points can be opened as a 3D path rather than read as text.
+
+**Clear Console** is in the right-click menu.
+
+### Status bar
+
+| Field | Meaning |
+|---|---|
+| `translate=[…]` | `$vpt` — camera target |
+| `rotate=[…]` | `$vpr` — camera rotation (the middle component is roll) |
+| `dist=…` | `$vpd` — camera distance |
+| `FoV=…` | `$vpf` — field of view, default 22.5° |
+| `(W × H)` | Viewport size in logical pixels |
+| `FPS` | Frame rate |
+
+Right-click any of the four camera fields for **Copy $vp\*** (that one) or **Copy all $vp\* values** (all four, as pasteable OpenSCAD assignments). Handy for pinning a camera angle into a script or a `--camera` CLI argument.
+
+---
+
+## Menus
+
+### File
+
+| Item | |
+|---|---|
+| New | ⌘N |
+| Open… | ⌘O |
+| Open Recent ▸ | stale entries are pruned automatically; **Clear Menu** at the bottom |
+| Close | ⌘W |
+| Save | ⌘S — also triggers a render |
+| Save As… | ⇧⌘S |
+| Export… | STL / OBJ / 3MF — see [Exporting](Exporting) |
+| Quit | ⌘Q — prompts per modified tab |
+
+### Edit
+
+Undo, Redo, Cut, Copy, Paste, Select All, then:
+
+| Item | |
+|---|---|
+| Expand / Contract Selection | grow or shrink the selection by syntactic unit |
+| Indent / Undent | Tab / ⇧Tab |
+| Comment / Uncomment | ⌃/ and ⌃⇧/ |
+| Find… / Find & Replace… | ⌘F / ⌘H |
+| Word Wrap | checkable, persisted |
+| Read Only | checkable — reflects and overrides the current tab's state |
+| Preferences… | ⌘, (in the application menu on macOS) |
+
+### Design
+
+| Item | |
+|---|---|
+| Render | **F6** |
+| Render with Profiling | per-call-site timing for one render |
+| Show Profile Report… | opens the last profiling result |
+| Dump CSG Tree to Console | the resolved CSG tree, as text |
+| Flush Caches | discards the geometry cache — for benchmarking, or if you suspect a stale result |
+| Insert Primitive ▸ | Cube, Sphere, Cylinder, Cone |
+| Boolean Operation ▸ | Union, Difference, Intersection |
+| Use Library ▸ | inserts the include line for an installed library |
+| Manage Libraries… | see [Libraries](Libraries) |
+
+### View
+
+Pane toggles (above), then:
+
+| Group | Items |
+|---|---|
+| View presets | Top ⌘4, Bottom ⌘5, Left ⌘6, Right ⌘7, Front ⌘8, Back ⌘9, Isometric ⌘0, View All ⇧⌘V |
+| Zoom | Zoom In ⌘], Zoom Out ⌘[ |
+| Modes | Spin ⌃⌘1, Perspective ⌃⌘2, Stereo (Cross-eye) ⌃⌘3 |
+| Display | Show Edges ⌘1, Show Axes ⌘2, Show Scale Markers, Show Crosshairs ⌘3 |
+
+These shortcuts are application-wide: they work while a [data viewer](Data-Viewers) dialog has focus, driving *that* dialog's viewport.
+
+### Window
+
+Minimize ⌘M, Zoom, New Window ⇧⌘N, Open in New Window…, Move Tab to New Window, Bring All to Front.
+
+Multiple windows stay in sync: the same file open in two windows shares its text as you type, including unsaved changes.
+
+---
+
+## Toolbar
+
+New · Open · Export | Undo · Redo | Render · Debug · Animate | **T** · **R** · **S**
+
+The last three are the [transform gizmo](Viewport-and-Navigation#transform-gizmos) tools — Translate, Rotate, Scale — enabled once geometry is selected.
+
+Hide the toolbar or the tab bar independently from the View menu.
+
+---
+
+## Tabs
+
+The tab bar spans the full window width, independently of how wide the editor dock is, so it stays usable with many files open.
+
+- Drag to reorder.
+- A modified tab is marked `*`; a read-only tab (a library file) is marked `(ro)`.
+- Opening a file while the only tab is an empty untitled one replaces it rather than adding a second.
+- **Window ▸ Move Tab to New Window** tears a tab off.
+
+Files open by: **File ▸ Open**, Recent Files, drag-and-drop onto the window, double-click in Finder (macOS), or as command-line arguments.

@@ -1,0 +1,123 @@
+# 2D to 3D
+
+Turning 2D shapes into solids, and solids back into 2D shapes.
+
+---
+
+## `linear_extrude`
+
+```openscad
+linear_extrude(height = 1, center = false, twist = 0, slices = 0, scale = 1)
+```
+
+| Argument | Positional | Default | Meaning |
+|---|---|---|---|
+| `height` | 1st | `1` | Extrusion height along Z |
+| `center` | named only | `false` | `true` centres on Z |
+| `twist` | named only | `0` | Total rotation in degrees from bottom to top |
+| `slices` | named only | auto | Number of intermediate layers; raise for smoother twists |
+| `scale` | named only | `1` | Top-face scale — a number or `[x, y]` |
+
+```openscad
+linear_extrude(10) square(20, center=true);
+linear_extrude(height=10, center=true) circle(5);
+linear_extrude(height=30, twist=180, slices=60) square([10,2], center=true);
+linear_extrude(height=20, scale=0)   square(10, center=true);   // pyramid
+linear_extrude(height=20, scale=[2,0.5]) circle(5);
+```
+
+A negative `twist` rotates the other way. `scale=0` collapses the top face to a point.
+
+> **Only `height` is positional.** Everything else must be named. (OpenSCAD's positional order for this module is a legacy DXF-import signature that means something entirely different; naming your arguments is correct in both programs.)
+
+---
+
+## `rotate_extrude`
+
+```openscad
+rotate_extrude(angle = 360)
+```
+
+| Argument | Positional | Default | Meaning |
+|---|---|---|---|
+| `angle` | 1st | `360` | Sweep angle in degrees about the Z axis |
+
+The 2D child is swept around the Z axis. **The child must lie entirely at `x ≥ 0`** — geometry crossing the Y axis cannot be revolved.
+
+```openscad
+// A torus
+rotate_extrude($fn=64) translate([20, 0]) circle(5, $fn=32);
+
+// A half-revolved profile
+rotate_extrude(angle=180) polygon([[5,0],[10,0],[10,20],[5,15]]);
+```
+
+`$fn` / `$fa` / `$fs` control the number of steps around the sweep.
+
+> Passing `angle` positionally (`rotate_extrude(180)`) works in BelfrySCAD but not in OpenSCAD, where the first positional argument is a legacy DXF filename. Write `angle=180` for portability.
+
+---
+
+## `roof`
+
+```openscad
+roof(method = "voronoi")
+```
+
+Raises a 2D shape into a roof-like solid: every point of the outline rises at 45°, meeting in ridges along the shape's medial axis. Useful for chamfers, pyramidal caps, and self-supporting overhang treatments.
+
+| Argument | Positional | Default | Meaning |
+|---|---|---|---|
+| `method` | named only | `"voronoi"` | Roof construction method |
+
+```openscad
+roof() square(20, center=true);          // a pyramid
+roof() offset(r=3) square([40,20], center=true);
+
+// Chamfer the top of an extrusion
+union() {
+    linear_extrude(10) square(20, center=true);
+    translate([0,0,10]) roof() square(20, center=true);
+}
+```
+
+Holes in the input shape are handled correctly and produce interior valleys.
+
+> **`method="straight"` is not implemented.** It is accepted, but warns (`Unknown roof method ... Using 'voronoi'`) and falls back to the voronoi construction. The two differ only on shapes with reflex corners.
+
+`$fa` / `$fs` control how finely curved sections of the roof are discretised.
+
+---
+
+## `projection`
+
+```openscad
+projection(cut = false)
+```
+
+Flattens a 3D solid into a 2D shape.
+
+| Argument | Positional | Default | Meaning |
+|---|---|---|---|
+| `cut` | named only | `false` | `true` takes the cross-section at `z = 0`; `false` takes the shadow |
+
+```openscad
+// Silhouette from above
+projection() rotate([45,0,0]) cube(10, center=true);
+
+// Cross-section through the middle
+projection(cut=true) translate([0,0,-5]) sphere(10);
+
+// Turn a slice back into a plate
+linear_extrude(2) projection(cut=true) my_model();
+```
+
+With `cut=false` the result is the outline of the solid as seen looking down Z — the union of everything, regardless of height. With `cut=true` only the material actually intersecting the `z = 0` plane is kept, which is what you want for cross-sections and for generating 2D drawings.
+
+---
+
+## See also
+
+- [2D Primitives](Language-2D-Primitives) — what you extrude
+- [`offset()`](Language-Transformations#offset) — shrink or grow the profile before extruding
+- [Special Variables](Language-Special-Variables) — `$fn` / `$fa` / `$fs` govern every curve here

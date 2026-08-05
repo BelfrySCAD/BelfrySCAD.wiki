@@ -1,0 +1,68 @@
+# BelfrySCAD
+
+A hybrid procedural CAD application that combines OpenSCAD-style script-based modeling with live WYSIWYG 3D interaction. Edit code or drag geometry — both stay in sync.
+
+BelfrySCAD reads and writes plain `.scad` files and implements the full OpenSCAD language, so your existing models and libraries (BOSL2, NopSCADlib, dotSCAD, …) work unchanged.
+
+---
+
+## Getting started
+
+| Page | What's in it |
+|---|---|
+| **[Installation](Installation)** | Running from source, building installers |
+| **[Getting Started](Getting-Started)** | Your first model, in five minutes |
+| **[User Interface](User-Interface)** | Window layout, menus, toolbar, docks |
+| **[Keyboard Shortcuts](Keyboard-Shortcuts)** | Every shortcut in one table |
+
+## Using the application
+
+| Page | What's in it |
+|---|---|
+| **[Code Editor](Code-Editor)** | Find/replace, folding, completion, go-to-definition, context menus |
+| **[Viewport and Navigation](Viewport-and-Navigation)** | Camera controls, view presets, selection, transform gizmos |
+| **[Rendering](Rendering)** | When renders happen, cancelling, profiling, the CSG tree |
+| **[Debugger](Debugger)** | Breakpoints, stepping, call stack, variable inspection |
+| **[Customizer](Customizer)** | Parameter forms, constraint syntax, presets |
+| **[Animation](Animation)** | `$t` playback, frame export |
+| **[Data Viewers](Data-Viewers)** | Inspecting and editing lists, paths, grids, matrices, VNFs |
+| **[AI Chat](AI-Chat)** | Providers, tools, permission modes, review-before-apply |
+| **[Libraries](Libraries)** | Installing BOSL2 and friends, `include` vs `use` |
+| **[Exporting](Exporting)** | STL, OBJ, 3MF, PNG |
+| **[Preferences](Preferences)** | Editor, viewport, color themes, AI settings |
+| **[Command Line](Command-Line)** | Headless export, batch rendering, dependency files |
+| **[Troubleshooting](Troubleshooting)** | Common problems and what they mean |
+
+## Language reference
+
+The complete OpenSCAD language as BelfrySCAD implements it.
+
+| Page | What's in it |
+|---|---|
+| **[Language Reference](Language-Reference)** | Index and quick lookup table |
+| **[Syntax](Language-Syntax)** | Values, operators, control flow, modules, functions, comprehensions |
+| **[3D Primitives](Language-3D-Primitives)** | `cube`, `sphere`, `cylinder`, `polyhedron` |
+| **[2D Primitives](Language-2D-Primitives)** | `circle`, `square`, `polygon`, `text` |
+| **[Transformations](Language-Transformations)** | `translate`, `rotate`, `scale`, `mirror`, `multmatrix`, `resize`, `color`, `offset` |
+| **[Boolean Operations](Language-Boolean-Operations)** | `union`, `difference`, `intersection` |
+| **[2D to 3D](Language-2D-to-3D)** | `linear_extrude`, `rotate_extrude`, `roof`, `projection` |
+| **[Other Modules](Language-Other-Modules)** | `hull`, `minkowski`, `import`, `surface`, `render`, `children`, `echo`, `assert` |
+| **[Functions](Language-Functions)** | Math, string, list, type-check and font functions |
+| **[Special Variables](Language-Special-Variables)** | `$fn`/`$fa`/`$fs`, `$t`, `$vp*`, `$children`, `$parent_modules` |
+| **[Modifier Characters](Language-Modifier-Characters)** | `*` `!` `#` `%` |
+
+---
+
+## How BelfrySCAD differs from OpenSCAD
+
+- **No live preview / no F5 preview mode.** There is one render path, and it is always a full CSG render. See [Rendering](Rendering).
+- **Manifold only.** There is no CGAL backend. Manifold is the CSG kernel for everything.
+- **A real debugger.** Breakpoints, stepping, a call stack and per-frame variable inspection, with the viewport showing a live partial model at every pause. See [Debugger](Debugger).
+- **Editable data viewers.** Right-click a numeric literal in the source and edit it as a path, grid, matrix or VNF in a 3D dialog. See [Data Viewers](Data-Viewers).
+- **WYSIWYG gizmos.** Drag geometry in the viewport and the source rewrites itself, preserving your parametric relationships. See [Viewport and Navigation](Viewport-and-Navigation).
+- **A built-in AI assistant** that can read your libraries and open scripts, look at the rendered viewport, measure the geometry, and propose edits for review. See [AI Chat](AI-Chat).
+- **`roof()` uses the voronoi method only.** `method="straight"` is accepted but falls back to voronoi with a warning.
+
+## License
+
+MIT.

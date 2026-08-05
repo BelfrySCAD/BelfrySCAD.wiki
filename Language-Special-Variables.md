@@ -1,0 +1,151 @@
+# Special Variables
+
+Names beginning with `$` are **dynamically scoped**: unlike an ordinary variable, a `$` variable set in a module call is visible inside that module and everything it calls, but not outside it.
+
+```openscad
+sphere(10, $fn = 64);        // applies to this call and its descendants
+
+module part() { sphere(5); }
+part($fn = 32);              // $fn reaches inside part()
+```
+
+Any `$`-prefixed named argument to any call — built-in or user-defined — merges into the dynamic context for that call and its children.
+
+---
+
+## Resolution: `$fn`, `$fa`, `$fs`
+
+These decide how finely circles, spheres, cylinders and revolves are faceted.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `$fn` | `0` | Fixed number of fragments. When > 0 it overrides the other two |
+| `$fa` | `12` | Minimum angle per fragment, in degrees |
+| `$fs` | `2` | Minimum length per fragment, in model units |
+
+The exact rule for a curve of radius `r`:
+
+```
+if $fn > 0:  segments = max(3, $fn)
+otherwise:   segments = ceil( max( 5, min( 360/$fa, 2·π·r/$fs ) ) )
+```
+
+So there are never fewer than 5 fragments in automatic mode, or 3 with an explicit `$fn`. Non-positive `$fa` or `$fs` fall back to `12` and `2`.
+
+```openscad
+sphere(10);                     // default: 30 fragments
+sphere(10, $fn = 6);            // a low-poly gem
+sphere(10, $fn = 128);          // smooth, slow
+
+$fa = 1; $fs = 0.4;             // global high quality
+```
+
+**Practical advice.** Set `$fa`/`$fs` globally for the whole model and leave `$fn` unset. `$fn` gives every curve the same fragment count regardless of size, so a 1 mm fillet gets as many facets as a 100 mm barrel — wasteful on one and coarse on the other. Reach for `$fn` only when you want a specific polygon (`circle(5, $fn=6)` for a hexagon) or to keep a `minkowski()` operand cheap.
+
+Low values while modelling and high values before export is a common workflow — a single variable at the top of the file makes it a one-character edit:
+
+```openscad
+draft = true;
+$fa = draft ? 6 : 1;
+$fs = draft ? 1 : 0.3;
+```
+
+> OpenSCAD's `$preview` is **not** available: BelfrySCAD has no preview mode, so there is nothing for it to distinguish. It evaluates to `undef` (falsy), which means `$preview ? a : b` in an imported library correctly takes the render branch.
+
+---
+
+## Animation: `$t`
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `$t` | `0` | Animation time, `0 ≤ $t < 1` |
+
+During playback in the [Animate](Animation) pane, `$t = step / steps` for `step` in `0 … steps−1` — so the cycle reaches `1 − 1/steps` and never `1`, which keeps `rotate([0,0,$t*360])` from stuttering as it wraps.
+
+```openscad
+rotate([0, 0, $t * 360]) translate([20,0,0]) sphere(3);
+
+// Ping-pong instead of looping
+z = 20 * (1 - abs(2*$t - 1));
+translate([0,0,z]) cube(5, center=true);
+```
+
+At rest (no animation running) `$t` is `0`. The CLI's `--animate N` sets it the same way — see [Command Line](Command-Line).
+
+---
+
+## Viewport: `$vpt`, `$vpr`, `$vpd`, `$vpf`
+
+These are seeded from the live camera at the start of every render and debug session, so a model can read where the user is looking.
+
+| Variable | Meaning |
+|---|---|
+| `$vpt` | Camera target `[x, y, z]` |
+| `$vpr` | Camera rotation `[x, y, z]` in degrees; the Y component is roll |
+| `$vpd` | Camera distance from the target |
+| `$vpf` | Field of view in degrees |
+
+```openscad
+// A label that always faces the viewer
+rotate([$vpr[0], $vpr[1], $vpr[2]])
+    linear_extrude(0.5) text("front", size=5, halign="center");
+
+// Level of detail based on zoom
+$fn = $vpd < 100 ? 96 : 24;
+```
+
+**Assigning them moves the camera.** If your script assigns `$vpt`/`$vpr`/`$vpd`/`$vpf` at the top level, the viewport camera jumps there on the next render. If it merely *reads* them, your manual orbit/pan/zoom is left alone — BelfrySCAD tracks which of these the script actually assigned, so simply having them in scope never overrides your navigation.
+
+Right-clicking the viewport offers **Copy all `$vp*` values**, which puts the current camera state on the clipboard as assignable OpenSCAD source.
+
+---
+
+## Module context: `$children`, `$parent_modules`
+
+| Variable | Meaning |
+|---|---|
+| `$children` | Number of child **statements** passed to the current module call |
+| `$parent_modules` | Number of module frames on the call stack; `0` at top level |
+
+```openscad
+module maybe_wrap() {
+    if ($children > 1) union() children();
+    else children(0);
+}
+
+module debug_depth() { echo("nested", $parent_modules, "deep"); }
+```
+
+`$children` counts statements in the `{ }` block, **not** the geometries they produce:
+
+```openscad
+mod() { if (false) sphere(); }     // $children is 1, even though nothing is emitted
+mod() { for (i=[0:9]) cube(1); }   // $children is 1, even though 10 cubes are emitted
+```
+
+This is exactly OpenSCAD's rule, and it is what makes the common library idiom work:
+
+```openscad
+module attach_or_not() {
+    base();
+    if ($children > 0) translate([0,0,10]) children(0);
+}
+```
+
+---
+
+## Defining your own
+
+Any `$`-prefixed name works and gets dynamic scoping, which is the standard way to pass a setting down through a deep call tree without threading it through every module signature:
+
+```openscad
+module frame() {
+    $wall = 2;
+    panel();          // sees $wall = 2
+}
+module panel() { cube([50, 50, $wall]); }
+```
+
+By convention libraries prefix theirs, e.g. BOSL2's `$tags`, `$anchor`, `$slop`.
+
+Variables named `$_something` are treated as private and hidden by default in the [Debugger](Debugger)'s variable panel — untick **Hiddens** to show them.

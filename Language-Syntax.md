@@ -1,0 +1,286 @@
+# Language Syntax
+
+## Comments
+
+```openscad
+// line comment
+
+/* block
+   comment */
+```
+
+Block comments of the form `/* [Name] */` on their own line are also read by the [Customizer](Customizer) as parameter group headers.
+
+## Values and types
+
+| Type | Literals | Notes |
+|---|---|---|
+| Number | `1`, `-3.5`, `1e6` | All numbers are double-precision floats. `inf`, `-inf` and `nan` can arise from arithmetic. |
+| Boolean | `true`, `false` | |
+| String | `"hello"` | Escapes: `\"` `\\` `\n` `\t` `\r` `\uXXXX` |
+| Vector / list | `[1, 2, 3]`, `[[0,0],[1,0]]` | Heterogeneous lists are allowed: `[1, "a", true]` |
+| Range | `[0:10]`, `[0:0.5:10]` | `[start:end]` or `[start:step:end]` |
+| Undefined | `undef` | The result of any unset variable or failed operation |
+| Function literal | `function (x) x*x` | First-class; assignable and callable |
+| Object | `object(a=1, b=2)` | Key/value container; see [Functions](Language-Functions#objects) |
+
+### Truthiness
+
+`false`, `undef`, `0`, `""` and `[]` are false. Everything else is true.
+
+## Variables
+
+```openscad
+width  = 20;
+height = width / 2;
+```
+
+Variables are **not** assignable in the imperative sense. Within a scope, every assignment is hoisted and the **last** assignment wins, no matter where a value is read:
+
+```openscad
+x = 1;
+echo(x);   // ECHO: 2   — the later assignment wins
+x = 2;
+```
+
+This is the single most surprising rule in the language. If you want sequential behaviour, use `let()` or a module/function parameter instead.
+
+Assignments inside `{ }`, module bodies, `for` bodies and `let()` are scoped to that block and do not leak outward.
+
+### Constants by convention
+
+Names in ALL_CAPS are conventionally treated as constants — the [Debugger](Debugger)'s variable panel gives them their own filter category — but the language does not enforce anything.
+
+## Operators
+
+In order of increasing precedence:
+
+| Operator | Meaning |
+|---|---|
+| `? :` | Ternary conditional |
+| `\|\|` | Logical or (short-circuits) |
+| `&&` | Logical and (short-circuits) |
+| `==` `!=` | Equality |
+| `<` `<=` `>` `>=` | Comparison |
+| `+` `-` | Add / subtract (also vector-wise, and `+` concatenates nothing — use `concat`) |
+| `*` `/` `%` | Multiply / divide / modulo |
+| `!` | Logical not |
+| `-` `+` | Unary sign |
+| `^` | Exponentiation (right-associative) |
+| `[i]` `.name` | Index / member access |
+
+### Vector and matrix arithmetic
+
+`*` is overloaded:
+
+```openscad
+[1,2,3] * 2            // [2,4,6]        — scalar product
+[1,2,3] * [4,5,6]      // 32             — dot product
+[[1,0],[0,1]] * [2,3]  // [2,3]          — matrix × vector
+[[1,0],[0,1]] * [[1,2],[3,4]]            // matrix × matrix
+```
+
+`+` and `-` are element-wise on equal-length vectors.
+
+### Indexing
+
+```openscad
+v = [10, 20, 30];
+v[0]        // 10
+v[9]        // undef  — out of range is never an error
+s = "abc";
+s[1]        // "b"
+```
+
+Vectors of 2–4 elements also accept `.x` `.y` `.z` — but only via the standard library convention, not the core language. Use indexes.
+
+## Control flow
+
+### `if` / `else`
+
+As a statement:
+
+```openscad
+if (x > 10) {
+    cube(x);
+} else if (x > 5) {
+    sphere(x);
+} else {
+    cylinder(h=x, r=1);
+}
+```
+
+As an expression, use the ternary operator:
+
+```openscad
+size = x > 10 ? 20 : 5;
+```
+
+### `for`
+
+```openscad
+for (i = [0:5])       translate([i*10, 0, 0]) cube(5);
+for (i = [0:0.5:5])   translate([i*10, 0, 0]) cube(5);
+for (v = [3, 7, 11])  translate([v, 0, 0])    cube(2);
+```
+
+Multiple loop variables nest, rightmost fastest, and a later range **may depend on an earlier variable**:
+
+```openscad
+for (i = [0:2], j = [0:i])
+    translate([i*10, j*10, 0]) cube(5);
+```
+
+An implicit `union()` wraps everything a `for` produces.
+
+### `intersection_for`
+
+Same iteration syntax, but intersects the results instead of unioning them:
+
+```openscad
+intersection_for (a = [0:60:120])
+    rotate([0, 0, a]) cube([100, 20, 20], center=true);
+```
+
+### `let`
+
+Binds values for the duration of an expression or block. Unlike a plain assignment, `let` bindings are sequential — a later binding can see an earlier one:
+
+```openscad
+let (a = 5, b = a * 2)
+    cube([a, b, 1]);
+
+x = let (t = 3) t * t;     // 9
+```
+
+### `each`
+
+Flattens one level when building lists or emitting children:
+
+```openscad
+a = [1, 2, [3, 4]];
+b = [for (v = a) each v];     // note: `each` on a non-list yields the value itself
+```
+
+## Modules
+
+A module produces geometry. It never returns a value.
+
+```openscad
+module washer(od=20, id=10, h=2) {
+    difference() {
+        cylinder(h=h, d=od);
+        translate([0,0,-1]) cylinder(h=h+2, d=id);
+    }
+}
+
+washer();
+washer(od=30, id=12);
+washer(30, 12, 3);          // positional
+```
+
+Parameters may have defaults; arguments may be positional, named, or both (positional first).
+
+### Children
+
+A module can accept a block of child geometry:
+
+```openscad
+module shifted(d=10) {
+    children();              // all children
+    translate([d,0,0]) children();
+}
+
+shifted(20) { cube(5); sphere(3); }
+```
+
+| Form | Meaning |
+|---|---|
+| `children()` | All children, as an implicit union |
+| `children(i)` | The `i`-th child (0-based) |
+| `children([a:b])` | A range of children |
+| `children([i, j, k])` | A selected list of children |
+| `$children` | How many child *statements* the call was given |
+
+`$children` counts **statements in the `{ }` block**, not the geometries they produce. `if (false) sphere();` still counts as one child, and a `children()` call that forwards nothing still counts as one.
+
+## Functions
+
+A function returns a value and contains exactly one expression.
+
+```openscad
+function area(w, h) = w * h;
+
+function fib(n) = n < 2 ? n : fib(n-1) + fib(n-2);
+```
+
+Recursion is supported. There is no loop construct inside a function — use recursion or a list comprehension.
+
+### Function literals
+
+```openscad
+sq   = function (x) x * x;
+echo(sq(4));                       // 16
+
+function apply(f, v) = [for (x = v) f(x)];
+echo(apply(sq, [1,2,3]));          // [1, 4, 9]
+```
+
+`is_function(x)` is true for a function *literal* value. It is **false** for a named function referenced by bare name (`is_function(fib)` → `false`), matching OpenSCAD.
+
+## List comprehensions
+
+```openscad
+squares = [for (i = [0:5]) i*i];                       // [0,1,4,9,16,25]
+evens   = [for (i = [0:20]) if (i % 2 == 0) i];        // filter
+pairs   = [for (i = [0:2], j = [0:2]) [i, j]];         // nested
+running = [for (i = 0, s = 0; i < 5; i = i+1, s = s+i) s];   // C-style
+flat    = [for (v = [[1,2],[3,4]]) each v];            // [1,2,3,4]
+scaled  = [for (i = [0:3]) let (k = i*2) k + 1];       // let inside
+```
+
+The C-style form is `for (init; condition; increment)` and may declare and update several variables.
+
+`if`/`else` inside a comprehension:
+
+```openscad
+signs = [for (i = [-2:2]) if (i < 0) "neg" else "nonneg"];
+```
+
+## `include` and `use`
+
+```openscad
+include <BOSL2/std.scad>
+use <helpers.scad>
+```
+
+| | `include <f>` | `use <f>` |
+|---|---|---|
+| Module/function definitions | imported | imported |
+| Top-level variable assignments | imported | **not** imported |
+| Top-level geometry in the file | **rendered** | not rendered |
+
+Angle brackets search the OpenSCAD library directory (see [Libraries](Libraries)); quotes (`include "f.scad"`) resolve relative to the including file.
+
+Because `include` brings in top-level assignments, a library's defaults can be overridden simply by assigning after the include.
+
+## Assertions and echo
+
+```openscad
+assert(w > 0, "width must be positive");
+echo("w =", w, "h =", h);
+```
+
+Both exist in statement form (`echo(...);`) and expression form (`echo(...) expr`, `assert(...) expr`), the latter passing the following expression through unchanged — useful for instrumenting a function body:
+
+```openscad
+function safe_div(a, b) = assert(b != 0, "divide by zero") a / b;
+```
+
+`echo()` output appears in the [Console](User-Interface#console).
+
+## Errors
+
+A runtime error names the file, line and column, and stops the render. With the [Debugger](Debugger) running, errors instead break into the debugger at the failing line so you can inspect the frame that caused them.
+
+Out-of-range indexing, unknown variables and unknown functions are **not** errors — they warn (unknown function) or silently produce `undef` (unknown variable, bad index).

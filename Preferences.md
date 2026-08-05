@@ -1,0 +1,120 @@
+# Preferences
+
+**Edit ▸ Preferences…** (⌘, — in the application menu on macOS).
+
+The dialog is **non-modal** and has no OK/Cancel — only **Close**. Every control saves and applies **immediately**, to every open tab and viewport, so you can leave it open and adjust things while looking at the result.
+
+---
+
+## Editor tab
+
+| Setting | Default | |
+|---|---|---|
+| Font family | `Menlo` | Any monospaced font |
+| Font size | `13` | Also ⌘+ / ⌘− in the editor |
+| Indent size | `4` | Applies to Tab, auto-indent and indent guides |
+| Show column guide | on | The faint vertical line |
+| Column guide column | `80` | |
+
+Word Wrap lives in the **Edit** menu, not here — it's a per-window toggle.
+
+---
+
+## Viewport tab
+
+| Setting | Default | |
+|---|---|---|
+| Color theme | `Cornfield` | See below |
+| Eye separation (IPD) | `65.0` mm | Your interpupillary distance |
+| Screen distance | `600.0` mm | Eye-to-screen distance |
+| Stereo depth scale | `0.75` | Comfort trim |
+
+The three stereo settings only matter with **View ▸ Stereo (Cross-eye)** enabled. Eye separation is computed from your actual physical measurements and your monitor's DPI, rather than a fixed percentage — so the depth reads correctly at your real seating position.
+
+**Stereo depth scale** trims the geometrically exact separation, which can exceed comfortable disparity for objects near the camera. Lower it if stereo makes your eyes work.
+
+---
+
+## Color themes
+
+13 built-in themes, most lifted from OpenSCAD's own render colour schemes:
+
+BeforeDawn · ClearSky · **Cornfield** · Daylight Gem · DeepOcean · Metallic · Nature · Nocturnal Gem · Solarized · Starnight · Sunset · Tomorrow · Tomorrow Night
+
+Each theme is four colours:
+
+| Field | What it colours |
+|---|---|
+| **Background** | The viewport background |
+| **Object** | Geometry with no explicit `color()` |
+| **Axes** | The negative axis lines, ticks and tick labels. Positive X/Y/Z stay red/green/blue |
+| **Vertex** | Unselected vertex markers in [data viewers](Data-Viewers) |
+
+Theme changes take effect on the next repaint — no re-render needed.
+
+A model's own `color()` calls always win over the theme.
+
+### Managing themes
+
+The Color theme dropdown ends with **Manage Color Themes…**, which opens a manager: a theme list on the left, a **live 3D preview** on the right, and New / Copy / Edit / Delete / Import / Export below.
+
+- The preview is a real rendered viewport, not a swatch mockup — an octahedron with vertex markers, so you can see all four colours doing their actual jobs.
+- Selecting a theme in the list applies it to the **whole app** immediately, so you can browse themes against your real model.
+- Built-ins are marked `(built-in)` and can't be edited or deleted. **Copy** one to start from it.
+- Import/Export handle one theme at a time as JSON:
+
+```json
+{
+  "name": "My Theme",
+  "background": [0.1, 0.1, 0.12, 1.0],
+  "object": [0.9, 0.85, 0.1, 1.0],
+  "axes": [0.5, 0.5, 0.5, 1.0],
+  "unselected_vertex": [0.0, 0.9, 0.9, 1.0]
+}
+```
+
+Custom themes are stored in your preferences, not in a file you have to manage.
+
+---
+
+## AI tab
+
+See [AI Chat](AI-Chat#setting-up-a-provider) for the full picture. In brief:
+
+| Setting | |
+|---|---|
+| Service | Claude, ChatGPT, Gemma/Gemini, Kimi, Ollama, Custom |
+| Base URL | Per service |
+| Model | Editable combo with a **Fetch** button |
+| API key | Per service — stored in the **OS keychain**, never in the settings file |
+
+Everything is stored per service, so several can be configured at once and switching keeps each one's key.
+
+---
+
+## What else persists
+
+Saved automatically, without a preferences entry:
+
+- Window geometry, dock positions, floating state, and which panes are visible
+- Word Wrap
+- Perspective / orthographic
+- Stereo on/off
+- Recent Files (stale entries pruned automatically)
+- Customizer presets — in a `<file>.json` sidecar next to each `.scad` file, not in preferences
+
+**Spin is deliberately not saved.** The app always starts with it off.
+
+---
+
+## Where preferences live
+
+`QSettings` under the `BelfrySCAD` organisation:
+
+| Platform | |
+|---|---|
+| macOS | `~/Library/Preferences/com.belfryscad.BelfrySCAD.plist` |
+| Windows | The registry, under `HKEY_CURRENT_USER\Software\BelfrySCAD` |
+| Linux | `~/.config/BelfrySCAD/BelfrySCAD.conf` |
+
+API keys are **not** here — they're in the OS keychain (Keychain on macOS, Credential Manager on Windows, Secret Service on Linux).

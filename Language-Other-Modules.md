@@ -1,0 +1,238 @@
+# Other Modules
+
+Topology, file loading, control and diagnostics.
+
+---
+
+## `hull`
+
+```openscad
+hull() { ... }
+```
+
+The convex hull of all children. Works on 2D shapes (giving a 2D hull) or 3D solids.
+
+```openscad
+hull() {
+    translate([ 0, 0, 0]) sphere(3);
+    translate([20, 0, 0]) sphere(3);
+}
+
+// A rounded rectangle, cheaply
+hull() for (x = [0, 30], y = [0, 15]) translate([x, y]) circle(4);
+```
+
+Background (`%`) and show-only (`!`) children are excluded from the hull rather than merged into it.
+
+---
+
+## `minkowski`
+
+```openscad
+minkowski() { ... }
+```
+
+The Minkowski sum of the children: the first child swept by every subsequent child.
+
+```openscad
+// Round every edge of a box by 2 mm
+minkowski() {
+    cube([20, 30, 10]);
+    sphere(2, $fn=24);
+}
+
+// 2D rounding
+linear_extrude(5) minkowski() { square([20,10]); circle(3); }
+```
+
+The result grows by the size of the sweeping shape — subtract it from your nominal dimensions if you need an exact outer size.
+
+`minkowski()` is expensive. Cost rises steeply with the facet count of the sweeping shape, so keep its `$fn` low, and prefer `offset(r=…)` for 2D rounding where it applies.
+
+---
+
+## `import`
+
+```openscad
+import(file, convexity = 10, layer = undef)
+```
+
+Loads an external file. What you get depends on the extension and on whether you call it as a **statement** or as an **expression**.
+
+| Argument | Positional | Default | Meaning |
+|---|---|---|---|
+| `file` | 1st | — | Path, resolved relative to the `.scad` file |
+| `convexity` | named only | `10` | Accepted and ignored (a preview hint) |
+| `layer` | named only | `undef` | DXF layer name filter |
+
+### As a geometry statement
+
+| Extension | Result |
+|---|---|
+| `.stl` `.obj` `.off` `.3mf` | A 3D solid |
+| `.svg` | A 2D shape (Y axis flipped from the SVG convention) |
+| `.dxf` | A 2D shape from closed `LWPOLYLINE` / `POLYLINE` entities |
+
+```openscad
+import("bracket.stl");
+linear_extrude(3) import("logo.svg");
+linear_extrude(3) import("plate.dxf", layer="outline");
+```
+
+Both ASCII and binary STL are supported. STL vertices are welded on load, since STL has no vertex-index concept and an unwelded triangle soup is rejected as non-manifold.
+
+SVG support covers `<path>`, `<polygon>`, `<polyline>`, `<rect>`, `<circle>` and `<ellipse>`, with a `transform` stack (translate/scale/rotate/matrix). Bézier curves are flattened to 32 segments. `<defs>` and `<symbol>` are skipped.
+
+### As an expression
+
+```openscad
+data  = import("config.json");        // object / list / scalar
+vnf   = import("part.stl");           // [ [verts…], [faces…] ]
+paths = import("outline.svg");        // [ [[x,y], …], … ]
+```
+
+| Extension | Value |
+|---|---|
+| `.json` | Objects become [objects](Language-Functions#objects), arrays become lists, `null` becomes `undef` |
+| `.stl` `.obj` `.off` `.3mf` | A VNF: `[vertices, faces]` |
+| `.svg` `.dxf` | A region: a list of closed paths |
+
+Using `import("x.json")` as a geometry statement is an error — JSON returns data, not geometry.
+
+> `.dxf` requires the optional `ezdxf` package: `pip install ezdxf`. A clear error names it if missing.
+
+---
+
+## `surface`
+
+```openscad
+surface(file, center = false, invert = false)
+```
+
+Builds a closed solid from a heightmap.
+
+| Argument | Positional | Default | Meaning |
+|---|---|---|---|
+| `file` | 1st | — | `.dat` text matrix or an image file |
+| `center` | named only | `false` | Centre the result on X and Y |
+| `invert` | named only | `false` | Invert the image brightness → height mapping |
+
+```openscad
+surface("terrain.dat", center=true);
+scale([1,1,0.2]) surface("heightmap.png", center=true, invert=true);
+```
+
+**`.dat` format** — whitespace-separated numbers, one row per line. Blank lines and lines beginning with `#` are ignored. The **first row is the highest Y**, matching OpenSCAD.
+
+**Images** — luminance is computed as `Y = 0.2126R + 0.7152G + 0.0722B` and scaled to 0–100. Requires Pillow.
+
+The bottom face is always at `z = 0`.
+
+---
+
+## `children`
+
+Emits the geometry passed to a user module. See [Syntax → Children](Language-Syntax#children) for the full description.
+
+```openscad
+children()            // all children
+children(0)           // the first
+children([1:3])       // a range
+children([0, 2])      // a selection
+$children             // how many child statements were given
+```
+
+---
+
+## `intersection_for`
+
+```openscad
+intersection_for (var = range) { ... }
+```
+
+Iterates like `for`, but intersects the results instead of unioning them.
+
+```openscad
+intersection_for (a = [0:45:135])
+    rotate([0, 0, a]) cube([100, 20, 20], center=true);
+```
+
+---
+
+## `render`
+
+```openscad
+render(convexity = 1) { ... }
+```
+
+Accepted for OpenSCAD compatibility and passes its children through unchanged. In OpenSCAD it forces full CSG evaluation of a subtree during preview; BelfrySCAD has no preview mode, so every render is already a full CSG render and there is nothing for this to do.
+
+---
+
+## `echo`
+
+```openscad
+echo(...)              // statement
+echo(...) expr         // expression form — passes expr through
+```
+
+Prints its arguments to the [Console](User-Interface#console).
+
+```openscad
+echo("width =", w, "height =", h);
+echo(str("computed: ", v));
+
+function f(x) = echo("f called with", x) x * 2;   // trace a function
+```
+
+Values printed this way keep their structure — right-click the console output to open a list, path, grid or VNF [viewer](Data-Viewers) on it.
+
+---
+
+## `assert`
+
+```openscad
+assert(condition, message)          // statement
+assert(condition, message) expr     // expression form
+```
+
+Fails the render with `message` when `condition` is false.
+
+```openscad
+assert(wall > 0, "wall thickness must be positive");
+
+function safe_div(a, b) = assert(b != 0, "divide by zero") a / b;
+
+module gear(teeth) {
+    assert(teeth >= 4, "need at least 4 teeth");
+    // ...
+}
+```
+
+When the [Debugger](Debugger) is running, a failing assertion breaks into the debugger at the failing line with the whole call stack intact, rather than just printing an error.
+
+---
+
+## `breakpoint`
+
+```openscad
+breakpoint(condition = true)
+```
+
+**BelfrySCAD-specific.** Pauses the [Debugger](Debugger) at this point in the source. Outside a debug session it does nothing at all, so it is safe to leave in a file.
+
+```openscad
+for (i = [0:100]) {
+    breakpoint(i == 57);        // stop only on the interesting iteration
+    place_part(i);
+}
+```
+
+This is often easier than a conditional breakpoint in the gutter, because the condition is written in the model's own language and has access to every variable in scope.
+
+---
+
+## See also
+
+- [Language Reference](Language-Reference)
+- [Modifier Characters](Language-Modifier-Characters)

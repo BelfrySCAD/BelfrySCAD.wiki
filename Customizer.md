@@ -1,0 +1,163 @@
+# Customizer
+
+The Customizer turns the top-level variables of a script into a form. Change a control and the **source code** changes — the model stays a plain `.scad` file that anyone can open, in any tool.
+
+Open it with **View ▸ Show Customizer**.
+
+It is compatible with OpenSCAD's Customizer, including the comment syntax and the preset file format.
+
+---
+
+## What becomes a parameter
+
+A top-level assignment qualifies when:
+
+- it is at the **outermost brace depth** (nested scopes are skipped)
+- its name is not a keyword and does not start with `$`
+- its value is a literal: an integer, a float, `true`/`false`, a `"string"`, or a vector of 1–4 numbers
+
+```openscad
+width  = 20;          // ✓
+label  = "part A";    // ✓
+pos    = [10, 0, 5];  // ✓
+scaled = width * 2;   // ✗ — an expression, not a literal
+$fn    = 64;          // ✗ — a special variable
+```
+
+---
+
+## Descriptions and groups
+
+A `//` comment on the line **above** an assignment becomes that control's description:
+
+```openscad
+// Outer diameter of the flange
+od = 40;
+```
+
+A `/* [Name] */` block comment on its own line starts a **tab group**; everything after it goes on that tab until the next group.
+
+```openscad
+/* [Dimensions] */
+width = 20;
+height = 10;
+
+/* [Appearance] */
+color_name = "red";
+
+/* [Hidden] */
+internal_fudge = 0.01;      // and everything after it — never shown
+```
+
+Two group names are special:
+
+| Group | Effect |
+|---|---|
+| `[Global]` | Its parameters are prepended to **every** tab, rather than getting a tab of their own. All copies stay in sync. |
+| `[Hidden]` | Suppresses every parameter from there to the next group. |
+
+If `[Global]` is the only group, its parameters just fill the single default tab.
+
+---
+
+## Constraint syntax
+
+A trailing `//` comment on the assignment line chooses the widget:
+
+| Constraint | Widget | |
+|---|---|---|
+| `// [max]` | Slider | Range 0…max |
+| `// [min:max]` | Slider | |
+| `// [min:step:max]` | Slider | Explicit step |
+| `// [a, b, c]` | Dropdown | Numeric or string values |
+| `// [a:Label A, b:Label B]` | Dropdown | Values with display labels |
+| `// N` | Text field | Maximum length N — strings only |
+| *(none, bool)* | Checkbox | |
+| *(none, number)* | Spin box | Step inferred from the literal's decimal places |
+| *(none, vector)* | A row of spin boxes | One per element |
+
+```openscad
+// Wall thickness
+wall = 2;               // [0.8:0.2:5]
+
+// Number of holes
+holes = 6;              // [1:12]
+
+// Thread profile
+profile = "metric";     // [metric:Metric (ISO), unc:Unified Coarse, none:Smooth]
+
+// Print orientation
+flipped = false;
+
+// Nozzle sizes to support
+nozzles = [0.4, 0.6];
+```
+
+---
+
+## Editing and rendering
+
+Changing a control writes the new value back to the source line **immediately**, preserving any trailing constraint comment. A render fires **two seconds after you stop editing** — the timer restarts on each change, so dragging a slider doesn't queue a render per pixel. A render already in flight is cancelled when a new edit lands.
+
+**F6 still renders immediately** at any time.
+
+If the source changes but the *set* of parameters (names, tabs, descriptions, constraints) is unchanged, only the widget values update — the form isn't rebuilt underneath you.
+
+---
+
+## Adding and editing parameters from the UI
+
+You don't have to write the comment syntax by hand.
+
+- **The `+` button** at the top of the pane opens the **Parameter Editor** to create a new parameter.
+- **Right-click any parameter row** for **Edit Parameter…** and **Delete Parameter…**.
+- The editor is also reachable from the code editor's right-click menu.
+
+The Parameter Editor covers the name, type, default, description, tab group, and the constraint — including a table for building dropdown option/label pairs. Saving writes the assignment and its comments into the source in the right place; deleting removes them.
+
+---
+
+## Presets
+
+A combo box with **`+`**, **`−`** and **Update** buttons sits above the tabs.
+
+| Button | |
+|---|---|
+| **`+`** | Save the current values as a new named preset |
+| **Update** | Overwrite the selected preset with the current values |
+| **`−`** | Delete the selected preset, after confirmation |
+
+Selecting a preset re-applies its values through the same write-back path as a manual edit — so it changes the source and triggers the usual debounced render.
+
+Presets are stored in a **`<file>.json` sidecar** next to the `.scad` file, with values in OpenSCAD literal syntax:
+
+```json
+{
+  "fileFormatVersion": "1",
+  "parameterSets": {
+    "Large": { "width": "40", "label": "\"big\"" },
+    "Small": { "width": "10", "label": "\"tiny\"" }
+  }
+}
+```
+
+Plain text, diffable, and readable by real OpenSCAD's own Customizer and its `-p`/`-P` options.
+
+The preset buttons are disabled for a tab with no saved file path, since the sidecar would have nowhere to go. Save the file first.
+
+### From the command line
+
+```bash
+belfryscad -o out.stl -p model.json -P Large model.scad
+```
+
+`-p` and `-P` must be given together. `-D` overrides win over a same-named preset value, matching OpenSCAD. See [Command Line](Command-Line).
+
+---
+
+## Tips
+
+- Put the parameters you actually adjust in a `[Global]` group so they're visible from every tab.
+- Use `[Hidden]` for derived constants and fudge factors — they clutter the form and shouldn't be edited by hand.
+- Constrain aggressively. A slider with a sensible range is a much better interface than a spin box that accepts `-1`.
+- Presets are a good way to keep the handful of real configurations you build (`M3`, `M4`, `M5`) rather than remembering numbers.

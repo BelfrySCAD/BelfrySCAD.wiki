@@ -1,0 +1,197 @@
+# Command Line
+
+```
+belfryscad [FILE] [options]
+```
+
+With **no `-o`**, BelfrySCAD opens its window. Any files given open as tabs.
+
+```bash
+belfryscad
+belfryscad model.scad
+belfryscad a.scad b.scad c.scad
+```
+
+With **`-o`**, it renders headlessly and exits — no window, no GUI. Options marked *(export only)* below have no effect without `-o`.
+
+The option set deliberately mirrors OpenSCAD's, so existing build scripts and Makefiles port across.
+
+---
+
+## Output
+
+| Option | |
+|---|---|
+| `-o`, `--output FILE` | Render headlessly and export to FILE (`.stl` `.obj` `.3mf` `.png`) |
+| `--export-format FORMAT` | `asciistl` or `binstl` — overrides `.stl` format (default `binstl`) *(export only)* |
+| `-q`, `--quiet` | Print nothing but errors *(export only)* |
+| `--hardwarnings` | Treat the first warning as a fatal error *(export only)* |
+
+```bash
+belfryscad -o part.stl model.scad
+belfryscad -o part.stl --export-format asciistl model.scad
+belfryscad -o part.3mf model.scad
+```
+
+---
+
+## Parameters
+
+| Option | |
+|---|---|
+| `-D var=value` | Override a top-level variable. Repeatable *(export only)* |
+| `-p`, `--param-file FILE` | Customizer parameter-set JSON. Requires `-P` *(export only)* |
+| `-P`, `--param-set NAME` | Which set to apply from `-p`'s file *(export only)* |
+
+```bash
+belfryscad -o part.stl -D 'width=40' -D 'holes=6' model.scad
+belfryscad -o part.stl -p model.json -P Large model.scad
+```
+
+`-D` and `-p`/`-P` both work by appending top-level assignments, and — since **the last top-level assignment wins** in OpenSCAD — that override beats whatever the file itself assigns. `-D` is appended *after* the preset values, so **`-D` wins over a same-named preset value**, matching OpenSCAD's precedence.
+
+`-p` and `-P` must be given together. An unknown set name lists the ones that do exist in that file.
+
+See [Customizer ▸ Presets](Customizer#presets) for the file format.
+
+---
+
+## Animation
+
+| Option | |
+|---|---|
+| `--animate N` | Export N frames with `$t = i/N` instead of one render *(export only)* |
+| `--animate_dir DIR` | Write frames to DIR instead of `-o`'s directory |
+
+```bash
+belfryscad -o frame.png --animate 60 model.scad
+belfryscad -o out.stl --animate 24 --animate_dir ./frames model.scad
+```
+
+Frames are named `{stem}{00000…N-1}{ext}` — `frame00000.png`, `frame00001.png`, … Byte-for-byte the same naming OpenSCAD uses.
+
+---
+
+## Image output
+
+Used when `-o`'s extension is `.png`.
+
+| Option | Default | |
+|---|---|---|
+| `--imgsize W,H` | `1024,768` | Image size in pixels |
+| `--camera SPEC` | | `tx,ty,tz,rx,ry,rz,dist` or `eye_x,y,z,center_x,y,z` |
+| `--autocenter` | | Centre the camera on the object |
+| `--viewall` | | Fit the camera to the whole object |
+| `--projection o\|p` | | `(o)rtho` or `(p)erspective` |
+| `--view OPTS` | | Comma-separated: `axes` `crosshairs` `edges` `scales` `wireframe` |
+| `--colorscheme NAME` | | A [colour theme](Preferences#color-themes) name |
+
+```bash
+belfryscad -o preview.png --viewall --imgsize 1600,1200 model.scad
+belfryscad -o preview.png --camera 0,0,0,55,0,25,140 --projection o model.scad
+belfryscad -o preview.png --view axes,scales --colorscheme Nature model.scad
+```
+
+To reproduce a camera you like: set it up in the GUI, then right-click the status bar's camera fields for **Copy all $vp\* values**.
+
+---
+
+## Dependencies
+
+| Option | |
+|---|---|
+| `-d`, `--deps FILE` | Write a Makefile-style dependency rule *(export only)* |
+| `-m`, `--make-cmd CMD` | Run `CMD <path>` for any missing input *(export only)* |
+
+```bash
+belfryscad -o part.stl -d part.deps part.scad
+```
+
+The rule lists every `use`, `include` and `import()` target the file reaches.
+
+The two are asymmetric on purpose, matching OpenSCAD:
+
+- **`use`/`include` targets are listed only if they exist.** A missing one is a mistake, not something to generate.
+- **`import()`/`surface()` targets are listed unconditionally** — those are exactly the files a build step might produce.
+
+That second case is what `-m` is for. Given a target that doesn't exist yet, `-m` runs your command to build it before evaluation:
+
+```bash
+belfryscad -o part.stl -m 'make -f meshes.mk' -d part.deps part.scad
+```
+
+Together they let a `.scad` file participate in an ordinary `make` dependency graph.
+
+---
+
+## Summary
+
+| Option | |
+|---|---|
+| `--summary KEYS` | Comma-separated: `all` `time` `geometry` `bounding-box` `area` `camera` *(export only)* |
+| `--summary-file FILE` | Write the summary as JSON to FILE (`-` for stdout) |
+
+```bash
+belfryscad -o part.stl --summary all model.scad
+belfryscad -o part.stl --summary geometry,bounding-box --summary-file stats.json model.scad
+```
+
+`camera` is `.png`-only.
+
+---
+
+## Informational
+
+| Option | |
+|---|---|
+| `-v`, `--version` | Print the version and exit |
+| `--info` | Print build and environment information and exit |
+| `-h`, `--help` | Print usage and exit |
+
+---
+
+## Accepted for compatibility
+
+| Option | |
+|---|---|
+| `--render` | No effect. BelfrySCAD has no preview mode; headless export always fully renders |
+| `--backend NAME` | Must be `Manifold`. There is no CGAL backend |
+
+Both exist so OpenSCAD command lines run unmodified.
+
+---
+
+## Batch examples
+
+Every preset in a file:
+
+```bash
+for p in Small Medium Large; do
+    belfryscad -o "bracket-$p.stl" -p bracket.json -P "$p" bracket.scad
+done
+```
+
+A parameter sweep:
+
+```bash
+for w in 10 20 30 40; do
+    belfryscad -q -o "part-w$w.stl" -D "width=$w" part.scad
+done
+```
+
+A contact sheet of orientations:
+
+```bash
+for v in "0,0,0,90,0,0,200" "0,0,0,0,0,0,200" "0,0,0,55,0,25,200"; do
+    belfryscad -o "view-${v//,/_}.png" --camera "$v" --projection o part.scad
+done
+```
+
+A `make` rule:
+
+```make
+%.stl: %.scad
+	belfryscad -q -o $@ -d $*.deps -m 'make' $<
+
+-include $(wildcard *.deps)
+```

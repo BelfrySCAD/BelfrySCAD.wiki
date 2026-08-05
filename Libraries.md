@@ -1,0 +1,121 @@
+# Libraries
+
+BelfrySCAD uses **the same library directory as OpenSCAD**, so an existing OpenSCAD installation's libraries are picked up with no setup.
+
+| Platform | Path |
+|---|---|
+| macOS, Windows | `~/Documents/OpenSCAD/libraries` |
+| Linux | `~/.local/share/OpenSCAD/libraries` |
+
+---
+
+## The Library Manager
+
+**Design ▸ Manage Libraries…** opens a catalogue of 27 curated OpenSCAD libraries with descriptions, licences, thumbnails and links to their documentation and tutorials.
+
+| | |
+|---|---|
+| BOSL | The original Belfry OpenSCAD Library |
+| **BOSL2** | Belfry OpenSCAD Library v2 — the big general-purpose one |
+| dotSCAD | Mathematical modelling helpers |
+| NopSCADlib | Printed parts, vitamins, and a full BOM/assembly system |
+| Round Anything | Rounding and filleting |
+| BOLTS | Standard mechanical parts |
+| threads.scad | Threads and screws |
+| Constructive | A constructive-solid-geometry style layer |
+| funcutils | Functional programming helpers |
+| Pathbuilder | SVG-style path construction |
+| SCON | JSON for OpenSCAD |
+| …and 16 more | Enclosures, trays, board-game parts, STEMFIE, dimensioning, and others |
+
+Install, update and remove from the same window. Versions are checked against the upstream repository's latest release (or its default branch, for libraries that don't tag releases).
+
+---
+
+## Using an installed library
+
+**Design ▸ Use Library ▸ *name*** inserts the correct include line at the cursor. For BOSL2 that's:
+
+```openscad
+include <BOSL2/std.scad>
+```
+
+Each library's catalogue entry knows its own correct entry point, which saves guessing between `std.scad`, `constants.scad` and the rest.
+
+---
+
+## `include` vs `use`
+
+```openscad
+include <BOSL2/std.scad>
+use <my_helpers.scad>
+```
+
+| | `include <f>` | `use <f>` |
+|---|---|---|
+| Module and function definitions | imported | imported |
+| Top-level variable assignments | imported | **not** imported |
+| Top-level geometry in that file | **rendered** | not rendered |
+
+Angle brackets `<…>` search the library directory. Quotes `"…"` resolve relative to the including file.
+
+Because `include` also brings in top-level assignments, you can override a library's defaults simply by assigning after it:
+
+```openscad
+include <BOSL2/std.scad>
+$slop = 0.1;               // override BOSL2's default clearance
+```
+
+Use `use <>` for your own helper files, so their example geometry doesn't render into your model.
+
+---
+
+## Read-only library files
+
+A file opened from the library directory — via **Use Library**, **Go to Definition**, or File ▸ Open — is marked **read-only**, and its tab shows `(ro)`.
+
+This stops **Go to Definition** into BOSL2 from turning into an accidental edit of BOSL2. If you genuinely are developing the library, untick **Edit ▸ Read Only** for that tab.
+
+---
+
+## Writing your own
+
+A library is just `.scad` files in the library directory:
+
+```
+~/Documents/OpenSCAD/libraries/
+└── mylib/
+    ├── std.scad
+    └── gears.scad
+```
+
+```openscad
+include <mylib/std.scad>
+```
+
+Two conventions worth following:
+
+- Put **only** definitions in a library file. Any top-level geometry renders into every model that `include`s it.
+- Prefix your `$` variables (`$mylib_slop`) — they are dynamically scoped and share one namespace with every other library the user has loaded.
+
+---
+
+## Dependency tracking
+
+The CLI can emit a Makefile-style dependency rule listing every `use`, `include` and `import()` target a file reaches:
+
+```bash
+belfryscad -o part.stl -d part.deps part.scad
+```
+
+`use`/`include` targets are listed only if they were actually found; `import()`-family targets are listed unconditionally — which is what `-m` is for, generating a file that doesn't exist yet. See [Command Line](Command-Line).
+
+---
+
+## Troubleshooting
+
+**`WARNING: Ignoring unknown function 'foo'`** — the file defining `foo` wasn't included, or was `use`d where `include` was needed. Note that `is_range`, `is_nan` and `is_finite` come from BOSL2's `utility.scad`, not from the language, so they produce this warning without BOSL2.
+
+**`include` finds nothing** — check that the path under the library directory matches exactly, including case. The Library Manager shows where each library was installed.
+
+**A library renders unexpected geometry** — you probably `include`d a file with example geometry at top level. `use` it instead, or include the library's proper entry point.

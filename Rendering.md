@@ -1,0 +1,106 @@
+# Rendering
+
+**There is no live preview.** Nothing recomputes as you type. The viewport keeps showing the last render until you ask for a new one.
+
+This is deliberate. Every render is a full CSG evaluation through Manifold, so there is exactly one code path and one result — what you see is what you export.
+
+---
+
+## When a render happens
+
+| Trigger | |
+|---|---|
+| **Design ▸ Render**, or **F6** | The main one |
+| **Saving a file** | ⌘S renders after writing |
+| **Opening a file** | Renders once the tab is created |
+| **A gizmo drag committing** | On mouse-up, after the source is rewritten |
+| **Saving an "Edit as…" literal** | The Save button in a [data-viewer editor](Data-Viewers) |
+| **Customizer edits settling** | Two seconds after you stop changing fields |
+| **An animation frame advancing** | Each frame during playback |
+| **Accepting an AI proposal** | Same path as any other source edit |
+
+**Design ▸ Render with Profiling** is separate and explicitly opt-in — see below.
+
+---
+
+## What gets rendered
+
+The **current editor buffer**, not the file on disk. Unsaved edits render. Relative `include`/`use` paths resolve as though from the real file's directory, so a work-in-progress file that includes a sibling still works.
+
+---
+
+## While it runs
+
+Parsing and evaluation run on a background thread, so the UI never freezes.
+
+- An overlay in the viewport shows elapsed seconds with cycling dots.
+- The cursor becomes a wait cursor.
+- **Escape cancels.** The console logs `Render cancelled.`
+- Starting a new render supersedes an in-flight one.
+
+Every outcome logs its wall-clock time to the console — `(482ms)`, or `(3.117s)` past a second. Successful renders also log the bounding box and camera position.
+
+---
+
+## When the code is invalid
+
+The parser is strict: a file either parses fully or not at all. There is no partial AST.
+
+So when your source is mid-edit and broken:
+
+- the error is underlined in the editor and reported in the console with file, line and column
+- **the viewport keeps the last valid geometry** rather than going blank
+- nothing crashes, and the camera doesn't move
+
+The same applies to evaluation errors — the last good result stays on screen.
+
+---
+
+## The geometry cache
+
+Every render walks the whole tree and builds a fresh CSG structure — there is no incremental parsing. But each node's *content* is hashed, and a node whose resolved content matches a previous render reuses that earlier result instead of recomputing it.
+
+In practice: editing one branch of a model re-does that branch's Manifold work and reuses everything else. This is also what makes the [debugger's](Debugger) live partial preview affordable — every subtree you have already stepped past is a guaranteed cache hit on the next pause.
+
+**Design ▸ Flush Caches** discards it. You want this when benchmarking, or if you suspect a stale result (which would be a bug worth reporting).
+
+---
+
+## Profiling
+
+**Design ▸ Render with Profiling** runs one render with per-call-site timing instrumentation and opens the report automatically when it finishes. **Design ▸ Show Profile Report…** reopens the last one.
+
+The report is a sortable table of call sites with their total time, call count and time per call — so a module called 4,000 times at 0.4 ms each shows up as the 1.6 second problem it is, rather than hiding behind a single expensive-looking boolean.
+
+Profiling adds overhead, so the absolute numbers are inflated; compare call sites against each other, not against an unprofiled render's total.
+
+Ordinary F6 renders are never instrumented.
+
+---
+
+## Inspecting the result
+
+**Design ▸ Dump CSG Tree to Console** prints the resolved CSG tree as text — the actual structure of unions, differences and transforms the evaluator built, with each node's parameters. This is the quickest way to find out why a boolean isn't doing what you expected, since it shows what the evaluator *thinks* your `difference()` operands are.
+
+---
+
+## Performance notes
+
+Render time is dominated by Manifold boolean operations, not by evaluating the script — except in models heavy with recursive functions or large list comprehensions, where the reverse can be true. Profiling tells you which.
+
+Things that reliably cost time:
+
+- **`minkowski()`** — cost rises steeply with the facet count of the sweeping shape. Keep its `$fn` low; use `offset(r=…)` for 2D rounding instead where you can.
+- **High `$fn` on small features.** `$fn` is size-blind: a 1 mm fillet gets as many facets as a 100 mm barrel. Prefer `$fa`/`$fs`. See [Special Variables](Language-Special-Variables).
+- **Deeply nested differences over many parts.** Grouping with an explicit `union()` before subtracting is often much faster than subtracting from each part.
+- **`rands()` without a seed** defeats the cache — nothing that depends on it can ever be reused.
+
+---
+
+## Under the hood
+
+```
+Source → parser (LALR) → AST → evaluator → Manifold (CSG) → ModernGL → Qt
+```
+
+The AST is the single source of truth — not the rendered mesh, not the editor text. Every geometry-producing node carries both its source span and the geometry IDs it produced, which is what makes ⌘-click selection and [gizmo drag-to-edit](Viewport-and-Navigation#transform-gizmos) able to map a triangle back to the line of code that made it.

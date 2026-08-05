@@ -1,0 +1,131 @@
+# AI Chat
+
+A chat assistant that can read your installed libraries and open scripts, look at the rendered viewport, measure the geometry, read the console, and propose edits — which you review as a diff before anything changes.
+
+Open it with **View ▸ Show AI Chat**. It is hidden by default and tabbed with Animate and Customizer.
+
+**Nothing is ever written to disk unprompted.** Proposals are queued for your approval; accepted edits land as one undo step you can take straight back.
+
+---
+
+## Setting up a provider
+
+**Preferences ▸ AI** has a **Service** dropdown of known providers — Claude, ChatGPT, Gemma/Gemini, Kimi, Ollama and Custom — each with a verified base URL.
+
+Base URL, model and API key are stored **per service**, so you can configure several and switch between them without re-entering anything.
+
+**API keys go to the OS keychain**, never into the settings file. If the machine has no working keychain backend, it degrades to "no key set" rather than breaking.
+
+### Model selection
+
+The Model field is an editable combo with a **Fetch** button that lists the server's models.
+
+Models **without tool support are omitted entirely**, because the pane always sends tools and such a model fails the whole request rather than merely working less well. Where capabilities are known, entries that can also use `view_viewport` are marked `(vision)` — display only; the real id is what gets saved.
+
+For servers that report neither endpoint, the field stays free text.
+
+### Reaching Claude
+
+Three routes are tried in order, so a key is often unnecessary:
+
+1. **`ANTHROPIC_API_KEY`** in the environment
+2. **A `claude` CLI on your PATH** — run as a persistent coprocess. It carries its own subscription login, so this needs **no API key at all**
+3. **A key entered in Preferences**
+
+On the CLI route, BelfrySCAD hosts a small local MCP server so the CLI sees exactly BelfrySCAD's own tools. The CLI's own `Read`/`Write`/`Edit`/`Bash` are explicitly disallowed — they can't see unsaved editor buffers, and writing would bypass the review dialog entirely.
+
+### Local models (Ollama)
+
+- Set Base URL to `http://localhost:11434` — a URL with no path gets `/v1` appended for you
+- Leave the API key **blank**
+- Pick a model with the **`tools`** capability
+
+Verified end to end, including multi-round tool calling and the propose/review flow.
+
+Two caveats worth knowing:
+
+- **Tool capability is necessary but not sufficient.** Some small tool-capable models answer in prose instead of emitting a tool call.
+- **Local inference can be slow enough to look hung.** On one 16 GB M1, a library-listing turn against a 9B Q4 model spent 66 s before the tool call appeared and another 38 s before the reply started streaming. That's one data point on one machine, not a general figure — but it's why there's a live elapsed-seconds counter.
+
+---
+
+## Permission modes
+
+A dropdown beside the provider, mirroring Claude Code's. **Only proposals are gated** — reads, renders and measurements can't damage anything.
+
+| Mode | Changes | Scheduled follow-ups |
+|---|---|---|
+| **Plan** | Refused; the model describes them in prose instead | capped |
+| **Manual** *(default)* | Every change reviewed as a diff | capped |
+| **Accept Edits** | Applied immediately | capped |
+| **Auto** | Applied immediately | **uncapped — may loop unattended** |
+
+Applied-immediately changes still go through the normal edit path, so Undo takes them back like anything else.
+
+---
+
+## What it can do
+
+| Tool | |
+|---|---|
+| `list_library_files` / `read_library_file` | Browse and read your installed OpenSCAD libraries |
+| `list_open_scripts` / `read_open_script` | See your open tabs, **including unsaved edits** |
+| `propose_script_edit` / `propose_new_script` | Suggest changes — reviewed, never applied directly |
+| `view_viewport` | Look at a rendered image of the model |
+| `describe_geometry` | Measure volume, area, bounding box, triangle count, genus |
+| `read_console` | Read errors, warnings and `echo()` output |
+| `schedule_followup` | Ask to be prompted again later |
+
+Every path-accepting tool enforces two guards: **`.scad` files only**, and library reads must stay **inside the library directory**.
+
+### Seeing the model
+
+`view_viewport` hands the model a PNG of the render. It can request a named view (`front`, `iso`, …) or explicit `azimuth`/`elevation`, plus `projection`, `axes` and `edges` overrides for that one image.
+
+Every setting it touches is restored afterward, including on failure — an AI-requested image never disturbs your camera, and the visible viewport doesn't even flicker, since the grab is offscreen. The caption records what was used, because a model can't tell orthographic from perspective by eye.
+
+Orthographic is far better for judging true proportions and alignment. One image from one arbitrary angle is a poor way to read a 3D shape — which is why engineering drawings use several.
+
+### Measuring the model
+
+`describe_geometry` reports volume, surface area, bounding box, triangle count and **genus** (through-holes), per part and overall, straight from Manifold.
+
+This answers what neither the source nor a picture can: *is this one solid or three?* *does that hole actually go through?* *how big is it really?* And it needs no vision support at all.
+
+### Reading the console
+
+`read_console` gives it the render's errors, warnings and `echo()` output — where a failed render explains itself, usually with a line number. Capped to the last 200 lines / 20 KB.
+
+Pairs naturally with a `when="render"` follow-up: apply an edit, wait for the render, then read why it failed.
+
+### Scheduled follow-ups
+
+The model can ask to be prompted again after a delay (5 s – 1 h), or **as soon as the next render finishes**.
+
+The render trigger is the one that pairs with an applied edit: change it, render, then look — by then the viewport image and the measurements both reflect the new model. It fires 5 s after the render lands, which is both enough time for the viewport to settle and a visible window in which you can cancel.
+
+Three guardrails, because a model that can schedule itself can also loop forever against a paid API:
+
+- A pending follow-up is **always visible and cancellable** in its own countdown bar
+- At most **5 turns may chain** without you saying anything — any typed message resets the counter
+- A due follow-up **waits** rather than interrupting a turn already in flight
+
+**Auto** mode is the only one that lifts the cap. That is what makes it genuinely autonomous rather than just quieter.
+
+---
+
+## Review before apply
+
+Proposal tools never mutate anything. They compute a unified diff, queue it in the review bar, and log it to the transcript as a collapsible block.
+
+Clicking **Accept** applies it through the same path an "Edit as…" save or a gizmo drag uses — one clean undo step, followed by a re-render. An accepted **new** script opens as an unsaved tab.
+
+---
+
+## Notes
+
+- **Snapshots are per turn.** The context — open scripts, console tail, viewport image — is captured on the GUI thread when you press send. An edit you make mid-turn isn't visible until the next one.
+- The transcript renders Markdown, so tables, lists and fenced code come out formatted. A reply streams in as plain text and is re-rendered once complete.
+- An **activity line** under the transcript shows what the pane is waiting on (`Thinking…`, `Looking through your libraries…`, `Preparing an edit…`) with a live elapsed count. With a slow local model this is the only thing distinguishing "slow" from "stuck".
+- Raw tool names are kept out of the transcript deliberately — they're an implementation detail.
+- **Clear** ends the conversation, and on the CLI transport ends its session too. Chat sessions don't outlive the app.
