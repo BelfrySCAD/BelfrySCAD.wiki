@@ -59,20 +59,25 @@ The same warning for any other name means the defining file wasn't included, or 
 
 ---
 
-## A cone came out as a cylinder
+## A cylinder came out as a cone
+
+`r2` has its own default of 1 — it does **not** fall back to `r1`. So a lone `r1`, or a lone second positional argument, always tapers:
 
 ```openscad
-cylinder(10, 5, 2);          // straight cylinder, r = 5 — positional r2 is ignored
-cylinder(h=10, r1=5, r2=2);  // correct
+cylinder(10, 5);          // cone 5 → 1
+cylinder(h=10, r1=5);     // cone 5 → 1
+cylinder(h=10, r=5);      // straight cylinder — use r for both ends
 ```
 
-Only `h` and `r` are positional. Use named arguments. Same story for `resize(auto=…)` (not implemented) and `offset(2)` (needs `r=` or `delta=`). See [3D Primitives](Language-3D-Primitives#cylinder) and [Transformations](Language-Transformations).
+Also remember `d` overrides `r` outright, so `cylinder(h=10, r=5, d=8)` is r=4. Both behaviours match OpenSCAD exactly. See [3D Primitives ▸ cylinder](Language-3D-Primitives#cylinder).
 
 ---
 
 ## A misspelled variable produced plausible geometry
 
-Single-argument numeric functions currently treat `undef` as `0` instead of returning `undef`, so `cos(widht)` quietly gives `1` rather than an obvious failure. `echo()` the variable itself — `is_undef()` on the *input* still tells the truth. See [Functions ▸ Behaviour with wrong types](Language-Functions#behaviour-with-wrong-types).
+It shouldn't — a numeric function given `undef` returns `undef`, so `cos(widht)` yields `undef` rather than quietly becoming `1`.
+
+If you're seeing otherwise, you're on a build older than evaluator 0.14.0, where these functions coerced `undef` to `0`. Check `belfryscad --info`. Either way, `echo()` the suspect variable directly — `is_undef()` on the *input* always tells the truth.
 
 ---
 

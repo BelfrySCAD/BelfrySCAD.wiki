@@ -62,33 +62,38 @@ cylinder(h = 1, d1 = ..., d2 = ...)
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `h` | 1st | `1` | Height along Z |
-| `r` | 2nd | `1` | Radius, both ends |
-| `r1` | named only | — | Bottom radius |
-| `r2` | named only | — | Top radius (defaults to `r1`) |
+| `r1` | 2nd | `1` | Bottom radius |
+| `r2` | 3rd | `1` | Top radius |
+| `center` | 4th | `false` | `true` centres on Z (`-h/2 … +h/2`) |
+| `r` | named only | — | Radius, both ends |
 | `d` | named only | — | Diameter, both ends |
 | `d1` / `d2` | named only | — | Bottom / top diameter |
-| `center` | named only | `false` | `true` centres on Z (`-h/2 … +h/2`) |
-
-Resolution order: `r` wins over `d`; `r1`/`r2` win over `d1`/`d2`; a plain `r` (or `d`) overrides both ends.
 
 ```openscad
 cylinder(h=20, r=5);
 cylinder(h=20, r1=5, r2=0);          // cone
 cylinder(h=20, d1=10, d2=4);         // truncated cone
 cylinder(h=20, r=5, center=true);
+cylinder(20, 5, 2, true);            // same as r1=5, r2=2, center=true
 ```
 
-> ### ⚠ Use named arguments for cones
->
-> Only `h` and `r` are accepted **positionally**. Unlike OpenSCAD, positional arguments 3 and 4 are *ignored*:
->
-> ```openscad
-> cylinder(10, 5, 2);          // BelfrySCAD: straight cylinder, r = 5   (r2 ignored)
->                              // OpenSCAD:   cone, r1 = 5, r2 = 2
-> cylinder(10, 5, 2, true);    // BelfrySCAD: not centred                (center ignored)
-> ```
->
-> Write `cylinder(h=10, r1=5, r2=2, center=true)` instead. The named form is correct in both programs, and is what every library uses.
+### Radius resolution
+
+Arguments are applied in this order, each overwriting what came before:
+
+1. `r` — sets **both** ends
+2. `d` — sets both ends, **overriding `r` outright**
+3. `r1`, `r2` — set their own end
+4. `d1`, `d2` — set their own end
+
+Two consequences that surprise people, both matching OpenSCAD exactly:
+
+```openscad
+cylinder(h=10, r=5, d=8);      // r = 4  — d wins over r
+cylinder(h=10, r1=5);          // cone 5 → 1, NOT a straight r=5 cylinder
+```
+
+**Each end defaults to 1 independently — `r2` does not fall back to `r1`.** So a lone `r1` (or a lone positional second argument) always produces a cone. Use `r=` when you want a straight cylinder.
 
 ---
 

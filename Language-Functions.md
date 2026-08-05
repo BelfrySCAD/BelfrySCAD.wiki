@@ -262,21 +262,25 @@ echo(abs(true));        // undef
 echo(max(true, 1));     // undef
 ```
 
-**`max`, `min`, `norm`, `cross`, `len`, `concat`, `chr` and `ord` yield `undef`** for `undef`, string or list input, matching OpenSCAD. So do the arithmetic operators (`1 + undef` is `undef`).
+**Every numeric function yields `undef`** for `undef`, string or list input, matching OpenSCAD. So do the arithmetic operators (`1 + undef` is `undef`).
 
-> ### ⚠ Single-argument numeric functions coerce instead of rejecting
->
-> `abs` `sign` `ceil` `floor` `round` `sqrt` `ln` `log` `exp` `sin` `cos` `tan` `asin` `acos` `atan` `atan2` `pow` `lookup` currently treat `undef`, a string or a list as **`0`**, where OpenSCAD warns and returns `undef`:
->
-> ```openscad
-> echo(abs(undef));       // BelfrySCAD: 0        OpenSCAD: undef (+ warning)
-> echo(sqrt("hi"));       // BelfrySCAD: 0        OpenSCAD: undef (+ warning)
-> echo(cos(undef));       // BelfrySCAD: 1        OpenSCAD: undef (+ warning)
-> echo(ln(undef));        // BelfrySCAD: -inf     OpenSCAD: undef (+ warning)
-> echo(acos([1,2]));      // BelfrySCAD: 90       OpenSCAD: undef (+ warning)
-> ```
->
-> The practical consequence: a misspelled variable inside a trig or rounding call produces plausible-looking geometry instead of an obvious `undef`. If a model comes out subtly wrong, `echo()` the suspect variable directly — `is_undef()` on the *input* still tells the truth even when the function's output does not.
+```openscad
+echo(abs(undef));       // undef
+echo(sqrt("hi"));       // undef
+echo(cos(undef));       // undef
+echo(acos([1,2]));      // undef
+```
+
+Too few arguments is a type error too, rather than a call against an implicit zero:
+
+```openscad
+echo(abs());            // undef
+echo(pow(2));           // undef
+```
+
+This is what makes a misspelled variable show up as an obvious `undef` rather than quietly becoming `0` and producing plausible-looking geometry.
+
+Extra trailing arguments are ignored, where OpenSCAD rejects the call — the one remaining difference in this area, and a harmless one.
 
 ## Behaviour with `nan` and `inf`
 

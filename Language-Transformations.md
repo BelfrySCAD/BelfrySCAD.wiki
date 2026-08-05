@@ -123,31 +123,39 @@ Right-click a matrix literal in the editor and choose **Edit as Matrix…** or *
 ## `resize`
 
 ```openscad
-resize(newsize)
+resize(newsize, auto = false)
 ```
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `newsize` | 1st | — | Target bounding-box size `[x, y, z]` |
+| `auto` | 2nd | `false` | Proportionally scale the axes left at `0` |
 
-Scales the children so their bounding box matches `newsize`. A component of `0` leaves that axis unscaled.
+Scales the children so their bounding box matches `newsize`. A component of `0` leaves that axis unscaled, unless `auto` says otherwise.
 
 ```openscad
 resize([30, 0, 0]) sphere(5);      // stretched along X only
 resize([30, 10, 5]) cube(1);
 ```
 
-> ### ⚠ `auto` is not implemented
->
-> OpenSCAD's `auto` argument — which scales the zero-valued axes proportionally instead of leaving them alone — has no effect in BelfrySCAD:
->
-> ```openscad
-> resize([20,0,0], auto=true) cube(5);
-> // OpenSCAD:    20 × 20 × 20  (X, Y and Z all scaled by 4)
-> // BelfrySCAD:  20 ×  5 ×  5  (auto ignored)
-> ```
->
-> Give every axis explicitly, or wrap in a `scale()` instead.
+### `auto`
+
+`auto` scales the axes you left at `0` instead of leaving them alone. `true` applies to all three axes; a list applies element-wise.
+
+```openscad
+resize([20, 0, 0], auto = true) cube(5);              // 20 × 20 × 20 — all scaled by 4
+resize([20, 0, 0], [false, true, false]) cube(5);     // 20 × 20 ×  5 — only Y follows
+```
+
+The factor comes from whichever axis asked for the **largest** new size — not the first one you specified:
+
+```openscad
+resize([20, 30, 0], true) cube([5, 10, 20]);
+// X: 20/5 = 4    Y: 30/10 = 3    Z: auto → 3 (Y's factor, since 30 > 20)
+// → 20 × 30 × 60
+```
+
+With no axis specified at all, `auto` has nothing to derive a factor from and the call is a no-op.
 
 ---
 
@@ -189,13 +197,14 @@ offset(delta = ..., chamfer = false)    // straight offset
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
-| `r` | named only | — | Radial offset — outside corners are rounded |
+| `r` | 1st | `1` | Radial offset — outside corners are rounded |
 | `delta` | named only | — | Straight offset — outside corners stay sharp |
 | `chamfer` | named only | `false` | With `delta`, cut the corners off instead of extending them |
 
 Positive values grow the shape, negative values shrink it.
 
 ```openscad
+offset(2)       square(10);      // same as offset(r = 2)
 offset(r = 2)   square(10);      // rounded corners
 offset(delta = 2)  square(10);   // sharp, mitred corners
 offset(delta = 2, chamfer = true) square(10);
@@ -205,9 +214,7 @@ offset(r = -1)  square(10);      // inset
 difference() { offset(r=1) circle(10); circle(10); }
 ```
 
-> ### ⚠ Give `r` or `delta` by name
->
-> Unlike OpenSCAD, `offset()` accepts **no positional arguments** — `offset(2)` is silently a no-op. Always write `offset(r=2)` or `offset(delta=2)`.
+`r` wins if both are given. A bare `offset()` means `offset(r = 1)`, not a pass-through.
 
 ---
 
