@@ -45,7 +45,7 @@ Bodies are merged into one mesh for STL and OBJ. 3MF keeps them as separate obje
 - **Render at final resolution.** Set `$fa`/`$fs` low (`$fa = 1; $fs = 0.3;`) before exporting — a coarse preview mesh exports exactly as coarse as it looks.
 - **Check it's actually one solid.** The console reports the bounding box; the AI Chat pane's `describe_geometry` reports volume, genus and per-part counts. A model that should be one part but reports three has a gap somewhere.
 - **Make cutters overhang.** A subtracting solid whose face lies exactly on the surface it cuts leaves a zero-thickness sliver that some slicers choke on.
-- **Non-manifold bodies contribute nothing.** They are dropped from the render with a console message rather than exported as garbage — so if a part is missing from the export, read the console.
+- **Open meshes export as surfaces, not solids.** A `polyhedron()` whose faces don't close is drawn and exported as loose triangles, with a console warning. Most slicers will refuse it or attempt a repair — treat that warning as a defect to fix, not a formatting quirk. A body whose *vertex data* is broken (a `nan` coordinate) is discarded outright; the console says which.
 
 ---
 

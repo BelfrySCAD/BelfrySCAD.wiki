@@ -109,7 +109,9 @@ This is what stops internal clipping geometry (for example the cutting cube insi
 
 ## Invalid operands
 
-If one operand fails to build a valid manifold, it is dropped from the operation rather than poisoning the whole result. Without this, a single bad sub-body could silently zero out an entire large union. Look in the [Console](User-Interface#console) for the reason a body was rejected.
+If one operand's vertex data is broken (a `nan` coordinate), it is dropped from the operation rather than poisoning the whole result. Without this, a single bad sub-body could silently zero out an entire large union. Look in the [Console](User-Interface#console) for the reason a body was rejected.
+
+An **open** mesh is handled differently: there is no solid for a boolean to operate on, so it is skipped by the operation and passed through to the render unchanged — you still see the surface, and its siblings still combine normally. See [3D Primitives](Language-3D-Primitives#when-the-mesh-isnt-a-closed-solid).
 
 ---
 

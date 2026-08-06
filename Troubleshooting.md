@@ -29,11 +29,31 @@ That's the design — the viewport holds the last successful render while your s
 In roughly descending order of likelihood:
 
 1. **A stray modifier character.** `*` disables, `%` backgrounds, `!` hides everything *else*. All easy to leave behind.
-2. **A body failed to build a valid manifold** — self-intersecting, open, or inconsistently wound. Invalid operands are dropped rather than poisoning the whole boolean, with the reason in the console.
+2. **A body's vertex data is broken** — a `nan` coordinate, usually from a degenerate transform. Such a body is discarded rather than poisoning the whole boolean, with the reason in the console. (An *open* mesh is different: it renders as a surface — see below.)
 3. **An empty operand.** `intersection()` with any empty child is empty; `difference()` with an empty *first* operand is empty. This is correct set semantics, and usually means an earlier statement produced nothing.
 4. **A `difference()` operand-order mistake.** The first top-level statement is the positive; everything after subtracts. Adding a statement in the wrong place silently turns your part into a cutter.
 
 **Design ▸ Dump CSG Tree to Console** shows exactly what the evaluator built, which settles most of these in seconds.
+
+---
+
+## A `polyhedron()` shows as a surface and won't cut anything
+
+Its faces don't close the solid. The console names how many edges are open:
+
+```
+WARNING: polyhedron: mesh is not closed -- 4 boundary edge(s); drawing it
+as a surface, but it cannot take part in any CSG operation
+```
+
+It's drawn so you can see it, but it isn't a solid, so `difference()` and friends skip it entirely rather than merging it.
+
+Usually one face is missing or a face list has a wrong index. Two things that find it quickly:
+
+- The edge count tells you roughly how much is missing — 4 is one absent quad, 3 one absent triangle.
+- Right-click the point list in the editor → **View as VNF…** to inspect vertices and faces in 3D, with backfaces in magenta.
+
+Note that a **closed** mesh always builds, no matter how badly wound or self-intersecting. If your polyhedron renders as a solid but looks inside-out, that's reversed winding, not this problem — OpenSCAD wants faces listed clockwise seen from outside.
 
 ---
 
@@ -107,7 +127,7 @@ Press **Escape** to cancel a render that's taking too long.
 | Missing `ezdxf` | `pip install ezdxf` — required for `.dxf` |
 | Missing Pillow | `pip install Pillow` — required for PNG heightmaps |
 | `.json returns data, not geometry` | Use it as an expression: `data = import("f.json");` |
-| An STL loads as non-manifold | The file itself is open or self-intersecting. Repair it upstream |
+| An STL warns "not a closed solid" | The file is open (has holes). It's drawn as a surface so you can inspect it, but can't be used in a boolean — repair it upstream |
 
 Paths resolve relative to the `.scad` file, not the working directory.
 

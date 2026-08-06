@@ -70,4 +70,4 @@ Calling them without BOSL2 included warns `Ignoring unknown function '...'` and 
 | `import()` DXF | Requires the optional `ezdxf` package (`pip install ezdxf`). |
 | `surface()` PNG | Requires Pillow. `.dat` heightmaps need nothing extra. |
 | `import()` in expressions | `.json` files load as objects/lists — see [Other Modules](Language-Other-Modules#import). |
-| `polyhedron()` | Coincident vertices are welded and degenerate triangles dropped before building the solid, so library-generated VNFs with seam/pole duplicates don't fail as non-manifold. |
+| `polyhedron()` | Coincident vertices are welded and degenerate triangles dropped before building the solid, so library-generated VNFs with seam/pole duplicates don't fail as non-manifold. An **open** mesh renders as a surface with a warning rather than producing nothing. |

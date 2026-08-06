@@ -79,7 +79,9 @@ linear_extrude(3) import("logo.svg");
 linear_extrude(3) import("plate.dxf", layer="outline");
 ```
 
-Both ASCII and binary STL are supported. STL vertices are welded on load, since STL has no vertex-index concept and an unwelded triangle soup is rejected as non-manifold.
+Both ASCII and binary STL are supported. STL vertices are welded on load, since STL has no vertex-index concept and an unwelded triangle soup could never close into a solid.
+
+A mesh file that isn't a closed solid — one with holes — still loads and is **drawn as a surface**, with a console warning, so you can see what's wrong with it. It has no solid, so it can't be used in a boolean. See [3D Primitives](Language-3D-Primitives#when-the-mesh-isnt-a-closed-solid).
 
 SVG support covers `<path>`, `<polygon>`, `<polyline>`, `<rect>`, `<circle>` and `<ellipse>`, with a `transform` stack (translate/scale/rotate/matrix). Bézier curves are flattened to 32 segments. `<defs>` and `<symbol>` are skipped.
 
