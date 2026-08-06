@@ -89,13 +89,11 @@ All in the **View** menu:
 
 The click ray-casts to a triangle, looks up which AST node produced it, and highlights **both** — the geometry in the viewport (tinted green) and the corresponding source span in the editor.
 
-A click always lands on the innermost primitive. From there you can walk the selection **up** the tree — `cube()` → the enclosing `translate()` → the enclosing `difference()` — with the whole subtree's geometry and source span highlighted at each step, and back **down** toward the leaf.
-
-Walking down from a node with several children picks the child nearest your original click point.
-
-Selections are always complete subtrees. There is no arbitrary multi-select.
+A click selects one body — the innermost primitive under the cursor. Selecting again replaces the selection; there is no multi-select.
 
 Background geometry (`%`) is never selectable, so reference objects don't get in the way.
+
+> **Not yet implemented:** walking the selection *up* the AST (`cube()` → the enclosing `translate()` → the enclosing `difference()`) and back down toward the leaf. `docs/wysiwyg.md` describes this, but it is design intent, not current behaviour.
 
 ---
 
@@ -112,34 +110,33 @@ Dragging a handle **edits your source code**.
 | Scale | A handle per axis | Modifies or inserts a `scale([x,y,z])` wrapper |
 | Scale + ⇧ | Any handle | Scales all three axes uniformly |
 
-During the drag you see a wireframe ghost. The source edit and the re-render happen on **mouse-up**, as one undo step.
+A readout at the bottom of the viewport shows the current delta while you drag. The source edit and the re-render happen on **mouse-up**, as one undo step.
 
 ### How the source is rewritten
 
-This is the part that matters, because a naive tool would flatten your parametric model into hard-coded numbers. The rewrite depends on what it finds:
+Two cases, decided by what sits immediately before the selected node in the source text:
 
-| What's in the source | What happens |
+| What's there | What happens |
 |---|---|
-| A literal — `translate([10, 0, 0])` | The affected components are replaced in place, keeping named vs. positional style |
-| A variable holding a literal — `x = 10` | The literal at the **declaration site** is updated |
-| A variable holding an expression — `x = base/2` | A delta is appended at the declaration: `x = base/2 + 5` |
-| An inline expression — `[base/2, 0, 0]` | A delta is appended inline: `[base/2 + 5, 0, 0]` |
+| A matching wrapper with **all-numeric literal** components — `translate([10, 0, 0])` | The delta is added and all three components are rewritten: `translate([15, 0, 0])` |
+| Anything else — no wrapper, or one containing a variable or expression | A **new** wrapper is inserted immediately before the node |
 
-Editing a variable's declaration naturally affects every use of it. That is intentional — it preserves the relationships you built the model out of, rather than silently breaking one of them.
+The active tool decides which wrapper type is matched, so a Translate drag never disturbs a `rotate()`.
 
-Other rules:
+Two consequences worth knowing:
 
-- **Nested transforms of the same type**: the innermost matching one is modified.
-- **No matching wrapper**: a new one is inserted *outside* any existing transform wrappers.
-- The active tool declares which transform type to edit, so there is never any guessing about your intent.
+- **Numbers are reformatted.** Merged components are rewritten to 4 significant figures, so `translate([10.0, 0, 0])` becomes `translate([10, 0, 0])`. Spacing and named-vs-positional style are not preserved.
+- **Expressions are never edited — they're wrapped.** Dragging geometry positioned by `translate([base/2, 0, 0])` leaves that call untouched and inserts a second `translate()` inside it. Your parametric relationship survives, but you get nested transforms rather than an adjusted one.
+
+> **Not yet implemented:** the intent-preserving rewrites `docs/wysiwyg.md` describes — updating a literal at its *variable declaration site*, or appending a delta to an expression (`x = base/2 + 5`). Only the all-literal merge above exists.
 
 ### The value overlay
 
-While dragging, a readout shows the current value. Click it and type an exact number instead of dragging — committing applies the same rewrite rules.
+While dragging, a readout appears at the bottom of the viewport showing the current translation, rotation angle or scale factor. The same overlay names the constrained plane when you drag a vertex in a [data viewer](Data-Viewers).
 
-**Enter** commits, **Escape** cancels and reverts. The ghost updates on commit, not while you type. The field only takes focus when clicked, so it never steals your drag.
+It is **display-only** — read it as you drag, then release to commit.
 
-The displayed value follows the same classification as the rewrite: an absolute value for a literal or a literal-valued variable, a delta for an expression.
+> **Not yet implemented:** typing an exact value into the overlay instead of dragging, with Enter to commit and Escape to cancel. `docs/wysiwyg.md` describes this; the overlay is currently a plain label.
 
 ---
 
