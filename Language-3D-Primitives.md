@@ -129,7 +129,10 @@ An **open** mesh — one with boundary edges, typically because a face is missin
 ```
 WARNING: polyhedron: mesh is not closed -- 4 boundary edge(s); drawing it
 as a surface, but it cannot take part in any CSG operation
+in file my_model.scad, line 12, from my_model.scad, line 30
 ```
+
+The `from` clause names the line of your own script that reached it, which matters when the `polyhedron()` is inside a library — see [Troubleshooting](Troubleshooting#a-warning-points-into-a-library-not-my-code).
 
 Such a surface is display-only. It is skipped by `union()`, `difference()`, `intersection()`, `hull()` and `minkowski()` rather than merged into them, and its siblings in those operations are unaffected. It still exports, and ⌘-clicking it still selects it and highlights the source line.
 

@@ -54,6 +54,16 @@ One running log per window (not per tab). It shows:
 
 Multi-line entries are **collapsible** — click the `▼` to fold a long block.
 
+A **warning** raised inside a library names both where it happened and the line of *your* script that reached it (the `from` clause), followed by a `TRACE:` chain of the frames in between. **Errors** have always carried that chain, but name only where they were raised:
+
+```
+WARNING: Ignoring unknown variable 'nope'
+in file BOSL2/shapes3d.scad, line 812, from my_model.scad, line 17
+TRACE: called by 'cuboid' in file my_model.scad, line 17
+```
+
+Since multi-line entries fold, the chain collapses behind the headline. See [Troubleshooting](Troubleshooting#a-warning-points-into-a-library-not-my-code).
+
 Right-clicking a value that came from `echo()` or from the debugger offers **View 'name'…**, which opens the appropriate [data viewer](Data-Viewers). Values keep their structure in the console, so a list of points can be opened as a 3D path rather than read as text.
 
 **Clear Console** is in the right-click menu.

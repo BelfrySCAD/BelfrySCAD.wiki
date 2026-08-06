@@ -116,6 +116,8 @@ belfryscad -o part.stl -d part.deps part.scad
 
 **`WARNING: Ignoring unknown function 'foo'`** — the file defining `foo` wasn't included, or was `use`d where `include` was needed. Note that `is_range`, `is_nan` and `is_finite` come from BOSL2's `utility.scad`, not from the language, so they produce this warning without BOSL2.
 
+Warnings raised *inside* a library also name the line of your own script that reached them (a `from …` clause plus a `TRACE:` chain), so you don't have to work backwards from a library's internals — see [Troubleshooting](Troubleshooting#a-warning-points-into-a-library-not-my-code).
+
 **`include` finds nothing** — check that the path under the library directory matches exactly, including case. The Library Manager shows where each library was installed.
 
 **A library renders unexpected geometry** — you probably `include`d a file with example geometry at top level. `use` it instead, or include the library's proper entry point.

@@ -39,21 +39,42 @@ In roughly descending order of likelihood:
 
 ## A `polyhedron()` shows as a surface and won't cut anything
 
-Its faces don't close the solid. The console names how many edges are open:
+Its faces don't close the solid. The console names how many edges are open, and — when the `polyhedron()` is inside a library — which line of *your* script reached it:
 
 ```
-WARNING: polyhedron: mesh is not closed -- 4 boundary edge(s); drawing it
+WARNING: polyhedron: mesh is not closed -- 31 boundary edge(s); drawing it
 as a surface, but it cannot take part in any CSG operation
+in file BOSL2/vnf.scad, line 1624, from my_model.scad, line 4
 ```
 
 It's drawn so you can see it, but it isn't a solid, so `difference()` and friends skip it entirely rather than merging it.
 
-Usually one face is missing or a face list has a wrong index. Two things that find it quickly:
+Usually one face is missing or a face list has a wrong index. Three things that find it quickly:
 
+- **The `from` clause** is your own line — the call that reached the broken mesh, even when the `polyhedron()` itself lives deep in a library.
 - The edge count tells you roughly how much is missing — 4 is one absent quad, 3 one absent triangle.
 - Right-click the point list in the editor → **View as VNF…** to inspect vertices and faces in 3D, with backfaces in magenta.
 
 Note that a **closed** mesh always builds, no matter how badly wound or self-intersecting. If your polyhedron renders as a solid but looks inside-out, that's reversed winding, not this problem — OpenSCAD wants faces listed clockwise seen from outside.
+
+---
+
+## A warning points into a library, not my code
+
+It names both. The location after `in file` is where the problem was raised; the `from` clause is the line of **your** script that reached it:
+
+```
+WARNING: Ignoring unknown variable 'nope'
+in file BOSL2/shapes3d.scad, line 812, from my_model.scad, line 17
+```
+
+Start with the `from` line — that's the call you can actually change. The `in file` location matters when the library itself is at fault.
+
+Warnings raised during evaluation also carry a `TRACE:` chain showing every frame in between. The console folds multi-line entries, so that chain collapses behind the headline; click the `▼` to expand it.
+
+A warning with nothing above it — raised directly in your own top-level code — stays a single line with no `from` and no trace.
+
+> Requires evaluator 0.17.0 or newer. Before that, a warning from inside a library named only the library's own line. Check `belfryscad --info`.
 
 ---
 
