@@ -124,7 +124,7 @@ If you're seeing otherwise, you're on a build older than evaluator 0.14.0, where
 
 ## Renders are slow
 
-1. **Profile it.** Design ▸ Render with Profiling shows per-call-site timing. Guessing is usually wrong.
+1. **Profile it.** Design ▸ Render with Profiling shows per-call-site timing. Start on the **Call Tree** tab — it shows what a particular call cost, where the flat table shows only a total across every caller. Guessing is usually wrong.
 2. **`minkowski()`** costs rise steeply with the sweeping shape's facet count. Keep its `$fn` low; use `offset(r=…)` for 2D rounding.
 3. **Use `$fa`/`$fs`, not `$fn`.** `$fn` is size-blind, so tiny features get as many facets as huge ones.
 4. **Seed `rands()`.** Without a seed nothing depending on it can ever be cached.

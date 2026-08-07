@@ -102,6 +102,8 @@ Available names come from the innermost stack frame — locals, globals, constan
 
 - **Reformat Selection** — pretty-prints the selected OpenSCAD source. Only offered when the selection parses.
 
+  Indentation is normalised, and `a,b` becomes `a, b` between arguments and vector elements. Everything else is left as you wrote it: numbers keep their exact spelling (`1.500` and `1e3` are not rewritten), and a list you deliberately wrapped across lines, or one with a comment inside it, is not collapsed onto one line.
+
 ---
 
 ## Breakpoints

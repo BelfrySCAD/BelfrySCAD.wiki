@@ -70,7 +70,50 @@ In practice: editing one branch of a model re-does that branch's Manifold work a
 
 **Design ▸ Render with Profiling** runs one render with per-call-site timing instrumentation and opens the report automatically when it finishes. **Design ▸ Show Profile Report…** reopens the last one.
 
-The report is a sortable table of call sites with their total time, call count and time per call — so a module called 4,000 times at 0.4 ms each shows up as the 1.6 second problem it is, rather than hiding behind a single expensive-looking boolean.
+The report has two tabs.
+
+### Call Tree
+
+Shown by default. The hierarchy from `<toplevel>` down, so you can see what called what and what a *particular* call cost — not a total smeared across every caller. `cuboid` called from `bracket` and `cuboid` called from `rail` are separate rows with their own times.
+
+This is usually the tab you want. The flat table answers "what is slow"; only the tree answers "slow *because of what*".
+
+Branches attach when you expand them — a modest BOSL2 model produces around 9,000 nodes, and most are never opened.
+
+Recursion folds rather than unrolling: a function 400 levels deep is one row with a call count of 400, not a 400-row chain.
+
+### All Call Sites
+
+Every call site at once, sortable by any column — total time, call count, self time. A module called 4,000 times at 0.4 ms each shows up as the 1.6 second problem it is, rather than hiding behind a single expensive-looking boolean.
+
+The search box filters on Name, Caller and Caller File.
+
+### What counts as one call site
+
+A call site is a *place in the source*, not a declaration — identified by file, line **and column**:
+
+```openscad
+m(); m();          // two call sites, not one
+f(g(x));           // likewise
+```
+
+Two calls on one line stay separate rows. Keyed by line alone they would aggregate into a single row carrying both calls' time.
+
+The **Kind** column separates two things that produce the same caller→callee edge but are not the same event:
+
+| Kind | Meaning |
+|---|---|
+| `module` / `function` | An ordinary call |
+| `child` | Reached through `children()` — the callee was *handed* to its caller, not called by it |
+
+```openscad
+module foo(x) { if (x < 10) foo(x + 1); }   // recursion   -> module
+foo() foo();                                // child-passing -> child
+```
+
+### Reading it
+
+Double-click any row to jump to that call site; right-click also offers the declaration. **Export CSV…** writes whichever tab you are looking at — the tree export carries a depth column and the caller chain, so rows stay meaningful once a spreadsheet sorts the nesting away.
 
 Profiling adds overhead, so the absolute numbers are inflated; compare call sites against each other, not against an unprofiled render's total.
 

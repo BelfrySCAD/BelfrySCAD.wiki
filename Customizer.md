@@ -103,6 +103,8 @@ Changing a control writes the new value back to the source line **immediately**,
 
 If the source changes but the *set* of parameters (names, tabs, descriptions, constraints) is unchanged, only the widget values update — the form isn't rebuilt underneath you.
 
+Parameters are found by parsing the file, so an assignment is recognised wherever it validly sits rather than only where a line-by-line reading would spot it. Values keep the spelling you gave them: `1` stays an integer, `1.0` stays a float. While the source does not parse — mid-edit, most of the time — the pane falls back to a line-based scan, so the form keeps working instead of emptying out on every keystroke.
+
 ---
 
 ## Adding and editing parameters from the UI

@@ -36,7 +36,7 @@ Right-click a variable in the [Debugger](Debugger)'s variable panel, a variable 
 | **VNFViewer** | `[vertices, faces]` | yes |
 | **MatrixViewer** | A square matrix | yes |
 | **AffineMatrixViewer** | A 4×4 / 4×3 transform | yes |
-| **ProfileViewer** | Profiling results — see [Rendering](Rendering#profiling) | no |
+| **ProfileViewer** | Profiling results: call tree, call sites, CSV export — see [Rendering](Rendering#profiling) | no |
 
 Every 3D viewer embeds the **same viewport** the main window uses. Perspective/orthographic, stereo, spin, axes, edges, scale markers, crosshairs, view presets and cursor-centred zoom all work, and the View-menu shortcuts (⌘0–⌘9, ⌘1–⌘3, ⇧⌘V) act on whichever viewer has focus.
 
