@@ -23,10 +23,10 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘X / ⌘C / ⌘V | Cut / Copy / Paste |
 | ⌘A | Select All |
 | Tab / ⇧Tab | Indent / Undent line or selection |
-| ⌃/ | Comment |
-| ⌃⇧/ | Uncomment |
+| ⌘/ | Comment |
+| ⇧⌘/ | Uncomment |
 | ⌘F | Find |
-| ⌘H | Find & Replace |
+| — | Find & Replace — **Edit ▸ Find & Replace…**; Qt leaves this unbound on macOS |
 | ⌘, | Preferences |
 | ⌘+ / ⌘− | Increase / decrease editor font size |
 
@@ -73,9 +73,9 @@ All View shortcuts are **application-wide** — they act on whichever viewport h
 | **F5** | Continue / Pause |
 | **F10** | Step Over |
 | **F11** | Step Into |
-| **⌃F11** | Step to Child |
+| **⌘F11** | Step to Child |
 | **⇧F11** | Step Out |
-| ⇧⌘F5 | Restart |
+| ⌃⇧F5 | Restart |
 | ⇧F5 | Stop |
 
 ## Window

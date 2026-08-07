@@ -4,7 +4,7 @@
 
 ## Find and Replace
 
-**⌘F** opens the find bar in the editor's top-right corner; **⌘H** adds the replace row.
+**⌘F** opens the find bar in the editor's top-right corner; **Edit ▸ Find & Replace…** adds the replace row (Qt leaves that one without a shortcut on macOS).
 
 - Plain text or **regex** (`.*` toggle), and a case-sensitivity toggle (`Aa`)
 - All matches highlighted pale yellow, the current one orange
@@ -52,7 +52,7 @@ Indent size is a preference and applies to every open tab immediately.
 
 The completion popup appears after two identifier characters and lists:
 
-- 96 built-in names — keywords, modules, functions, constants and `$` variables
+- 95 built-in names — keywords, modules, functions, constants and `$` variables
 - every user-defined variable, function and module from the last successful render
 
 So completion of your own names becomes available once the file has rendered at least once.

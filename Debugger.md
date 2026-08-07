@@ -34,9 +34,9 @@ Toolbar order: **Continue/Pause · Step Over · Step Into · Step to Child · St
 | **F5** | Continue / Pause | One button that toggles by state |
 | **F10** | Step Over | Run to the next line at this level or shallower |
 | **F11** | Step Into | Run to the next line at *any* level, entering calls |
-| **⌃F11** | Step to Child | See below |
+| **⌘F11** | Step to Child | See below |
 | **⇧F11** | Step Out | Run until this frame returns |
-| ⇧⌘F5 | Restart | Stop and start again, pausing at the first statement |
+| ⌃⇧F5 | Restart | Stop and start again, pausing at the first statement |
 | ⇧F5 | Stop | End the session |
 
 **Pause** interrupts a long-running evaluation wherever it currently is — useful when a model is taking far longer than expected and you want to know where it's stuck.

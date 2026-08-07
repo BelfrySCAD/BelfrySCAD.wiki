@@ -107,7 +107,7 @@ Execution stops at the breakpoint. You now have:
 - a **variables panel** filtered into Local / Global / `$special` / CONST
 - a **live partial model** in the viewport that grows as you step
 
-Press **F10** to step over, **F11** to step into, **⌃F11** to step to the children of a module call, **F5** to continue.
+Press **F10** to step over, **F11** to step into, **⌘F11** to step to the children of a module call, **F5** to continue.
 
 Hover isn't needed — right-click any variable name in the editor while paused to print its value to the console, or open it in a [data viewer](Data-Viewers).
 
