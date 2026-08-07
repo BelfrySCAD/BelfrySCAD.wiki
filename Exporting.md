@@ -49,6 +49,38 @@ Bodies are merged into one mesh for STL and OBJ. 3MF keeps them as separate obje
 
 ---
 
+## The export check
+
+Every export checks each part first and names anything that isn't a closed
+manifold solid:
+
+```
+WARNING: export: part 2 is not a closed manifold solid -- 4 boundary edges, 1 pinched vertex
+```
+
+**It warns; it doesn't refuse.** An open surface is sometimes exactly what
+you meant to export, and a save you asked for shouldn't be blocked. But if
+the part is headed for a printer, treat this as a defect — a slicer will
+either reject it or silently guess at a repair of its own.
+
+Four conditions are tested, and they fail independently:
+
+| | |
+|---|---|
+| **boundary edges** | An edge used by one face — a hole |
+| **non-manifold edges** | An edge used by three or more — surfaces fused along a seam |
+| **pinched vertices** | Two cones meeting at a point. Every edge still has exactly two faces, so an edge count alone can't see this |
+| **inconsistent winding** | Two faces traversing a shared edge the same way round, so their normals disagree |
+
+A mesh can be **watertight and still not manifold** — two boxes fused along
+a face have no holes at all — which is why "watertight" alone isn't the
+test.
+
+For a broken mesh you imported rather than modelled, see
+[`import(..., repair=true)`](Language-Other-Modules#repairing-a-broken-mesh).
+
+---
+
 ## From the command line
 
 Headless, with no window:

@@ -54,7 +54,7 @@ The result grows by the size of the sweeping shape — subtract it from your nom
 ## `import`
 
 ```openscad
-import(file, convexity = 10, layer = undef)
+import(file, convexity = 10, layer = undef, repair = false)
 ```
 
 Loads an external file. What you get depends on the extension and on whether you call it as a **statement** or as an **expression**.
@@ -64,6 +64,7 @@ Loads an external file. What you get depends on the extension and on whether you
 | `file` | 1st | — | Path, resolved relative to the `.scad` file |
 | `convexity` | named only | `10` | Accepted and ignored (a preview hint) |
 | `layer` | named only | `undef` | DXF layer name filter |
+| `repair` | named only | `false` | Try to make a broken 3D mesh manifold. **Not an OpenSCAD parameter** — see below |
 
 ### As a geometry statement
 
@@ -82,6 +83,44 @@ linear_extrude(3) import("plate.dxf", layer="outline");
 Both ASCII and binary STL are supported. STL vertices are welded on load, since STL has no vertex-index concept and an unwelded triangle soup could never close into a solid.
 
 A mesh file that isn't a closed solid — one with holes — still loads and is **drawn as a surface**, with a console warning, so you can see what's wrong with it. It has no solid, so it can't be used in a boolean. See [3D Primitives](Language-3D-Primitives#when-the-mesh-isnt-a-closed-solid).
+
+The warning names what is actually wrong, rather than just "not manifold":
+
+```
+WARNING: import: mesh is not a closed solid (4 boundary edges); drawing it
+as a surface, but it cannot take part in any CSG operation.
+Try import(..., repair=true)
+```
+
+### Repairing a broken mesh
+
+`repair=true` makes a best-effort attempt to turn a broken 3D mesh into a
+solid, and reports what it changed:
+
+```openscad
+difference() {
+    import("scanned-part.stl", repair=true);
+    cylinder(h=20, d=4);
+}
+```
+
+```
+WARNING: import: repaired the mesh -- 12 vertices welded, 1 hole filled (7 triangles)
+```
+
+In order: coincident vertices are welded, degenerate and duplicate faces
+dropped, the winding made consistent and turned outward, and boundary loops
+filled. Welding comes first because it decides which edges are shared —
+unwelded duplicates split one shared edge into two boundary edges, which is
+the usual reason a mesh that looks closed isn't.
+
+If it improves the mesh without closing it, you get both messages: what it
+did, and what remains.
+
+> **`repair` is not an OpenSCAD parameter.** A script that uses it won't run
+> in OpenSCAD, which is why it's off by default. Repair is also
+> best-effort: a hole with a tangled boundary can be filled with geometry
+> that is watertight but not what you wanted. Check the result.
 
 SVG support covers `<path>`, `<polygon>`, `<polyline>`, `<rect>`, `<circle>` and `<ellipse>`, with a `transform` stack (translate/scale/rotate/matrix). Bézier curves are flattened to 32 segments. `<defs>` and `<symbol>` are skipped.
 
