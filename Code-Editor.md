@@ -4,7 +4,7 @@
 
 ## Find and Replace
 
-**⌘F** opens the find bar in the editor's top-right corner; **⌥⌘F** adds the replace row.
+**⌘F** opens the find bar in the editor's top-right corner; **⇧⌘F** adds the replace row.
 
 - Plain text or **regex** (`.*` toggle), and a case-sensitivity toggle (`Aa`)
 - All matches highlighted pale yellow, the current one orange

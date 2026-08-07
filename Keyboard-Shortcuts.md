@@ -26,7 +26,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘/ | Comment |
 | ⇧⌘/ | Uncomment |
 | ⌘F | Find |
-| ⌥⌘F | Find & Replace |
+| ⇧⌘F | Find & Replace |
 | ⌘, | Preferences |
 | ⌘+ / ⌘− | Increase / decrease editor font size |
 

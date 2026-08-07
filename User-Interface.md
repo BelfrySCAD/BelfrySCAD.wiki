@@ -107,7 +107,7 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Expand / Contract Selection | grow or shrink the selection by syntactic unit |
 | Indent / Undent | Tab / ⇧Tab |
 | Comment / Uncomment | ⌘/ and ⇧⌘/ |
-| Find… / Find & Replace… | ⌘F / ⌥⌘F |
+| Find… / Find & Replace… | ⌘F / ⇧⌘F |
 | Word Wrap | checkable, persisted |
 | Read Only | checkable — reflects and overrides the current tab's state |
 | Preferences… | ⌘, (in the application menu on macOS) |
