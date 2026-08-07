@@ -26,7 +26,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘/ | Comment |
 | ⇧⌘/ | Uncomment |
 | ⌘F | Find |
-| — | Find & Replace — **Edit ▸ Find & Replace…**; Qt leaves this unbound on macOS |
+| ⌥⌘F | Find & Replace |
 | ⌘, | Preferences |
 | ⌘+ / ⌘− | Increase / decrease editor font size |
 
