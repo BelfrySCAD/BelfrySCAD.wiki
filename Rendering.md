@@ -80,7 +80,11 @@ This is usually the tab you want. The flat table answers "what is slow"; only th
 
 Branches attach when you expand them — a modest BOSL2 model produces around 9,000 nodes, and most are never opened.
 
-Recursion folds rather than unrolling: a function 400 levels deep is two rows — the outer call, and the recursive site with a call count of 400 — not a 400-row chain.
+**Direct** recursion folds rather than unrolling: a function that calls *itself* 400 levels deep is two rows — the outer call, and the recursive site with a call count of 400 — not a 400-row chain.
+
+Recursion that goes *through* other calls does unroll, one row per level. It has to: a node's total is the sum of what sits beneath it, so collapsing a cycle onto a row further up would move that work out of every row in between and leave them under-reporting against the flat table.
+
+> Requires evaluator 0.22.0 or newer. Before that, indirect recursion folded too, and a call site on such a chain could show a total far below the one All Call Sites gave it.
 
 ### All Call Sites
 
