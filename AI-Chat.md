@@ -10,9 +10,9 @@ Open it with **View ▸ Show AI Chat**. It is hidden by default and tabbed with 
 
 ## Setting up a provider
 
-**Preferences ▸ AI** has a **Service** dropdown of known providers — Claude, ChatGPT, Gemma/Gemini, Kimi, Ollama and Custom — each with a verified base URL.
+**Preferences ▸ AI** has a **Service** dropdown of known providers — Claude, ChatGPT, Gemma/Gemini, Kimi, Ollama, GitHub Copilot and Custom.
 
-Base URL, model and API key are stored **per service**, so you can configure several and switch between them without re-entering anything.
+Base URL, model and API key are stored **per service**, so you can configure several and switch between them without re-entering anything. The form follows the service: **Ollama** hides the API key field (a local server has no auth), and **GitHub Copilot** hides key, Base URL and Fetch alike — it reaches GitHub through its own CLI, so none of them apply.
 
 **API keys go to the OS keychain**, never into the settings file. If the machine has no working keychain backend, it degrades to "no key set" rather than breaking.
 
@@ -29,15 +29,41 @@ For servers that report neither endpoint, the field stays free text.
 Three routes are tried in order, so a key is often unnecessary:
 
 1. **`ANTHROPIC_API_KEY`** in the environment
-2. **A `claude` CLI on your PATH** — run as a persistent coprocess. It carries its own subscription login, so this needs **no API key at all**
+2. **A `claude` CLI** — run as a persistent coprocess. It carries its own subscription login, so this needs **no API key at all**
 3. **A key entered in Preferences**
 
 On the CLI route, BelfrySCAD hosts a small local MCP server so the CLI sees exactly BelfrySCAD's own tools. The CLI's own `Read`/`Write`/`Edit`/`Bash` are explicitly disallowed — they can't see unsaved editor buffers, and writing would bypass the review dialog entirely.
 
+### GitHub Copilot
+
+Copilot runs **only** through the `copilot` CLI, which signs in with your existing GitHub account — there is no API key to enter.
+
+```bash
+brew install copilot-cli          # or: npm install -g @github/copilot
+copilot login
+```
+
+Each turn is its own `copilot -p` process, chained by session id, so the conversation carries across turns even though nothing stays resident between them.
+
+BelfrySCAD passes its MCP server inline for the session, leaving your own `~/.copilot/mcp-config.json` untouched, and restricts the model to BelfrySCAD's tools with an allowlist. Copilot's own `bash`, `create` and `edit` — and the bundled GitHub MCP tools — are not merely denied but **absent** from what the model is offered.
+
+> **Two tools are named `copilot`.** AWS ships one for ECS deployment, and on a machine with both, whichever comes first on `PATH` wins — `gh copilot` itself gets this wrong. BelfrySCAD asks the binary its version and refuses anything that isn't GitHub's, so it can't silently launch the wrong tool. If yours isn't being found, point at it directly (below).
+
+### When a CLI isn't on your PATH
+
+For Claude and Copilot, **Preferences ▸ AI** shows a **Claude CLI** / **Copilot CLI** row with a **Choose…** button, and a line saying which binary will actually be used:
+
+```
+Copilot CLI:  [/opt/homebrew/bin/copilot          ] [Choose…]
+              Using /opt/homebrew/bin/copilot
+```
+
+A path set here wins over `PATH`, which matters when several installs exist. It is checked rather than trusted: one that has been moved, deleted or left non-executable falls back to `PATH` and says so, instead of failing later with an error from inside the CLI.
+
 ### Local models (Ollama)
 
 - Set Base URL to `http://localhost:11434` — a URL with no path gets `/v1` appended for you
-- Leave the API key **blank**
+- There is no API key field for Ollama; a local server needs none
 - Pick a model with the **`tools`** capability
 
 Verified end to end, including multi-round tool calling and the propose/review flow.

@@ -83,12 +83,13 @@ See [AI Chat](AI-Chat#setting-up-a-provider) for the full picture. In brief:
 
 | Setting | |
 |---|---|
-| Service | Claude, ChatGPT, Gemma/Gemini, Kimi, Ollama, Custom |
-| Base URL | Per service |
+| Service | Claude, ChatGPT, Gemma/Gemini, Kimi, Ollama, GitHub Copilot, Custom |
+| Base URL | Per service — hidden for Copilot, which has no endpoint of its own |
 | Model | Editable combo with a **Fetch** button |
-| API key | Per service — stored in the **OS keychain**, never in the settings file |
+| API key | Per service — stored in the **OS keychain**, never in the settings file. Absent for Ollama and Copilot, which never use one |
+| Claude CLI / Copilot CLI | Where to find that CLI, when it isn't on `PATH`. Shown only for those two services |
 
-Everything is stored per service, so several can be configured at once and switching keeps each one's key.
+Everything is stored per service, so several can be configured at once and switching keeps each one's key. The rows shown follow the service — a field that could not do anything for the selected one is hidden rather than left inert.
 
 ---
 
