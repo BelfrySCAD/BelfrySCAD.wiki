@@ -80,7 +80,7 @@ This is usually the tab you want. The flat table answers "what is slow"; only th
 
 Branches attach when you expand them — a modest BOSL2 model produces around 9,000 nodes, and most are never opened.
 
-Recursion folds rather than unrolling: a function 400 levels deep is one row with a call count of 400, not a 400-row chain.
+Recursion folds rather than unrolling: a function 400 levels deep is two rows — the outer call, and the recursive site with a call count of 400 — not a 400-row chain.
 
 ### All Call Sites
 
