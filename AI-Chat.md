@@ -101,6 +101,7 @@ Applied-immediately changes still go through the normal edit path, so Undo takes
 | `describe_geometry` | Measure volume, area, bounding box, triangle count, genus |
 | `read_console` | Read errors, warnings and `echo()` output |
 | `schedule_followup` | Ask to be prompted again later |
+| `ask_user` | Put a question to you, with choices, rather than guessing |
 
 Every path-accepting tool enforces two guards: **`.scad` files only**, and library reads must stay **inside the library directory**.
 
@@ -124,6 +125,37 @@ This answers what neither the source nor a picture can: *is this one solid or th
 
 Pairs naturally with a `when="render"` follow-up: apply an edit, wait for the render, then read why it failed.
 
+### Asking you a question
+
+When the answer would change what it builds and it can't settle the matter
+from the script, the geometry or the conversation, the model can ask —
+`ask_user` opens a dialog with the choices it would otherwise have guessed
+between.
+
+Each question is its own tab (**←/→** between them). Radio buttons for
+one-of, checkboxes where the choices combine, and a free-text field on
+every question for the answer that wasn't on the list. Where the options
+need more explaining than a line, they move to a narrow column and the
+selected one's description fills a pane beside them, so you can read about
+one without losing sight of the others.
+
+Keyboard throughout: **Space** toggles, **↑/↓** within a question, **←/→**
+between tabs, **Escape** cancels.
+
+Two things worth knowing:
+
+- **It doesn't block.** The model stops and waits; your answer arrives as
+  an ordinary message, exactly as though you had typed it. So the
+  transcript reads as a conversation afterwards, not as a form you filled
+  in.
+- **Dismissing cancels the turn.** Letting it continue would mean
+  proceeding with the very guess the question existed to avoid. Clicking OK
+  without choosing anything counts the same way — an empty form isn't an
+  answer.
+
+The dialog is modeless: you can orbit the viewport and read the script it's
+asking about while it's open.
+
 ### Scheduled follow-ups
 
 The model can ask to be prompted again after a delay (5 s – 1 h), or **as soon as the next render finishes**.
@@ -137,6 +169,42 @@ Three guardrails, because a model that can schedule itself can also loop forever
 - A due follow-up **waits** rather than interrupting a turn already in flight
 
 **Auto** mode is the only one that lifts the cap. That is what makes it genuinely autonomous rather than just quieter.
+
+---
+
+## Sending it files
+
+Drop a file onto the message box, or paste one. Before this, a dropped
+image left its `file://` path as text — which looks like an attachment and
+is nothing of the sort, since the model can't open it.
+
+| | |
+|---|---|
+| **Images** (`.png`, `.jpg`, `.gif`, `.webp`) | Sent as an image, on every provider that has vision |
+| **Text** (`.scad`, `.md`, `.csv`, `.json`, `.py`, `.txt`, …) | Contents inlined into the message |
+| **Anything else** | Falls back to pasting the path |
+
+Attachments appear as removable chips above the box and go with your next
+message. The transcript shows a one-line summary of each rather than the
+whole file, but the model receives all of it — files over 60,000 characters
+are truncated so one can't swallow the context window.
+
+Large images are scaled to 1568 px on the long edge first. Anthropic
+resizes anything bigger anyway, so a full-size phone photo costs megabytes
+of request for no extra detail.
+
+**Why text files are inlined rather than attached.** No provider accepts
+arbitrary bytes. Anthropic's own guidance for formats it can't parse is to
+convert them to text and include the content, and inlining works
+identically across all five services and both CLI transports instead of
+needing a separate path for each.
+
+**What can't be sent.** PDFs would work on Claude alone — OpenAI's file
+inputs live in an API this app doesn't use, and Ollama has none. **Audio
+isn't supported by Anthropic at all**, and elsewhere only by
+audio-specific models. Binary CAD files (`.stl`, `.3mf`) mean nothing to
+any of them; open one in a tab instead and let the model use
+`view_viewport` and `describe_geometry`.
 
 ---
 
