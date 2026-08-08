@@ -137,7 +137,11 @@ It works by running the script with an `echo()` appended, so the semantics are e
 
 `read_profile` reports where the last profiled render spent its time — the slowest call sites by *self* time, with file and line.
 
-Only available after you run **Design > Render with Profiling**. An ordinary render isn't instrumented, and the model can't start a profiled one; if there's nothing to read, it says so and tells you which menu item produces one.
+The model starts one itself with `render(profile=true)`, then a `when="render"` follow-up, then `read_profile`. **Design > Render with Profiling** does the same thing from the menu. An ordinary render isn't instrumented, so if there's nothing to read the tool says how to get one.
+
+The headline splits the render in two — time **running the script** versus time **building geometry** — because they have opposite answers. If Manifold's CSG dominates, no amount of rewriting the script's logic will help; the fix is a simpler model. Percentages are of the script time only, since that's the one figure the per-call self times honestly add up against, and any share spent in top-level code outside a call is named too.
+
+An AI-triggered profile does **not** pop the report window at you — it would arrive unannounced mid-conversation. The console notes that a profile is ready, and **Design > Show Profile Report…** opens it. Profiling from the menu still opens it immediately, as before.
 
 ### Searching the libraries
 
