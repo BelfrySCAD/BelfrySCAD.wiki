@@ -106,6 +106,12 @@ Saved automatically, without a preferences entry:
 
 **Spin is deliberately not saved.** The app always starts with it off.
 
+### Resetting the panel layout
+
+**View ▸ Reset Panel Layout** puts every dock back where it started — right area, default tab grouping, default visibility.
+
+It applies **immediately**, not on the next launch. That matters: the layout is saved again when you quit, so a reset that only cleared the saved copy would be overwritten on the way out and appear to have done nothing.
+
 ---
 
 ## Where preferences live
