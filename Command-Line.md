@@ -140,6 +140,20 @@ belfryscad -o part.stl --summary geometry,bounding-box --summary-file stats.json
 
 ---
 
+## Testing
+
+| Option | |
+|---|---|
+| `--no-save-prompts` | Never ask about unsaved changes |
+
+Closing a modified tab, and quitting with modified tabs, both discard the
+edits without asking. Intended for repeated launch-poke-quit testing, where
+the confirmation is the only thing standing between you and the next run.
+
+**It discards without asking** — don't launch real work with it.
+
+---
+
 ## Informational
 
 | Option | |

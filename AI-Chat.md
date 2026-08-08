@@ -97,6 +97,7 @@ Applied-immediately changes still go through the normal edit path, so Undo takes
 | `list_library_files` / `read_library_file` | Browse and read your installed OpenSCAD libraries |
 | `search_library` | Grep the libraries by regex, returning `file:line` |
 | `list_open_scripts` / `read_open_script` | See your open tabs, **including unsaved edits** |
+| `propose_script_replace` | Change one exact passage of a script |
 | `propose_script_edit` / `propose_new_script` | Suggest changes — reviewed, never applied directly |
 | `view_viewport` | Look at a rendered image of the model |
 | `describe_geometry` | Measure volume, area, bounding box, triangle count, genus |
@@ -240,6 +241,12 @@ any of them; open one in a tab instead and let the model use
 Proposal tools never mutate anything. They compute a unified diff, queue it in the review bar, and log it to the transcript as a collapsible block.
 
 Clicking **Accept** applies it through the same path an "Edit as…" save or a gizmo drag uses — one clean undo step, followed by a re-render. An accepted **new** script opens as an unsaved tab.
+
+### Partial edits and anchoring
+
+`propose_script_replace` changes one passage rather than the whole file. The model quotes the text it wants to replace, and that text must appear **exactly once** — an ambiguous quote is refused rather than resolved by picking the first match.
+
+The anchor matters at *accept* time, not just when the change is proposed. The model reads your script as it was when the turn started, so if you keep typing while it thinks, a whole-file replacement would quietly revert you. An anchored change is instead re-found in the live buffer and only that span is rewritten — so your other edits survive. If the anchor has vanished or become ambiguous in the meantime, nothing is applied and the console says so.
 
 ---
 
