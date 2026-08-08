@@ -18,6 +18,7 @@ This is deliberate. Every render is a full CSG evaluation through Manifold, so t
 | **Customizer edits settling** | Two seconds after you stop changing fields |
 | **An animation frame advancing** | Each frame during playback |
 | **Accepting an AI proposal** | Same path as any other source edit |
+| **The AI's `render` tool** | For a script it hasn't changed itself — see [AI Chat](AI-Chat) |
 
 **Design ▸ Render with Profiling** is separate and explicitly opt-in — see below.
 
