@@ -109,10 +109,20 @@ WARNING: import: repaired the mesh -- 12 vertices welded, 1 hole filled (7 trian
 ```
 
 In order: coincident vertices are welded, degenerate and duplicate faces
-dropped, the winding made consistent and turned outward, and boundary loops
-filled. Welding comes first because it decides which edges are shared —
-unwelded duplicates split one shared edge into two boundary edges, which is
-the usual reason a mesh that looks closed isn't.
+dropped, the winding made consistent and turned outward, boundary loops
+filled, and zero-area faces stripped. Welding comes first because it decides
+which edges are shared — unwelded duplicates split one shared edge into two
+boundary edges, which is the usual reason a mesh that looks closed isn't.
+
+Stripping a zero-area face is not just a deletion. Its three corners are
+collinear, so one sits between the other two; removing the face would leave
+that middle vertex on the interior of its neighbour's edge and open a gap,
+so the neighbour is split there to keep the surface closed. Nothing moves —
+the split point already lay on that edge.
+
+A zero-area face whose corners are not all distinct is simpler: two of them
+occupy the same point, so its two long edges already run between the same
+pair of points and the faces either side meet as soon as it is gone.
 
 If it improves the mesh without closing it, you get both messages: what it
 did, and what remains.

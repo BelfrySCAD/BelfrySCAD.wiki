@@ -49,10 +49,33 @@ Bodies are merged into one mesh for STL and OBJ. 3MF keeps them as separate obje
 
 ---
 
+## Zero-area faces are removed
+
+CSG routinely leaves triangles with no area. They break nothing
+topologically — a mesh full of them can be a perfectly good closed solid —
+but slicers commonly discard them and are then left with the holes their
+removal opens, which is how a sound model becomes a failed print.
+
+So they are stripped before the file is written, and the console says so:
+
+```
+export: stripped 14 zero-area faces, splitting 14 neighbours to keep it closed
+```
+
+The splitting is the part that matters. A zero-area triangle's corners are
+collinear, so one sits between the other two; deleting the face alone would
+leave that middle vertex on the interior of its neighbour's edge and open a
+gap. Splitting the neighbour there keeps the surface closed. **No geometry
+changes** — same solid, same volume, and usually the same triangle count,
+since each face removed takes its neighbour with it and the neighbour's two
+halves come back.
+
+---
+
 ## The export check
 
-Every export checks each part first and names anything that isn't a closed
-manifold solid:
+Every export checks the mesh it is about to write and names anything that
+isn't a closed manifold solid:
 
 ```
 WARNING: export: part 2 is not a closed manifold solid -- 4 boundary edges, 1 pinched vertex
@@ -75,6 +98,13 @@ Four conditions are tested, and they fail independently:
 A mesh can be **watertight and still not manifold** — two boxes fused along
 a face have no holes at all — which is why "watertight" alone isn't the
 test.
+
+The check runs on the **merged, welded** mesh rather than on each part,
+because that is what the file contains. A model built from many touching
+parts — a Menger sponge is thousands of abutting cubes — has parts that are
+each flawless and a file that need not be. And an STL carries no vertex
+indices at all, so the check welds by position first, exactly as anything
+reading the file will.
 
 For a broken mesh you imported rather than modelled, see
 [`import(..., repair=true)`](Language-Other-Modules#repairing-a-broken-mesh).
