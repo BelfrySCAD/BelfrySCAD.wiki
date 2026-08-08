@@ -96,6 +96,7 @@ Applied-immediately changes still go through the normal edit path, so Undo takes
 |---|---|
 | `list_library_files` / `read_library_file` | Browse and read your installed OpenSCAD libraries |
 | `search_library` | Grep the libraries by regex, returning `file:line` |
+| `list_project_files` / `read_project_file` | Read the .scad files beside your open scripts |
 | `list_open_scripts` / `read_open_script` | See your open tabs, **including unsaved edits** |
 | `propose_script_replace` | Change one exact passage of a script |
 | `list_parameters` / `propose_parameter_change` | Read and change Customizer values |
@@ -103,12 +104,40 @@ Applied-immediately changes still go through the normal edit path, so Undo takes
 | `view_viewport` | Look at a rendered image of the model |
 | `describe_geometry` | Measure volume, area, bounding box, triangle count, genus |
 | `check_geometry` | Judge whether the model is a sound, printable solid |
+| `evaluate_expression` | Evaluate an expression in a script's own scope |
+| `read_profile` | See where a profiled render spent its time |
 | `read_console` | Read errors, warnings and `echo()` output |
 | `render` | Render a script so it can be measured or looked at |
 | `schedule_followup` | Ask to be prompted again later |
 | `ask_user` | Put a question to you, with choices, rather than guessing |
 
 Every path-accepting tool enforces two guards: **`.scad` files only**, and library reads must stay **inside the library directory**.
+
+### Your own project files
+
+A script that says `include <common.scad>` is including a file next to it — not a library, and not necessarily open in a tab. Until `read_project_file` existed, that file was simply unreadable, and the assistant would reason about what it *probably* contained.
+
+`list_project_files` lists the `.scad` files alongside your open scripts; `read_project_file` reads one, using the path as the include statement writes it.
+
+**What it can reach is bounded by what you've opened.** Only the folder trees of currently-open, saved scripts are readable, and only `.scad` files. Opening a file is the consent; a session with nothing saved has no project directory at all and the tools say so. A path like `../secrets.scad` is refused even though it ends in `.scad` — the extension check and the containment check are separate, and both must pass.
+
+### Reading live
+
+`read_open_script` and `list_open_scripts` report your buffers **as they are now**, not as they were when the turn started. Keep typing while the model thinks and it sees your current text.
+
+This matters most for what happens next: because every editing tool resolves the script the same way, an anchored edit is matched against what you actually have, so a stale quote fails cleanly instead of being applied somewhere plausible.
+
+### Asking what a value is
+
+`evaluate_expression` evaluates an OpenSCAD expression in a script's own top-level scope — `len(pts)`, a function's result, whether a variable is what the model assumed. Everything the script defines is in scope, including anything it includes.
+
+It works by running the script with an `echo()` appended, so the semantics are exactly OpenSCAD's rather than a second implementation that could drift. That also means it **costs about what a render costs**, and the temp file is written beside your script so relative includes still resolve.
+
+### Why is it slow?
+
+`read_profile` reports where the last profiled render spent its time — the slowest call sites by *self* time, with file and line.
+
+Only available after you run **Design > Render with Profiling**. An ordinary render isn't instrumented, and the model can't start a profiled one; if there's nothing to read, it says so and tells you which menu item produces one.
 
 ### Searching the libraries
 
