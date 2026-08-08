@@ -95,16 +95,32 @@ Applied-immediately changes still go through the normal edit path, so Undo takes
 | Tool | |
 |---|---|
 | `list_library_files` / `read_library_file` | Browse and read your installed OpenSCAD libraries |
+| `search_library` | Grep the libraries by regex, returning `file:line` |
 | `list_open_scripts` / `read_open_script` | See your open tabs, **including unsaved edits** |
 | `propose_script_edit` / `propose_new_script` | Suggest changes — reviewed, never applied directly |
 | `view_viewport` | Look at a rendered image of the model |
 | `describe_geometry` | Measure volume, area, bounding box, triangle count, genus |
+| `check_geometry` | Judge whether the model is a sound, printable solid |
 | `read_console` | Read errors, warnings and `echo()` output |
 | `render` | Render a script so it can be measured or looked at |
 | `schedule_followup` | Ask to be prompted again later |
 | `ask_user` | Put a question to you, with choices, rather than guessing |
 
 Every path-accepting tool enforces two guards: **`.scad` files only**, and library reads must stay **inside the library directory**.
+
+### Searching the libraries
+
+`search_library` takes a regular expression and returns `file:line` for each match, optionally narrowed to a subdirectory.
+
+It exists because library files are big. Finding `cuboid()` in BOSL2 by reading the file that defines it costs 290 KB; the search returns the one line that matters in about a tenth of a second. The model is told to search first and read only when it needs the surrounding code.
+
+### Is it printable?
+
+`describe_geometry` measures; **`check_geometry` judges**. It reports whether each part is a closed manifold solid, and separately whether the *merged mesh an export would write* is one — not the same question, since parts are unioned on the way out, and a model whose parts are each perfect can still produce a bad file.
+
+It names holes (boundary edges), seams where three or more faces meet an edge, pinched vertices, disagreeing winding, and degenerate or duplicated faces. Zero-area faces are called out as harmless, since export strips them for you.
+
+**It writes no file.** Previously the only way to see this verdict was to export and read the console.
 
 ### Seeing the model
 
