@@ -98,6 +98,7 @@ Applied-immediately changes still go through the normal edit path, so Undo takes
 | `search_library` | Grep the libraries by regex, returning `file:line` |
 | `list_open_scripts` / `read_open_script` | See your open tabs, **including unsaved edits** |
 | `propose_script_replace` | Change one exact passage of a script |
+| `list_parameters` / `propose_parameter_change` | Read and change Customizer values |
 | `propose_script_edit` / `propose_new_script` | Suggest changes — reviewed, never applied directly |
 | `view_viewport` | Look at a rendered image of the model |
 | `describe_geometry` | Measure volume, area, bounding box, triangle count, genus |
@@ -114,6 +115,18 @@ Every path-accepting tool enforces two guards: **`.scad` files only**, and libra
 `search_library` takes a regular expression and returns `file:line` for each match, optionally narrowed to a subdirectory.
 
 It exists because library files are big. Finding `cuboid()` in BOSL2 by reading the file that defines it costs 290 KB; the search returns the one line that matters in about a tenth of a second. The model is told to search first and read only when it needs the surrounding code.
+
+### Customizer parameters
+
+`list_parameters` returns what the [Customizer](Customizer) pane shows — every parameter's current value, type, group, description, and whatever range or option list constrains it. It reads through the same code the pane builds its widgets from, so the two can't drift apart.
+
+`propose_parameter_change` sets values. When a script already exposes what you're asking for, changing a parameter beats rewriting the code around it, and the model is told to prefer it.
+
+Values are checked before anything is proposed: a number outside its slider's range, an option that isn't in the list, a vector of the wrong length and a boolean where a number belongs are all refused with the reason. Catching those here means you never review a diff that writes nonsense into your script.
+
+**It edits the script**, because that's where the values live — top-level assignments. So it goes through the same review-and-accept path as any other change, and the diff touches only the assignment lines.
+
+Like an anchored edit, the change is re-applied to the live buffer on accept rather than taken as finished text. The Customizer is the pane you're most likely to be adjusting while the model thinks, and this is what stops accepting its proposal from rolling your own slider back.
 
 ### Is it printable?
 
