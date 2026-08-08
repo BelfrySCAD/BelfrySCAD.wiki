@@ -144,7 +144,9 @@ Breakpoints it asks for become **real gutter breakpoints in the editor**, so you
 
 The script's own variables are listed before the `$` specials, since a frame carries nine or so of those and the list is capped.
 
-Two things about stepping that look like bugs and are not. **Stepping is expression-level**, so `into` on a line like `tall = step_height(n);` stops *within that line's expression* first and stays on the same line — entering the function takes a second `into`. And **`to_child` is refused when the call has no children**: it would otherwise degrade silently into `continue`, running to the next breakpoint or off the end of the script while looking like a successful step.
+A session always pauses at the script's first statement before honouring any breakpoint, the same as pressing Debug. When breakpoints are given, `debug_start` steps past that stop for you and says so, so asking for a breakpoint lands on it in one call.
+
+Two things about stepping that look like bugs and are not. **Stepping is expression-level**, so `into` on a line like `tall = step_height(n);` stops *within that line's expression* first and stays on the same line — entering the function takes a second `into`. And **`to_child` is refused when no children are bound at that moment**: it would otherwise degrade silently into `continue`, running to the next breakpoint or off the end of the script while looking like a successful step. That is about the moment rather than the source — a call whose children are written right there in the script has none attached until the call itself is entered, so the refusal can name a line that visibly does have children.
 
 Two limits worth knowing: only one session at a time, and a script that has **never been saved** can't hold breakpoints — they're matched per file path — so the tool says so rather than stopping nowhere. Sessions are told to stop when finished; a paused one holds the evaluator.
 
