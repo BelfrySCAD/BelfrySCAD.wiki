@@ -100,7 +100,7 @@ Applied-immediately changes still go through the normal edit path, so Undo takes
 | `view_viewport` | Look at a rendered image of the model |
 | `describe_geometry` | Measure volume, area, bounding box, triangle count, genus |
 | `read_console` | Read errors, warnings and `echo()` output |
-| `render` | Render the current script so it can be measured or looked at |
+| `render` | Render a script so it can be measured or looked at |
 | `schedule_followup` | Ask to be prompted again later |
 | `ask_user` | Put a question to you, with choices, rather than guessing |
 
@@ -125,6 +125,8 @@ This answers what neither the source nor a picture can: *is this one solid or th
 Applying an edit renders by itself, so most of the time the model doesn't need to ask. `render` covers the rest: a script that hasn't been rendered yet, or one that changed some other way.
 
 Rendering is asynchronous — `render` returns the moment it starts, not when it finishes. The result only exists a render later, so the model pairs it with a `when="render"` follow-up and reads the geometry, console and viewport in the turn that follows.
+
+It renders the active tab unless given an `id` from `list_open_scripts`. That matters with more than one script open: the geometry, console and viewport all describe *the last render*, whichever tab it came from, so rendering a different script switches what all of them are talking about — and the tab you're looking at follows along, rather than the app showing you one script and the model reading another.
 
 Until then, the geometry and console tools describe the *previous* render. They say so: while one is running they report that it's in progress and point at the follow-up, rather than claiming nothing has been rendered. The console's `Rendered successfully at HH:MM:SS` line is there so the model can tell which render it's looking at.
 

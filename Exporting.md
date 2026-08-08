@@ -86,6 +86,18 @@ you meant to export, and a save you asked for shouldn't be blocked. But if
 the part is headed for a printer, treat this as a defect — a slicer will
 either reject it or silently guess at a repair of its own.
 
+A part that isn't a closed solid is reported separately, before the mesh
+check, because it takes a different route out:
+
+```
+WARNING: export: part 1 is not a closed solid; its surface is written as-is, and most slicers will reject it.
+```
+
+Solids are unioned together with Manifold, which discards anything that
+isn't closed — so an open surface can't go through that path and its
+triangles are appended to the result instead. Both the GUI and `-o` report
+it the same way.
+
 Four conditions are tested, and they fail independently:
 
 | | |
