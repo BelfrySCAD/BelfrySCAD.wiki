@@ -106,6 +106,7 @@ Applied-immediately changes still go through the normal edit path, so Undo takes
 | `check_geometry` | Judge whether the model is a sound, printable solid |
 | `evaluate_expression` | Evaluate an expression in a script's own scope |
 | `read_profile` | See where a profiled render spent its time |
+| `debug_start` / `debug_resume` / `debug_state` / `debug_stop` | Drive the debugger |
 | `read_console` | Read errors, warnings and `echo()` output |
 | `render` | Render a script so it can be measured or looked at |
 | `schedule_followup` | Ask to be prompted again later |
@@ -132,6 +133,18 @@ This matters most for what happens next: because every editing tool resolves the
 `evaluate_expression` evaluates an OpenSCAD expression in a script's own top-level scope — `len(pts)`, a function's result, whether a variable is what the model assumed. Everything the script defines is in scope, including anything it includes.
 
 It works by running the script with an `echo()` appended, so the semantics are exactly OpenSCAD's rather than a second implementation that could drift. That also means it **costs about what a render costs**, and the temp file is written beside your script so relative includes still resolve.
+
+### Driving the debugger
+
+The model can run a script under the debugger and step through it: `debug_start` runs to the first stop, `debug_resume` steps (`into`, `over`, `out`, `to_child`) or continues, `debug_state` looks without moving, and `debug_stop` ends the session.
+
+Each call **blocks until the session next comes to rest** — a breakpoint, an error, or the end of the run — and returns where it stopped, the call stack, and the variables in each frame. That is what makes "step and tell me where you are" one tool call instead of a poll loop. A long stretch between breakpoints therefore takes as long as the script does.
+
+Breakpoints it asks for become **real gutter breakpoints in the editor**, so you can see where it chose to stop. They are *added* to yours rather than replacing them — silently removing a breakpoint you placed by hand would be a rude thing for a tool to do. With no breakpoints at all it stops at the first line and steps from there.
+
+The script's own variables are listed before the `$` specials, since a frame carries nine or so of those and the list is capped.
+
+Two limits worth knowing: only one session at a time, and a script that has **never been saved** can't hold breakpoints — they're matched per file path — so the tool says so rather than stopping nowhere. Sessions are told to stop when finished; a paused one holds the evaluator.
 
 ### Why is it slow?
 

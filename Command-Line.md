@@ -145,12 +145,29 @@ belfryscad -o part.stl --summary geometry,bounding-box --summary-file stats.json
 | Option | |
 |---|---|
 | `--no-save-prompts` | Never ask about unsaved changes |
+| `--ai-echo` | Echo AI chat messages, tool calls and replies to stdout |
+| `--ai PROMPT` | Send PROMPT to the AI once the window is up (implies `--ai-echo`) |
 
 Closing a modified tab, and quitting with modified tabs, both discard the
 edits without asking. Intended for repeated launch-poke-quit testing, where
 the confirmation is the only thing standing between you and the next run.
 
 **It discards without asking** — don't launch real work with it.
+
+`--ai-echo` mirrors the AI conversation to stdout as it happens, tagged by
+speaker:
+
+```
+[you] make the walls 3mm
+[tool] list_parameters
+[proposed] set wall to 3 (bracket.scad)
+[ai] Proposed changing `wall` from 2 to 3.
+```
+
+`--ai PROMPT` additionally sends one prompt once the window is up, which
+makes a whole exchange scriptable — launch, ask, read the answer from a
+terminal or a log. It needs a provider already configured in
+**Preferences ▸ AI**; if none is, the error is echoed like anything else.
 
 ---
 
