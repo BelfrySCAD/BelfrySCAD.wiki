@@ -39,15 +39,19 @@ Regions come from two sources:
 
 Five colours cycle, so depth 5 reuses depth 0's — by then they are far enough apart on screen to be unambiguous.
 
-They are deliberately **not** in spectrum order. What matters is that neighbouring depths look nothing alike, so each step jumps roughly across the colour wheel rather than sliding along it: dark goldenrod, orchid, blue, orange, green. No two neighbours — including 5 wrapping back to 0 — are within 85° of hue.
+They are deliberately **not** in spectrum order. Each depth bounces to the far side of the wheel instead of walking along it, so neighbouring levels never look alike:
 
-| depth | colour | | hue |
-|---|---|---|---|
-| 0 | `#C4921C` | dark goldenrod | 42° |
-| 1 | `#DA70D6` | orchid | 302° |
-| 2 | `#179FFF` | blue | 204° |
-| 3 | `#FF7043` | orange | 14° |
-| 4 | `#7CE38B` | green | 128° |
+| depth | colour | | hue | gap to next |
+|---|---|---|---|---|
+| 0 | `#C4921C` | dark goldenrod | 42° | 144° |
+| 1 | `#59CAD7` | cyan | 186° | 144° |
+| 2 | `#E65FA2` | rose | 330° | 144° |
+| 3 | `#68CD5C` | green | 114° | 144° |
+| 4 | `#A17FF0` | violet | 258° | 144° |
+
+The last gap is the wrap from depth 4 back to depth 0, which is just as adjacent as any other pair.
+
+**144° is the ceiling, not a compromise.** A full 180° jump every time cannot close a five-step cycle — five signed steps of 180° sum to an odd multiple of 180°, never a multiple of 360°. 5 × 144° = 720° closes it in exactly two turns round the wheel.
 
 Brackets inside **strings and comments are ignored**, including a `/* … */` that opened lines earlier. Counting them would shift the colour of everything after. A stray closing bracket does not push the depth below zero, so one typo doesn't recolour the rest of the file.
 
