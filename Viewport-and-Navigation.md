@@ -178,15 +178,12 @@ lengths.
 only part of a measurement big enough to aim at, so it is what the click
 lands on — the cursor turns into a pointing hand over it.
 
-**Escape** peels one layer at a time, cheapest to lose first:
+**Escape clears all measurements** — the finished ones and any half-taken
+one, in a single press. With nothing left to clear, a further Escape leaves
+the measuring tool.
 
-1. a half-taken measurement, if you are mid-click
-2. otherwise, all the finished measurements on screen
-3. otherwise, the measuring tool itself
-
-Escape clears measurements even when the tool is off, since that is when
-they are most likely just clutter. A click that misses the model adds
-nothing.
+It clears them even when the tool is off, since that is when they are most
+likely just clutter. A click that misses the model adds nothing.
 
 ### What a click snaps to
 
