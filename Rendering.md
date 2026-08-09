@@ -19,6 +19,7 @@ This is deliberate. Every render is a full CSG evaluation through Manifold, so t
 | **An animation frame advancing** | Each frame during playback |
 | **Accepting an AI proposal** | Same path as any other source edit |
 | **The AI's `render` tool** | For a script it hasn't changed itself — see [AI Chat](AI-Chat) |
+| **A watched file changing on disk** | Only with **Design ▸ Automatic Reload and Render** on |
 
 **Design ▸ Render with Profiling** is separate and explicitly opt-in — see below.
 
@@ -152,3 +153,26 @@ Source → parser (LALR) → AST → evaluator → Manifold (CSG) → ModernGL �
 ```
 
 The AST is the single source of truth — not the rendered mesh, not the editor text. Every geometry-producing node carries both its source span and the geometry IDs it produced, which is what makes ⌘-click selection and [gizmo drag-to-edit](Viewport-and-Navigation#transform-gizmos) able to map a triangle back to the line of code that made it.
+
+
+---
+
+## Automatic Reload and Render
+
+**Design ▸ Automatic Reload and Render** watches your open, saved files and
+picks up changes made outside BelfrySCAD — editing in another editor, or a
+script that regenerates the file. The tab reloads and re-renders on its own.
+The setting persists between sessions.
+
+**Unsaved edits are never overwritten.** If a tab has changes you haven't
+saved and its file changes on disk, the reload is skipped and the console
+says so. Save or revert the tab to pick the change up. Nothing silently
+chooses between your version and the file's.
+
+A save made *from* BelfrySCAD does not bounce back as a reload — the file
+and the buffer already agree, so there is nothing to do.
+
+Deleting a watched file leaves the tab's contents alone, and the file is
+picked up again if it reappears. That last part is why the containing
+directory is watched as well as the file: a watched path that stops
+existing is dropped by the OS and never re-armed on its own.
