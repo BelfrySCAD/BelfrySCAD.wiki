@@ -47,7 +47,7 @@ They are deliberately **not** in spectrum order. Each depth bounces to the far s
 | 1 | `#59CAD7` | cyan | 186° | 144° |
 | 2 | `#E65FA2` | rose | 330° | 144° |
 | 3 | `#68CD5C` | green | 114° | 144° |
-| 4 | `#A17FF0` | violet | 258° | 144° |
+| 4 | `#C3ACFA` | violet (pastel) | 258° | 144° |
 
 The last gap is the wrap from depth 4 back to depth 0, which is just as adjacent as any other pair.
 
