@@ -37,9 +37,9 @@ Regions come from two sources:
 0        1 2     2 0
 ```
 
-Seven colours cycle, so depth 7 reuses depth 0's — by then they are far enough apart on screen to be unambiguous.
+Five colours cycle, so depth 5 reuses depth 0's — by then they are far enough apart on screen to be unambiguous.
 
-They are deliberately **not** in spectrum order. What matters is that neighbouring depths look nothing alike, so each step jumps roughly across the colour wheel rather than sliding along it: gold, orchid, blue, orange, green, lavender, cyan. No two neighbours — including 7 wrapping back to 0 — are within 90° of hue.
+They are deliberately **not** in spectrum order. What matters is that neighbouring depths look nothing alike, so each step jumps roughly across the colour wheel rather than sliding along it: goldenrod, orchid, blue, orange, green. No two neighbours — including 5 wrapping back to 0 — are within 85° of hue.
 
 Brackets inside **strings and comments are ignored**, including a `/* … */` that opened lines earlier. Counting them would shift the colour of everything after. A stray closing bracket does not push the depth below zero, so one typo doesn't recolour the rest of the file.
 
