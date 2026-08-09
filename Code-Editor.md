@@ -27,6 +27,20 @@ Regions come from two sources:
 
 ---
 
+## Bracket colours
+
+`()`, `[]` and `{}` are coloured by how deeply they nest, so a pair shares a colour and you can see at a glance which closer belongs to which opener.
+
+```
+{ callit([3,4,5]); }
+^        ^^      ^ ^
+0        1 2     2 0
+```
+
+Three colours cycle, so depth 3 reuses depth 0's — those two are never adjacent, so it still reads correctly.
+
+Brackets inside **strings and comments are ignored**, including a `/* … */` that opened lines earlier. Counting them would shift the colour of everything after. A stray closing bracket does not push the depth below zero, so one typo doesn't recolour the rest of the file.
+
 ## Indent and column guides
 
 **Indent guides** are faint vertical lines inside each line's leading whitespace, one per indent level. **The column guide** is a single line marking a chosen column (default 80). Both are configurable in [Preferences](Preferences).
