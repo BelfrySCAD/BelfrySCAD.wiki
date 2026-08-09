@@ -155,3 +155,57 @@ Object colour, background and axis colour all come from the active colour theme 
 A model's own `color()` calls always win over the theme. Selected geometry is tinted green.
 
 Bodies merged by a boolean operation keep each part's original colour per-triangle, so a `difference()` between a red and a blue part doesn't collapse to one colour.
+
+
+---
+
+## Measuring
+
+**Design ▸ Measure ▸ Distance Between Two Points** and **Angle Between Three
+Points**. Click points on the model; the result is drawn in the viewport and
+logged to the console.
+
+For an angle, **the second click is the vertex** — the corner the angle is
+measured at. The status bar says which click it wants next.
+
+A distance reports its length and the **ΔX / ΔY / ΔZ** components, which is
+usually what you actually wanted. An angle reports degrees and both leg
+lengths.
+
+**Escape** drops a half-taken measurement without leaving the tool; a second
+Escape leaves it. A click that misses the model adds nothing.
+
+### What a click snaps to
+
+Clicks snap, because a raw surface point a fraction of a millimetre off a
+corner gives a measurement that looks precise and is wrong.
+
+| priority | snaps to | |
+|---|---|---|
+| 1 | **Vertex** | Wins near a corner even when an edge is nearer the cursor — near a corner, the edges through it always are |
+| 2 | **Feature edge** | Only edges where the surface actually turns |
+| 3 | **Face** | The surface point itself, for a click out in the open |
+
+The console records which was used, so a surprising number is explicable.
+
+**Only *feature* edges snap.** The viewport shows a triangulated mesh, not a
+B-rep: a flat square face is two triangles with a diagonal across it, and
+that diagonal is not part of your model — it moves when `$fn` changes.
+Snapping to it would be meaningless. Edges only count where the faces
+meeting along them turn by more than 20°, which also stops every facet of a
+cylinder becoming a snap target.
+
+Clicking a corner on the model's **silhouette** works, even though the ray
+through such a corner grazes the surface and misses it. When the exact ray
+finds nothing, nearby pixels are tried outward; the snap is still chosen
+against your real cursor position, so probing cannot drag the result
+sideways.
+
+### Measurements do not survive a render
+
+Rendering clears them, and the console says so. They are anchored to world
+points, so a measurement kept across a render would keep drawing a
+confident number against a model that no longer has those corners.
+
+The last 10 are kept; **Clear Measurements** empties the list. They are not
+saved between sessions.
