@@ -125,6 +125,7 @@ The editor's context menu adapts to what is under the cursor.
 
 ### Always
 
+- **Use Library…** — opens the [library picker](Libraries#using-an-installed-library) to insert an `include`/`use` line. Not offered on a read-only library file, which there is nothing to insert into.
 - **Go to Definition of 'name'** (for any identifier, including `$`-prefixed ones)
 
 ### On a numeric literal
