@@ -166,8 +166,12 @@ Bodies merged by a boolean operation keep each part's original colour per-triang
 
 ## Measuring
 
-**Design ▸ Measure ▸ Distance Between Two Points** and **Angle Between Three
-Points**. Click points on the model; the result is drawn in the viewport and
+Two toolbar toggles — a **linear dimension** icon and an **angle** icon —
+or **Design ▸ Measure**. They are the same two commands in both places, so
+the toolbar and the menu always agree.
+
+**Only one can be active at a time**, and clicking the active one puts the
+tool down. Click points on the model; the result is drawn in the viewport and
 logged to the console.
 
 For an angle, **the second click is the vertex** — the corner the angle is
