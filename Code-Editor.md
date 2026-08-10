@@ -6,7 +6,7 @@
 
 **⌘F** opens the find bar in the editor's top-right corner; **⇧⌘F** adds the replace row.
 
-- Plain text or **regex** (`.*` toggle), and a case-sensitivity toggle (`Aa`)
+- Plain text or **regex** (`.*` toggle), a case-sensitivity toggle (`Aa`), and **Match Whole Word** (`ab` with a rule under it) — so searching `cube` matches `cube(4);` but not `rounded_cube` or `cube_size`
 - All matches highlighted pale yellow, the current one orange
 - Match counter (`3 of 17`), with ◀ ▶ or ⇧Enter / Enter to navigate
 - **Replace** (current match) and **Replace All** — Replace All is one undo step
@@ -43,17 +43,35 @@ They are deliberately **not** in spectrum order. Each depth bounces to the far s
 
 | depth | colour | | hue | gap to next |
 |---|---|---|---|---|
-| 0 | `#C4921C` | dark goldenrod | 42° | 144° |
-| 1 | `#59CAD7` | cyan | 186° | 144° |
-| 2 | `#E65FA2` | rose | 330° | 144° |
-| 3 | `#68CD5C` | green | 114° | 144° |
-| 4 | `#C3ACFA` | violet (pastel) | 258° | 144° |
+| 0 | `#C4921C` | dark goldenrod | 42° | 108° |
+| 1 | `#59D798` | spring green | 150° | 108° |
+| 2 | `#C3ACFA` | violet (pastel) | 258° | 163° |
+| 3 | `#8BCD5C` | green | 95° | 110° |
+| 4 | `#54A5DE` | blue | 205° | 163° |
 
 The last gap is the wrap from depth 4 back to depth 0, which is just as adjacent as any other pair.
 
-**144° is the ceiling, not a compromise.** A full 180° jump every time cannot close a five-step cycle — five signed steps of 180° sum to an odd multiple of 180°, never a multiple of 360°. 5 × 144° = 720° closes it in exactly two turns round the wheel.
+**There is no pink or magenta in the set, on purpose.** Those read as red-adjacent next to the red used for [unmatched brackets](#unmatched-brackets), even when they sit a long way round the wheel from it — a rose at 330° and then an orchid at 310° both had to go. Every colour but the goldenrod is now at least 95° away from that red, and the goldenrod is dark and yellow-side enough that it never gets confused for it.
+
+Giving up that third of the wheel is why the gaps are uneven. An even five-way split would put some colour within 36° of red however it was rotated, so the ring trades a uniform 144° for 108°–163°.
 
 Brackets inside **strings and comments are ignored**, including a `/* … */` that opened lines earlier. Counting them would shift the colour of everything after. A stray closing bracket does not push the depth below zero, so one typo doesn't recolour the rest of the file.
+
+## Unmatched brackets
+
+An opening `(`, `[` or `{` that is never closed is shown in **bold red** rather than a depth colour:
+
+```
+module m() {
+            ^ red — nothing closes it
+    cube(1);
+```
+
+The mark is on the bracket that is actually missing its partner, not merely on the innermost one that happens to be open. Whether a bracket is unmatched depends on the whole file — its closer might be a thousand lines down — so the editor re-checks the entire document as you type, and the red appears and clears live.
+
+Brackets that *do* pair keep their normal depth colours, including ones nested inside an unmatched opener.
+
+A mismatched pair like `( ]` is **not** flagged. It is a mismatch, not an unclosed bracket, and marking it would put the red on a bracket you did close. The parser will report it when you render.
 
 ## Indent and column guides
 

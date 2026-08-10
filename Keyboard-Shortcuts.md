@@ -23,6 +23,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘X / ⌘C / ⌘V | Cut / Copy / Paste |
 | ⌘A | Select All |
 | Tab / ⇧Tab | Indent / Undent line or selection |
+| ⌥↑ / ⌥↓ | Move the current line, or the selected lines, up or down |
 | ⌘/ | Comment |
 | ⇧⌘/ | Uncomment |
 | ⌘F | Find |
