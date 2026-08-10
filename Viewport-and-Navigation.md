@@ -99,10 +99,13 @@ Background geometry (`%`) is never selectable, so reference objects don't get in
 
 ## Transform gizmos
 
-> **Currently unreachable.** The T/R/S toolbar buttons were removed in
-> v0.55.3, and they were the only way to activate a gizmo. Everything below
-> still exists in the code — the handles, the drag handling, the source
-> rewriting — but nothing switches it on.
+Three buttons sit down the left edge of the viewport, under the
+perspective toggle: **translate**, **rotate** and **scale**.
+
+They appear **only while a shape is selected** — a gizmo needs something to
+act on. Only one runs at a time, and clicking the running one puts it away.
+Deselecting, or clearing the viewport, hides them and disarms whatever was
+running, so a gizmo is never left over an empty selection.
 
 Activating a transform tool draws axis handles on the selection, in local (post-transform) space.
 
