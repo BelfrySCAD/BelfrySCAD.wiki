@@ -99,7 +99,12 @@ Background geometry (`%`) is never selectable, so reference objects don't get in
 
 ## Transform gizmos
 
-Selecting geometry enables the **T** (translate), **R** (rotate) and **S** (scale) toolbar buttons. Activating one draws axis handles on the selection, in local (post-transform) space.
+> **Currently unreachable.** The T/R/S toolbar buttons were removed in
+> v0.55.3, and they were the only way to activate a gizmo. Everything below
+> still exists in the code — the handles, the drag handling, the source
+> rewriting — but nothing switches it on.
+
+Activating a transform tool draws axis handles on the selection, in local (post-transform) space.
 
 Dragging a handle **edits your source code**.
 
