@@ -171,7 +171,14 @@ or **Design ▸ Measure**. They are the same two commands in both places, so
 the toolbar and the menu always agree.
 
 **Only one can be active at a time**, and clicking the active one puts the
-tool down. Click points on the model; the result is drawn in the viewport and
+tool down.
+
+Both are **disabled until something has been rendered** — there is nothing
+to measure before that. The Design menu entries grey out with them, since
+they are the same commands.
+
+A script that renders *no* geometry is not the same thing: the previous
+model stays on screen, so it stays measurable. Click points on the model; the result is drawn in the viewport and
 logged to the console.
 
 For an angle, **the second click is the vertex** — the corner the angle is
