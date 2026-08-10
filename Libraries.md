@@ -34,13 +34,29 @@ Install, update and remove from the same window. Versions are checked against th
 
 ## Using an installed library
 
-**Design ▸ Use Library ▸ *name*** inserts the correct include line at the cursor. For BOSL2 that's:
+**Design ▸ Use Library ▸ *name*** opens a submenu of everything that library offers, and picking one inserts its line at the cursor. For BOSL2:
+
+```
+BOSL2 ▸  std.scad              File that includes the standard BOSL include files.
+         ──────────
+         ball_bearings.scad    Models for standard ball bearing cartridges.
+         gears.scad            Gears, racks, worms, and worm gears.
+         nurbs.scad            NURBS and B-spline curves and surfaces.
+         …
+```
+
+The **entry point comes first**, above the separator — for BOSL2, `include <BOSL2/std.scad>`. That saves guessing between `std.scad`, `constants.scad` and the rest.
+
+Below it are the files that entry point does **not** already pull in. `std.scad` brings in most of BOSL2, but not gears, hinges, NURBS, screws and a dozen more; those are included on their own, alongside `std.scad` rather than instead of it:
 
 ```openscad
 include <BOSL2/std.scad>
+include <BOSL2/gears.scad>
 ```
 
-Each library's catalogue entry knows its own correct entry point, which saves guessing between `std.scad`, `constants.scad` and the rest.
+Files the entry point already brings in are deliberately absent — including them again does nothing. So is anything the library itself marks as not worth documenting, and its own test files.
+
+Each item is labelled by filename; hover for the full statement and a description of what the file is for.
 
 ---
 
