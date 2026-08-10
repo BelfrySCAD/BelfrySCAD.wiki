@@ -34,16 +34,22 @@ Install, update and remove from the same window. Versions are checked against th
 
 ## Using an installed library
 
-**Design ▸ Use Library ▸ *name*** opens a submenu of everything that library offers, and picking one inserts its line at the cursor. For BOSL2:
+**Design ▸ Use Library…** opens a window for picking what to pull in:
 
 ```
-BOSL2 ▸  std.scad              File that includes the standard BOSL include files.
-         ──────────
-         ball_bearings.scad    Models for standard ball bearing cartridges.
-         gears.scad            Gears, racks, worms, and worm gears.
-         nurbs.scad            NURBS and B-spline curves and surfaces.
-         …
+Library: [ BOSL2                    ▾ ]
+
+  std.scad   (entry point)      Gears, racks, worms, and worm gears.
+  ball_bearings.scad
+  gears.scad          ◀ selected
+  nurbs.scad
+  …
+                                include <BOSL2/gears.scad>
+
+                                       [ Close ]  [ Insert ]
 ```
+
+Choose the library from the dropdown, pick a file from the list, and its description appears beside it. **Insert** puts the line in your script at the cursor; the window stays open, so adding two or three files from the same library is a few clicks rather than a few trips. Double-clicking a file inserts it as well.
 
 The **entry point comes first**, above the separator — for BOSL2, `include <BOSL2/std.scad>`. That saves guessing between `std.scad`, `constants.scad` and the rest.
 
@@ -56,7 +62,7 @@ include <BOSL2/gears.scad>
 
 Files the entry point already brings in are deliberately absent — including them again does nothing. So is anything the library itself marks as not worth documenting, and its own test files.
 
-Each item is labelled by filename; hover for the full statement and a description of what the file is for.
+Files are listed by name; the exact statement being inserted is shown under the list.
 
 ---
 
