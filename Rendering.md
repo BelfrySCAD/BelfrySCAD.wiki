@@ -23,6 +23,20 @@ This is deliberate. Every render is a full CSG evaluation through Manifold, so t
 
 **Design ▸ Render with Profiling** is separate and explicitly opt-in — see below.
 
+## When the viewport empties
+
+The viewport normally keeps the last render, including while your code is
+mid-edit and invalid. It clears when that geometry stops belonging to
+anything you can see:
+
+- **File ▸ New** — a new, empty document has rendered nothing
+- **Closing the tab the render came from** — closing any *other* tab leaves
+  it alone
+
+Clearing takes the selection, the id-to-node map and any
+[measurements](Viewport-and-Navigation#measuring) with it, since all three
+point into geometry that is gone.
+
 ---
 
 ## What gets rendered
