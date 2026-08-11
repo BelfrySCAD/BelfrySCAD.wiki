@@ -10,6 +10,7 @@ BelfrySCAD reads and writes plain `.scad` files and implements the full OpenSCAD
 
 | Page | What's in it |
 |---|---|
+| **[A Tour of BelfrySCAD](Tour)** | What it does, in screenshots |
 | **[Installation](Installation)** | Running from source, building installers |
 | **[Getting Started](Getting-Started)** | Your first model, in five minutes |
 | **[User Interface](User-Interface)** | Window layout, menus, toolbar, docks |

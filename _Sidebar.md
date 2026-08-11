@@ -1,5 +1,7 @@
 ### [Home](Home)
 
+**[Take the tour](Tour)**
+
 **Start here**
 - [Installation](Installation)
 - [Getting Started](Getting-Started)
