@@ -964,6 +964,21 @@ Four of the five match. MouseTrap differs by 0.02 mm in Y, which is tessellation
 
 **ntest4 does not match, and that matters for reading its row.** CGAL exports 1,482,909 facets in 14 volumes; both Manifold implementations export about 1,650,000 and agree with each other to within 0.12%. CGAL is losing roughly 170,000 facets and a third of the model's Y extent -- some of the NURBS patches do not survive it. Both CGAL builds, 2022 and 2026, drop exactly the same geometry, so it is the backend and not a regression.
 
+CGAL says why itself, if you let it print to the console. The NURBS patches have nonplanar quad faces, which its Nef polyhedron conversion cannot take:
+
+```
+PolySet has nonplanar faces. Attempting alternate construction
+CGAL error: assertion violation!
+Expression : ss_circle.has_on(sp)
+File       : CGAL/Nef_3/polygon_mesh_to_nef_3.h
+CGAL error: assertion violation!
+Expression : itl != it->second.end()
+File       : CGAL/Nef_3/SNC_external_structure.h
+ERROR: CGAL error in CGALUtils::applyUnion3D: CGAL ERROR: assertion violation!
+```
+
+Five assertion violations, two of which take a whole `union()` down with them -- and the operands of a failed union are simply gone from the result. Manifold triangulates the same patches and unions them without complaint.
+
 So ntest4's CGAL time is not the cost of producing the same model as the other two columns; it is the cost of producing a smaller, partly broken one. The Manifold and BelfrySCAD columns for that row are directly comparable with each other, and the CGAL column should be read as "CGAL spent 26 minutes and still lost geometry".
 
 ---
