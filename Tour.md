@@ -119,6 +119,8 @@ The AI Chat pane is provider-agnostic — Claude, ChatGPT, Gemini, Kimi, GitHub 
 
 Every edit it proposes arrives as a diff you review before anything touches your file, and a permission mode controls how much it may do on its own.
 
+Oh, by the way — that Dalek above? It was created by Claude.
+
 → **[AI Chat](AI-Chat)**
 
 ---
