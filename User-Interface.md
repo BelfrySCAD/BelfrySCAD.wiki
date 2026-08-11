@@ -151,9 +151,11 @@ Multiple windows stay in sync: the same file open in two windows shares its text
 
 **File ▸ Examples** opens the scripts that come with BelfrySCAD, in three groups:
 
-- **Basics** — the boolean operations, transformations, writing a module, extruding a 2D outline
-- **Functions** — functions vs modules, list comprehensions, recursion
-- **Advanced** — `children()`, `hull()`/`minkowski()`, `polyhedron()` by hand
+- **Basics** — `csg`, `transforms`, `mirror`, `resize`, `color`, `polygon`, `text`, `linear_extrude`, `rotate_extrude`, `modules`
+- **Functions** — `functions`, `list_comprehensions`, `recursion`
+- **Advanced** — `hull`, `minkowski`, `offset`, `projection`, `polyhedron`, `multmatrix`, `intersection_for`, `import`, `surface`, `children`
+
+One feature per file, named for it, so the menu doubles as a lookup: to see what `offset()` does, open **offset**.
 
 They open **read-only**, because they live inside the application itself — editing one in place would write into the installed package. **Save As** makes it yours, and is the intended way to start from one.
 
