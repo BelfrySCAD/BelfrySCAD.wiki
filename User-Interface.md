@@ -92,6 +92,7 @@ Right-click any of the four camera fields for **Copy $vp\*** (that one) or **Cop
 | New | ⌘N |
 | Open… | ⌘O |
 | Open Recent ▸ | stale entries are pruned automatically; **Clear Menu** at the bottom |
+| Examples ▸ | scripts that ship with BelfrySCAD, grouped as Basics, Functions and Advanced |
 | Close | ⌘W |
 | Save | ⌘S — also triggers a render |
 | Save As… | ⇧⌘S |
@@ -144,6 +145,17 @@ These shortcuts are application-wide: they work while a [data viewer](Data-Viewe
 Minimize ⌘M, Zoom, New Window ⇧⌘N, Open in New Window…, Move Tab to New Window, Bring All to Front.
 
 Multiple windows stay in sync: the same file open in two windows shares its text as you type, including unsaved changes.
+
+
+### Examples
+
+**File ▸ Examples** opens the scripts that come with BelfrySCAD, in three groups:
+
+- **Basics** — the boolean operations, transformations, writing a module, extruding a 2D outline
+- **Functions** — functions vs modules, list comprehensions, recursion
+- **Advanced** — `children()`, `hull()`/`minkowski()`, `polyhedron()` by hand
+
+They open **read-only**, because they live inside the application itself — editing one in place would write into the installed package. **Save As** makes it yours, and is the intended way to start from one.
 
 ---
 
