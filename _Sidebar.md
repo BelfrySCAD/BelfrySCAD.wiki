@@ -10,6 +10,7 @@
 - [Code Editor](Code-Editor)
 - [Viewport and Navigation](Viewport-and-Navigation)
 - [Rendering](Rendering)
+- [Render Performance](Render-Performance)
 - [Debugger](Debugger)
 - [Customizer](Customizer)
 - [Animation](Animation)

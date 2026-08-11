@@ -22,6 +22,7 @@ BelfrySCAD reads and writes plain `.scad` files and implements the full OpenSCAD
 | **[Code Editor](Code-Editor)** | Find/replace, folding, completion, go-to-definition, context menus |
 | **[Viewport and Navigation](Viewport-and-Navigation)** | Camera controls, view presets, selection, transform gizmos |
 | **[Rendering](Rendering)** | When renders happen, cancelling, profiling, the CSG tree |
+| **[Render Performance](Render-Performance)** | Timings against OpenSCAD's CGAL and Manifold backends |
 | **[Debugger](Debugger)** | Breakpoints, stepping, call stack, variable inspection |
 | **[Customizer](Customizer)** | Parameter forms, constraint syntax, presets |
 | **[Animation](Animation)** | `$t` playback, frame export |
