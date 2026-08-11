@@ -25,6 +25,26 @@ Those figures come with their full method, including the cases where the compari
 
 ---
 
+## The language runs fast, not just the booleans
+
+Most of what a real model costs is not boolean operations — it is *running the language*: evaluating library functions, building point lists, sweeping paths. That cost is easy to miss. On the NURBS model above, OpenSCAD's own render timer reports 2.5 s while the process takes 29.1 s; the missing 26.6 s is BOSL2 evaluation its timer never looks at.
+
+So the evaluator matters as much as the kernel, and BelfrySCAD's is written in C++. Five scripts that each do a great deal of evaluation and then emit a single `cube(1)` — identical, negligible geometry, so what is being timed is the language:
+
+| | OpenSCAD | BelfrySCAD | |
+|---|---:|---:|---|
+| Load BOSL2 — `include <BOSL2/std.scad>` | 0.13 s | **0.11 s** | 1.1x |
+| 1.6M recursive function calls — `fib(29)` | 0.69 s | **0.66 s** | 1.0x |
+| 810k trig calls and vector dot products | 1.53 s | **1.16 s** | 1.3x |
+| 1,201 Bezier curves through BOSL2's `path_length()` | 0.74 s | **0.44 s** | 1.7x |
+| 1.5M vectors built, then indexed and combined | 0.78 s | **0.21 s** | 3.8x |
+
+Where it counts for real models — building lists, calling library functions, grinding through vector maths — the evaluator is between 1.3x and 3.8x quicker. On raw recursive function calls the two are level, and BOSL2 loads a shade faster; neither is a difference you would notice.
+
+Both tools' echoed answers are compared on every run, because a timing difference only means anything if both computed the same result. Same machine and method as the render figures above, with each tool's startup subtracted.
+
+---
+
 ## You can watch a model build
 
 Set a breakpoint and run. BelfrySCAD stops mid-evaluation and shows you the call stack, every frame's variables, and the geometry **as far as it has been built** — here, paused three frames deep inside `slat()`, with the skirt and belt already in the viewport and the shoulders not yet placed.
