@@ -128,6 +128,12 @@ The editor's context menu adapts to what is under the cursor.
 - **Use Library…** — opens the [library picker](Libraries#using-an-installed-library) to insert an `include`/`use` line. Not offered on a read-only library file, which there is nothing to insert into.
 - **Go to Definition of 'name'** (for any identifier, including `$`-prefixed ones)
 
+### In a script that includes BOSL2
+
+- **BOSL2 Documentation for 'name'…** — opens that function, module or constant's page in [the BOSL2 wiki](https://github.com/BelfrySCAD/BOSL2/wiki), scrolled to its own entry, in your browser. The wiki's rendered example images are most of what makes those pages worth reading, which is why this leaves the app rather than showing the text inline.
+
+  The name index is fetched once and cached for a week, so the first lookup after an update pauses for a moment and the rest are instant. A name BOSL2 does not document says so rather than opening a page that isn't there. The item only appears in scripts with an `include <BOSL2/…>` or `use <BOSL2/…>` line — in a plain OpenSCAD script it would lead nowhere.
+
 ### On a numeric literal
 
 - **View as…** — List, VNF, Grid, Path, Region

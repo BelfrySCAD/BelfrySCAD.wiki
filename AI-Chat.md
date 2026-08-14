@@ -96,6 +96,7 @@ Applied-immediately changes still go through the normal edit path, so Undo takes
 |---|---|
 | `list_library_files` / `read_library_file` | Browse and read your installed OpenSCAD libraries |
 | `search_library` | Grep the libraries by regex, returning `file:line` |
+| `bosl2_docs` | Read the BOSL2 wiki — an entry, a topic, or a tutorial |
 | `list_project_files` / `read_project_file` | Read the .scad files beside your open scripts |
 | `list_open_scripts` / `read_open_script` | See your open tabs, **including unsaved edits** |
 | `propose_script_replace` | Change one exact passage of a script |
@@ -165,6 +166,12 @@ An AI-triggered profile does **not** pop the report window at you — it would a
 `search_library` takes a regular expression and returns `file:line` for each match, optionally narrowed to a subdirectory.
 
 It exists because library files are big. Finding `cuboid()` in BOSL2 by reading the file that defines it costs 290 KB; the search returns the one line that matters in about a tenth of a second. The model is told to search first and read only when it needs the surrounding code.
+
+### BOSL2 documentation
+
+`bosl2_docs` reads [the BOSL2 wiki](https://github.com/BelfrySCAD/BOSL2/wiki) — the library's own reference, which is more than its source comments say and much cheaper to read than the file around them. Ask it for a name (`cuboid`, `rounded_prism`, `$slop`) and it returns that entry's usage, arguments and examples; a partial name returns candidates. Ask for a `topic` (`Attachable`, `Chamfers`) and it returns everything filed under it, or for a `tutorial` (`VNF`, `Attachment-Align`) and it returns the walkthrough.
+
+Pages are fetched as raw markdown and cached under `~/.cache/BelfrySCAD` for a week, so repeated questions cost nothing and a stale cache still answers when the network is down. The same lookup backs the editor's **BOSL2 Documentation for '…'** right-click item — see [Code Editor](Code-Editor).
 
 ### Customizer parameters
 

@@ -13,6 +13,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘W | Close tab |
 | ⌘S | Save (also renders) |
 | ⇧⌘S | Save As |
+| ⌘E | Export… |
 | ⌘Q | Quit |
 
 ## Edit

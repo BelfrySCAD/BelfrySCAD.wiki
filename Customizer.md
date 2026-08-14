@@ -13,16 +13,21 @@ It is compatible with OpenSCAD's Customizer, including the comment syntax and th
 A top-level assignment qualifies when:
 
 - it is at the **outermost brace depth** (nested scopes are skipped)
-- its name is not a keyword and does not start with `$`
+- its name is not a keyword
 - its value is a literal: an integer, a float, `true`/`false`, a `"string"`, or a vector of 1–4 numbers
 
 ```openscad
 width  = 20;          // ✓
 label  = "part A";    // ✓
 pos    = [10, 0, 5];  // ✓
+$fn    = 64;          // ✓ — special variables count too
 scaled = width * 2;   // ✗ — an expression, not a literal
-$fn    = 64;          // ✗ — a special variable
+$vpr   = [55, 0, 25]; // ✗ — a camera variable
 ```
+
+**Special variables appear as parameters.** OpenSCAD's own Customizer hides them, but a script that sets `$fn = 32;` at the top is tuning the model with it exactly as it does with `wall = 2;` — so it gets a control, takes a description comment and a `// [8:128]` range like anything else, and belongs to whatever tab group it sits in. A `$fn` set inside a module is nested, so it is skipped as usual. **Add Parameter…** still won't create one; only `$vars` the script already declares show up.
+
+**The camera variables are the exception.** `$vpr`, `$vpt`, `$vpd` and `$vpf` say where the viewport is looking, not what the model is, and the camera is already both ends of that conversation: every render is handed the live camera as `$vp*`, and whatever the script evaluates them to is applied back to it. A control for one would be editing a value the next render overrides.
 
 ---
 
