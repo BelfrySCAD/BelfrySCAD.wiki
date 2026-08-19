@@ -134,6 +134,20 @@ module attach_or_not() {
 
 ---
 
+## Preview: `$preview`
+
+Always **`false`**.
+
+BelfrySCAD has no preview mode — every render is a full CSG render (see [Rendering](Rendering)) — so the branch guarded by `$preview` is the one that never runs here:
+
+```openscad
+if ($preview) fast_stand_in(); else the_real_thing();   // always the real thing
+```
+
+It is defined rather than left `undef` on purpose. Against `undef` the common `$preview ? cheap : real` idiom would still take the cheap branch, but by accident rather than by rule — and warn about an unknown variable on the way.
+
+---
+
 ## Defining your own
 
 Any `$`-prefixed name works and gets dynamic scoping, which is the standard way to pass a setting down through a deep call tree without threading it through every module signature:

@@ -31,7 +31,7 @@ This reference documents the language *as BelfrySCAD implements it* — where be
 | **3D → 2D** | `projection` |
 | **Transform** | `translate` `rotate` `scale` `mirror` `multmatrix` `resize` `color` `offset` |
 | **Boolean** | `union` `difference` `intersection` |
-| **Topology** | `hull` `minkowski` |
+| **Topology** | `hull` `minkowski` `minkowski_difference`† `fill` |
 | **Control** | `for` `intersection_for` `if` / `else` `let` `children` |
 | **Other** | `echo` `assert` `render` `breakpoint` |
 
@@ -45,8 +45,11 @@ This reference documents the language *as BelfrySCAD implements it* — where be
 | **Type checks** | `is_undef` `is_bool` `is_num` `is_string` `is_list` `is_function` `is_object` |
 | **Objects** | `object` `has_key` |
 | **Fonts** | `textmetrics` `fontmetrics` |
+| **DXF** | `dxf_dim` `dxf_cross` |
 | **Other** | `version` `version_num` `parent_module` |
 | **Constant** | `PI` |
+
+† Not in OpenSCAD — see [Extensions](#extensions-beyond-openscad) below.
 
 ### Not built in
 
@@ -55,6 +58,20 @@ These look like builtins but are **not** — they are ordinary functions defined
 `is_range` `is_nan` `is_finite`
 
 Calling them without BOSL2 included warns `Ignoring unknown function '...'` and yields `undef`.
+
+---
+
+## Extensions beyond OpenSCAD
+
+One module exists here that OpenSCAD has no equivalent for:
+
+| | |
+|---|---|
+| [`minkowski_difference()`](Language-Other-Modules#minkowski_difference) | **Erosion** — shrink a solid by a tool shape. `minkowski()` only ever sums, and OpenSCAD has no module to pair with it, so this cannot be expressed in the language at all. 3D only; for 2D, `offset(r=-N)` already erodes. |
+
+Note that a *positive* 3D offset needs no extension — `minkowski() { X; sphere(r); }` already is one, which is why `offset()` remains 2D-only exactly as in OpenSCAD.
+
+Everything else on these pages behaves as OpenSCAD does. Where it doesn't, it is a gap rather than an addition:
 
 ---
 

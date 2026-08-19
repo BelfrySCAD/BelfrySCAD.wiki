@@ -231,6 +231,38 @@ for (i = [0:2])
 
 ---
 
+## Reading a DXF drawing
+
+Drive a model from a CAD drawing's own dimensions, rather than retyping them.
+
+| Function | Result |
+|---|---|
+| `dxf_dim(file, layer, name, origin, scale)` | The value of a DIMENSION entity in the file |
+| `dxf_cross(file, layer, origin, scale)` | `[x, y]` where two LINE entities cross |
+
+```openscad
+width  = dxf_dim(file="bracket.dxf", layer="dims", name="width");
+centre = dxf_cross(file="bracket.dxf", layer="datum");
+
+translate(centre) cube([width, 10, 3]);
+```
+
+`layer` and `name` narrow the search — omit either to take the first match anywhere. `origin` shifts every coordinate and `scale` multiplies it, so the numbers come back in your model's units.
+
+Supported dimension types: linear (rotated / horizontal / vertical), aligned, angular, diameter, radius and ordinate. An angular-3-point dimension is not supported, and warns — as it does in OpenSCAD.
+
+Both return `undef`, with a warning, when the file is missing or nothing matches:
+
+```
+WARNING: Can't open DXF file 'bracket.dxf'!
+WARNING: Can't find dimension 'width' in 'bracket.dxf', layer 'dims'!
+WARNING: Can't find cross in 'bracket.dxf', layer 'datum'!
+```
+
+`dxf_cross` needs two LINE entities that genuinely cross; parallel lines have no intersection and warn the same way.
+
+---
+
 ## Other
 
 | Function | Result |

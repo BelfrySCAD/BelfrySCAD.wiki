@@ -51,6 +51,58 @@ The result grows by the size of the sweeping shape — subtract it from your nom
 
 ---
 
+## `minkowski_difference`
+
+> **BelfrySCAD extension.** OpenSCAD has no equivalent — see [Language Reference ▸ Extensions](Language-Reference#extensions-beyond-openscad).
+
+```openscad
+minkowski_difference() { ... }
+```
+
+**Erosion** — the inverse of `minkowski()`. The first child is the body; every child after it is a tool eroded away from it in turn. Each surface moves *inward* by the tool's reach.
+
+```openscad
+// Shrink a part by a 0.2 mm clearance so it drops into its pocket
+minkowski_difference() {
+    my_part();
+    sphere(0.2, $fn=16);
+}
+
+// Hollow a shell: the original, minus what is left after eroding by the wall thickness
+difference() {
+    my_part();
+    minkowski_difference() { my_part(); sphere(2, $fn=16); }
+}
+```
+
+**3D only.** For 2D, `offset(r=-N)` already erodes.
+
+There is no way to write this in the OpenSCAD language: `minkowski()` only ever sums, and there is no minkowski-difference module to pair with it. That is the whole reason this exists — a *positive* 3D offset needs no new module, since `minkowski() { X; sphere(r); }` already is one.
+
+Eroding by a `cube()` is exact. Eroding by a `sphere()` leaves the result very slightly large, because a polyhedral sphere's inradius falls a little short of `r` — raise `$fn` to close the gap. Same cost profile as `minkowski()`: cheap on convex bodies, and rising with how concave the input is.
+
+---
+
+## `fill`
+
+```openscad
+fill() { ... }
+```
+
+Unions the children and then **discards every hole**, keeping only the outer boundaries. 2D only.
+
+```openscad
+// The plate's outline, holes and all, as one solid region
+fill() import("bracket.dxf");
+
+// A hole that opens to the outside was never enclosed, so nothing fills it
+fill() difference() { circle(10); square(3); }     // still the full disc
+```
+
+Two outlines that overlap once the holes between them are gone come back as **one** region, not two loops. A 3D child warns `fill() not yet implemented for 3D` and contributes nothing — matching OpenSCAD.
+
+---
+
 ## `import`
 
 ```openscad
