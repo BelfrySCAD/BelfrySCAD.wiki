@@ -68,6 +68,7 @@ One module exists here that OpenSCAD has no equivalent for:
 | | |
 |---|---|
 | [`minkowski_difference()`](Language-Other-Modules#minkowski_difference) | **Erosion** — shrink a solid by a tool shape. `minkowski()` only ever sums, and OpenSCAD has no module to pair with it, so this cannot be expressed in the language at all. 3D only; for 2D, `offset(r=-N)` already erodes. |
+| [`sphere(style=)`](Language-3D-Primitives#style) | Chooses the sphere's **tessellation** — `"orig"` (the default, and what OpenSCAD builds), `"aligned"`, `"stagger"`, `"octa"` or `"icosa"`, matching BOSL2's `spheroid()`. Only `"orig"` renders the same elsewhere. |
 
 Note that a *positive* 3D offset needs no extension — `minkowski() { X; sphere(r); }` already is one, which is why `offset()` remains 2D-only exactly as in OpenSCAD.
 

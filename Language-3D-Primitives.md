@@ -31,14 +31,15 @@ A `size` vector shorter than 3 elements pads the missing axes with `0`, producin
 ## `sphere`
 
 ```openscad
-sphere(r = 1)
-sphere(d = ...)
+sphere(r = 1, style = "orig")
+sphere(d = ..., style = "orig")
 ```
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `r` | 1st | `1` | Radius |
 | `d` | named only | — | Diameter; overrides `r` when given |
+| `style` | named only | `"orig"` | How the surface is tessellated — **BelfrySCAD extension**, see below |
 
 ```openscad
 sphere(10);
@@ -46,7 +47,34 @@ sphere(r=10, $fn=64);
 sphere(d=20);
 ```
 
-The sphere is built as a stack of `max(2, ceil($fn_segments / 2))` latitude rings, each with `$fn_segments` longitude segments — so raising `$fn` refines both directions at once.
+By default the sphere is a stack of `max(2, ceil($fn_segments / 2))` latitude rings, each with `$fn_segments` longitude segments — so raising `$fn` refines both directions at once.
+
+### `style=`
+
+> **BelfrySCAD extension.** Only `"orig"` renders the same in real OpenSCAD — a model using any other style will look different there. See [Language Reference ▸ Extensions](Language-Reference#extensions-beyond-openscad).
+
+The same five styles, and the same constructions, as BOSL2's [`spheroid()`](https://github.com/BelfrySCAD/BOSL2/wiki/shapes3d.scad#functionmodule-spheroid).
+
+| `style` | Construction | At `$fn=24`, `r=10` |
+|---|---|---|
+| `"orig"` | Latitude rings offset half a step from the poles, so there is **no vertex at the pole**. What OpenSCAD builds. | 288 verts, 572 tris |
+| `"aligned"` | A vertex at each pole, rings on the latitudes between | 266 / 528 |
+| `"stagger"` | `"aligned"`, with alternate rings rotated half a face | 266 / 528 |
+| `"octa"` | A subdivided octahedron pushed out to the sphere | 146 / 288 |
+| `"icosa"` | A subdivided icosahedron — the most even triangle sizes of the five | 252 / 500 |
+
+An unrecognised style warns and falls back to `"orig"`.
+
+**Why you might want `"aligned"`.** `"orig"` never puts a vertex on an axis, so a sphere always measures slightly *under* its nominal size across the poles. `"aligned"` puts one at each pole, and when `$fn` is divisible by 4 it also lands vertices exactly on ±X and ±Y — so the bounding box touches the true radius on every axis:
+
+```openscad
+sphere(r=10, style="orig",    $fn=24);   // bounding box stops short of ±10
+sphere(r=10, style="aligned", $fn=24);   // reaches exactly ±10 on X, Y and Z
+```
+
+That matters when a sphere has to meet a nominal dimension, or when it is being subtracted to make a socket that a real ball must sit in.
+
+**`"icosa"`** gives the most uniform facets for a given triangle budget, which is what you want for a smooth-looking ball or for anything that will be further offset or Minkowski'd. **`"stagger"`** avoids the aligned styles' stacked-quad seams running pole to pole.
 
 ---
 
