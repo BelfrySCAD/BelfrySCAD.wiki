@@ -235,13 +235,20 @@ for (i = [0:2])
 
 | Function | Result |
 |---|---|
-| `version()` | Version as `[year, month, day]` |
-| `version_num()` | Version as a single number |
+| `version()` | Version as `[year, month, day]` — `[2026, 1, 1]`, the OpenSCAD release BelfrySCAD tracks |
+| `version_num()` | That same version as `year*10000 + month*100 + day`, so `20260101` |
+| `version_num(v)` | Any `[y, m]` or `[y, m, d]` folded the same way, so `version_num([2019, 5, 0])` is `20190500` |
 | `parent_module(n)` | Name of the module `n` levels up the call stack |
 | `PI` | 3.14159… (a constant, not a function) |
 
 ```openscad
-echo(version());
+echo(version());                      // [2026, 1, 1]
+echo(version_num());                  // 2.02601e+7 — the value is 20260101
+echo(version_num([2019, 5, 0]));      // 2.01905e+7 — fold any release to compare
+
+// echo() prints six significant digits, so compare the numbers rather than
+// reading them off the console:
+if (version_num() >= version_num([2026, 1, 1])) echo("new enough");
 echo(PI);
 module a() { b(); }
 module b() { echo(parent_module(1)); }    // "a"

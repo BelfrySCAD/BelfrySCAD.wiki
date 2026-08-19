@@ -15,6 +15,8 @@ One viewport is shared by every tab. It always shows the last render's result an
 | **Scroll** | Zoom toward the cursor |
 | **⇧ + scroll** | Field of view, 1°–120° |
 | **⌘ + click** | Select geometry |
+| **Click the view cube** | Turn that face, edge or corner to the viewer |
+| **Drag the view cube** | Orbit — turntable, same as dragging the model |
 
 ### Trackpad
 
@@ -55,9 +57,23 @@ Scrolling zooms **toward the cursor**, not toward the view centre — so you can
 | ⌘4 Top | ⌘5 Bottom | ⌘6 Left | ⌘7 Right |
 | ⌘8 Front | ⌘9 Back | ⌘0 Isometric | ⇧⌘V View All |
 
-Also available from the **view cube** in the viewport corner — click a face, edge or corner.
+Changing view **swings** the camera round over about a third of a second rather than cutting, so you can see how the new orientation relates to the old one. Azimuth always takes the shorter way round, and a rolled camera levels out on the way. Any drag, zoom or second view change during the swing takes over immediately.
 
-**View All** fits the whole model to the window. Zoom with ⌘] / ⌘[.
+**View All** fits the whole model to the window — that is framing rather than a turn, so it applies at once. Zoom with ⌘] / ⌘[.
+
+### The view cube
+
+A small bevelled cube sits in the viewport's top-right corner, turning with the camera. It has **26 clickable patches**:
+
+| Patch | Click it to |
+|---|---|
+| One of the six **faces** — `X+` `X-` `Y+` `Y-` `Z+` `Z-` | Look straight down that axis |
+| One of the twelve **edge** bevels | Look down that edge, with both its faces obliquely in view |
+| One of the eight **corner** bevels | Look down that diagonal, with all three faces obliquely in view |
+
+`X+`, `Y+` and `Z+` are tinted the same red, green and blue as the positive axes. **Dragging** the cube orbits the model exactly as dragging the model does — it is a second handle on the same camera. A press only counts as a drag once the pointer has actually moved, so a slightly shaky click still snaps to the view you aimed at.
+
+The bevels are drawn thin but click as though they were larger, corners most of all — aiming at one does not need pixel precision.
 
 ---
 
@@ -69,6 +85,7 @@ All in the **View** menu:
 |---|---|---|
 | **Show Edges** | ⌘1 | Draws the triangulation wireframe, correctly occluded |
 | **Show Axes** | ⌘2 | X/Y/Z lines, coloured red/green/blue in the positive direction |
+| **Show Grid** | ⌘G | A grid on the XY plane, one line per minor tick |
 | **Show Scale Markers** | | Tick marks with distance labels along the axes |
 | **Show Crosshairs** | ⌘3 | Four diagonals meeting at the camera target |
 | **Perspective** | ⌃⌘2 | Toggles perspective/orthographic |
@@ -76,6 +93,8 @@ All in the **View** menu:
 | **Stereo (Cross-eye)** | ⌃⌘3 | Two side-by-side views for cross-eyed free-viewing |
 
 **Orthographic** is the right choice for judging true proportions and checking alignment — parallel lines stay parallel and nothing is foreshortened. The small button in the viewport's upper-left corner toggles it too, and always shows the current mode.
+
+**The grid** follows the axes' own tick spacing, so it rescales as you zoom, and its colour is derived from your colour scheme — a quarter of the way from the background towards the axes, so it stays subordinate to them in any theme. It toggles separately from Show Axes, since it is the one overlay dense enough to want gone while keeping the axes and their labels.
 
 **Scale markers** thin themselves out as an axis swings toward end-on to the camera, and disappear within 5° of it, so labels never pile up illegibly.
 

@@ -66,7 +66,6 @@ Calling them without BOSL2 included warns `Ignoring unknown function '...'` and 
 | Preview mode | None. Every render is a full CSG render (see [Rendering](Rendering)). |
 | `roof(method=)` | Only `"voronoi"` is implemented. `"straight"` warns and falls back to voronoi. |
 | `text()` | `direction`, `language` and `script` arguments are not implemented. |
-| Extra arguments | Surplus trailing arguments to a built-in function are ignored; OpenSCAD rejects the call. Argument *types* and missing arguments are checked exactly as OpenSCAD does. |
 | `import()` DXF | Requires the optional `ezdxf` package (`pip install ezdxf`). |
 | `surface()` PNG | Requires Pillow. `.dat` heightmaps need nothing extra. |
 | `import()` in expressions | `.json` files load as objects/lists — see [Other Modules](Language-Other-Modules#import). |

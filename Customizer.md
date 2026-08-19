@@ -71,9 +71,9 @@ A trailing `//` comment on the assignment line chooses the widget:
 
 | Constraint | Widget | |
 |---|---|---|
-| `// [max]` | Slider | Range 0…max |
-| `// [min:max]` | Slider | |
-| `// [min:step:max]` | Slider | Explicit step |
+| `// [max]` | Slider + spin box | Range 0…max |
+| `// [min:max]` | Slider + spin box | |
+| `// [min:step:max]` | Slider + spin box | Explicit step |
 | `// [a, b, c]` | Dropdown | Numeric or string values |
 | `// [a:Label A, b:Label B]` | Dropdown | Values with display labels |
 | `// N` | Text field | Maximum length N — strings only |
@@ -101,6 +101,8 @@ nozzles = [0.4, 0.6];
 ---
 
 ## Editing and rendering
+
+Every slider carries a spin box on its right. The slider only lands on step-sized positions, so the spin box is how you reach a value between them — type one and it sticks, with the slider moving to the nearest step. Typing a multi-digit number counts as one change, not one per keystroke.
 
 Changing a control writes the new value back to the source line **immediately**, preserving any trailing constraint comment. A render fires **two seconds after you stop editing** — the timer restarts on each change, so dragging a slider doesn't queue a render per pixel. A render already in flight is cancelled when a new edit lands.
 
@@ -166,5 +168,5 @@ belfryscad -o out.stl -p model.json -P Large model.scad
 
 - Put the parameters you actually adjust in a `[Global]` group so they're visible from every tab.
 - Use `[Hidden]` for derived constants and fudge factors — they clutter the form and shouldn't be edited by hand.
-- Constrain aggressively. A slider with a sensible range is a much better interface than a spin box that accepts `-1`.
+- Constrain aggressively. A slider with a sensible range is a much better interface than a bare spin box that accepts `-1` — and you lose nothing by it, since every slider comes with a spin box anyway for the values between its steps.
 - Presets are a good way to keep the handful of real configurations you build (`M3`, `M4`, `M5`) rather than remembering numbers.

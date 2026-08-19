@@ -63,7 +63,7 @@ In order of increasing precedence:
 | `==` `!=` | Equality |
 | `<` `<=` `>` `>=` | Comparison |
 | `+` `-` | Add / subtract (also vector-wise, and `+` concatenates nothing — use `concat`) |
-| `*` `/` `%` | Multiply / divide / modulo |
+| `*` `/` `%` | Multiply / divide / modulo (see below — `%` is not the modulo most languages give you) |
 | `!` | Logical not |
 | `-` `+` | Unary sign |
 | `^` | Exponentiation (right-associative) |
@@ -81,6 +81,37 @@ In order of increasing precedence:
 ```
 
 `+` and `-` are element-wise on equal-length vectors.
+
+`/` divides either way round: `[10,20] / 2` is `[5,10]`, and `2 / [1,4]` is `[2,0.5]`.
+
+### Numeric edge cases
+
+`%` is C's `fmod`, **not** the floored modulo Python and many other languages use — the result carries the sign of the **left** operand:
+
+```openscad
+echo(-7 % 3);      // -1, not 2
+echo(7 % -3);      //  1
+echo(7.5 % 2);     //  1.5
+```
+
+If you want a result that is always positive, use BOSL2's `posmod()`, which exists precisely because of this.
+
+Division and exponentiation follow IEEE rather than raising:
+
+```openscad
+echo(5 / 0);       // inf
+echo(0 / 0);       // nan
+echo(5 % 0);       // nan
+echo(0 ^ -1);      // inf
+```
+
+An operation with operands it has no meaning for produces `undef` **and a warning naming both types**, so a misspelled variable reaching arithmetic says so rather than quietly poisoning the result:
+
+```
+WARNING: undefined operation (undefined + number)
+```
+
+Note that a bad value *inside* a vector is not a top-level failure and stays quiet: `[1,"a"] * 2` is `[2, undef]`, no warning.
 
 ### Indexing
 

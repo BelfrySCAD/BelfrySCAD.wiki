@@ -62,6 +62,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘1 | Toggle Show Edges |
 | ⌘2 | Toggle Show Axes |
 | ⌘3 | Toggle Show Crosshairs |
+| ⌘G | Toggle Show Grid |
 | ⌃⌘1 | Toggle Spin |
 | ⌃⌘2 | Toggle Perspective |
 | ⌃⌘3 | Toggle Stereo (Cross-eye) |
@@ -102,6 +103,8 @@ All View shortcuts are **application-wide** — they act on whichever viewport h
 | Scroll | Zoom toward the cursor |
 | ⇧ + scroll | Adjust field of view (1°–120°) |
 | ⌘ + click | Select the geometry under the cursor |
+| Click the view cube | Turn that face, edge or corner to the viewer |
+| Drag the view cube | Orbit (turntable) |
 | Trackpad click+drag | Orbit |
 | Two-finger scroll | Pan |
 | Pinch | Zoom |
@@ -109,7 +112,7 @@ All View shortcuts are **application-wide** — they act on whichever viewport h
 | Two-finger double-tap | View All |
 | ⌘ + two-finger scroll | Zoom |
 
-See [Viewport ▸ Trackpad](Viewport-and-Navigation#trackpad).
+See [Viewport ▸ Trackpad](Viewport-and-Navigation#trackpad) and [Viewport ▸ The view cube](Viewport-and-Navigation#the-view-cube).
 
 ### Editor
 
