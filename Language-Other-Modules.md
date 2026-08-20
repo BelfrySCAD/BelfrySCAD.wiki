@@ -103,6 +103,42 @@ Two outlines that overlap once the holes between them are gone come back as **on
 
 ---
 
+## `simplify`
+
+> **BelfrySCAD extension.** OpenSCAD has no equivalent — see [Language Reference ▸ Extensions](Language-Reference#extensions-beyond-openscad).
+
+```openscad
+simplify(tolerance) { ... }
+```
+
+Reduces the **triangle count** of its children, moving the surface by no more than `tolerance`. Works on 2D regions as well as 3D solids.
+
+```openscad
+simplify()     my_part();     // tolerance from the model's own size
+simplify(0.25) my_part();     // absolute, in model units
+```
+
+Library-generated and imported geometry is often far denser than the model needs. Every later boolean pays for that, and so does the exported file.
+
+**With no argument, the tolerance is 0.1% of the object's bounding-box diagonal.** That is deliberately scale-relative: a fixed default that suits millimetres would wreck a model built in metres. Give an explicit tolerance when you know what deviation you can accept.
+
+On a drilled sphere of 4764 triangles:
+
+| | triangles | volume error |
+|---|---:|---:|
+| original | 4764 | — |
+| `simplify()` | 3732 | under 0.1% |
+| `simplify(0.1)` | 3580 | 0.07% |
+| `simplify(0.25)` | 2272 | 0.8% |
+| `simplify(0.5)` | 2030 | 2.0% |
+
+Two things worth knowing:
+
+- **The reduction is not monotonic.** A larger tolerance can occasionally give *more* triangles than a smaller one, because simplification may re-triangulate a region. `0.5` gave 2030 above where `1.0` gave 2150.
+- **Holes stay holes.** Simplification preserves topology, so a drilled part does not have its holes welded shut, and selection still works on a simplified object.
+
+---
+
 ## `import`
 
 ```openscad
