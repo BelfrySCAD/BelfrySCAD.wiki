@@ -23,7 +23,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘Z / ⇧⌘Z | Undo / Redo |
 | ⌘X / ⌘C / ⌘V | Cut / Copy / Paste |
 | ⌘A | Select All |
-| Tab / ⇧Tab | Indent / Undent line or selection |
+| Tab / ⇧Tab | Indent / Undent line or selection, to the next/previous [indent stop](Code-Editor#indentation) |
 | ⌥↑ / ⌥↓ | Move the current line, or the selected lines, up or down |
 | ⌘/ | Comment |
 | ⇧⌘/ | Uncomment |

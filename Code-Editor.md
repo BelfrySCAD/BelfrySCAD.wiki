@@ -59,7 +59,7 @@ Brackets inside **strings and comments are ignored**, including a `/* … */` th
 
 ## Unmatched brackets
 
-An opening `(`, `[` or `{` that is never closed is shown in **bold red** rather than a depth colour:
+Any bracket without a partner is shown in **bold red** rather than a depth colour — an opener that is never closed, and equally a closer that closes nothing:
 
 ```
 module m() {
@@ -67,11 +67,30 @@ module m() {
     cube(1);
 ```
 
+```
+    cube(1);
+}
+^ red — nothing opened it
+```
+
 The mark is on the bracket that is actually missing its partner, not merely on the innermost one that happens to be open. Whether a bracket is unmatched depends on the whole file — its closer might be a thousand lines down — so the editor re-checks the entire document as you type, and the red appears and clears live.
 
 Brackets that *do* pair keep their normal depth colours, including ones nested inside an unmatched opener.
 
-A mismatched pair like `( ]` is **not** flagged. It is a mismatch, not an unclosed bracket, and marking it would put the red on a bracket you did close. The parser will report it when you render.
+### Crossed brackets
+
+Brackets that overlap instead of nesting are all flagged:
+
+```
+( [ { ] ) }
+^ ^ ^ ^ ^ ^   every one
+```
+
+The `]` here closes a `[` that was opened *before* the `{`, so the two spans cross rather than nest. Once that has happened there is no honest answer to which open bracket the `]` should have closed — so everything still open is marked along with it.
+
+That is why all six go red rather than just the obviously-wrong ones: without it, the `{` and `}` would quietly pair up around the wreckage and look fine.
+
+Whatever follows the damage is judged on its own merits, so one crossing does not turn the rest of the file red.
 
 ## Indent and column guides
 
@@ -79,18 +98,52 @@ A mismatched pair like `( ]` is **not** flagged. It is a mismatch, not an unclos
 
 Neither ever hides the text cursor — the line breaks around it.
 
+Both follow the light/dark theme, and are deliberately kept at the same low contrast in either — a hint of structure, not lines competing with the code.
+
 ---
 
 ## Indentation
 
 | | |
 |---|---|
-| Tab / ⇧Tab | Indent / undent the line or selection |
-| Return | Auto-indent, adding a level after `{`, `[`, `(`, or a line starting with `function` or `module` |
-| `}` `]` `)` on a blank line | Removes one indent level |
+| Tab / ⇧Tab | Indent / undent the line or selection, to the next/previous indent stop |
+| Return | Auto-indent, adding one level if the line leaves any bracket unclosed |
+| Backspace in leading whitespace | Back to the previous indent stop |
+| `}` `]` `)` on a blank line | Back to the previous indent stop |
 | Down arrow on the last line | Appends a new empty line and moves to it |
 
 Indent size is a preference and applies to every open tab immediately.
+
+### Everything moves to a stop, not by a fixed amount
+
+A line indented by a number of spaces that is *not* a multiple of the indent size has extra spaces past the last stop. Those come off one at a time; a whole level only ever moves from one stop to the next. With an indent size of 4:
+
+```
+        cube(1);     ⇧Tab → 4      Tab → 12
+      cube(1);       ⇧Tab → 4      Tab → 8     (6 is off the grid)
+```
+
+Backspace inside the leading whitespace works the same way, so an off-grid line snaps onto the grid rather than staying off it:
+
+```
+7 → 6 → 5 → 4 → 0
+```
+
+### Return indents on unclosed brackets
+
+Return adds **one** level — one, however many are open — when the line leaves a bracket unclosed at the cursor:
+
+```openscad
+module foo() {        // indents
+foo(a,                // indents — broken mid-call
+x = [1, 2,            // indents
+} else {              // indents — the } closes an earlier line, the { opens
+});                   // does not — closes only
+function f(x) = 1;    // does not — complete statement
+s = "a { brace";      // does not — not a real bracket
+```
+
+Brackets inside strings and comments do not count.
 
 ---
 
