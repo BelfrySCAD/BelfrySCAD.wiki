@@ -177,6 +177,7 @@ The tab bar spans the full window width, independently of how wide the editor do
 
 - Drag to reorder.
 - A modified tab is marked `*`; a read-only tab (a library file) is marked `(ro)`.
+- **Hover a tab to see the file's full path.** The label is only the basename, so two files of the same name in different directories look identical until you hover. A buffer never saved says so rather than showing a path it does not have.
 - Opening a file while the only tab is an empty untitled one replaces it rather than adding a second.
 - **Window ▸ Move Tab to New Window** tears a tab off.
 
