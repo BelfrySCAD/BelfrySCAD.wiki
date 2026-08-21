@@ -300,11 +300,95 @@ intersection_for (a = [0:45:135])
 
 ## `render`
 
+`render` does two different jobs depending on where you write it.
+
 ```openscad
-render(convexity = 1) { ... }
+render(convexity = 1) { ... }        // statement — draws, as in OpenSCAD
+obj = render() { ... };              // expression — MEASURES, draws nothing
 ```
 
+### As a statement
+
 Accepted for OpenSCAD compatibility and passes its children through unchanged. In OpenSCAD it forces full CSG evaluation of a subtree during preview; BelfrySCAD has no preview mode, so every render is already a full CSG render and there is nothing for this to do.
+
+### As an expression — measuring your own geometry
+
+> **BelfrySCAD extension.** Not part of upstream OpenSCAD.
+
+In expression position, `render()` builds its children's geometry, measures it, and **discards the geometry** — nothing is drawn. It evaluates to an [object](Language-Functions#objects) holding both the measurements and the mesh itself.
+
+This is the only way a script can inspect geometry it has just built. Those numbers only exist *after* the CSG runs, and the language otherwise has no way to reach them.
+
+```openscad
+part = render() difference() {
+    cube([60, 40, 20], center = true);
+    cylinder(h = 40, r = 12, center = true, $fn = 48);
+};
+
+echo(part.volume);        // 38978
+echo(part.genus);         // 1  -- one through-hole
+echo(part.boundingbox);   // [[-30, -20, -10], [30, 20, 10]]
+
+polyhedron(part);         // the mesh goes straight back in
+```
+
+#### Keys
+
+For 3D geometry:
+
+| Key | Meaning |
+|---|---|
+| `vertices` | List of `[x, y, z]` points |
+| `faces` | List of index lists, **clockwise from outside** — the [`polyhedron`](Language-3D-Primitives#polyhedron) convention |
+| `vnf` | `[vertices, faces]` as one list, the shape BOSL2 functions take |
+| `volume` | Enclosed volume |
+| `area` | Surface area |
+| `genus` | Topological genus — `0` for a ball, `1` for one through-hole |
+| `boundingbox` | `[[minx, miny, minz], [maxx, maxy, maxz]]` |
+| `dim` | `3` |
+
+For 2D geometry:
+
+| Key | Meaning |
+|---|---|
+| `vertices` | List of `[x, y]` points |
+| `paths` | List of index lists, one closed contour each — the [`polygon`](Language-2D-Primitives#polygon) convention |
+| `area` | Enclosed area |
+| `perimeter` | Total contour length |
+| `boundingbox` | `[[minx, miny], [maxx, maxy]]` |
+| `dim` | `2` |
+
+When there is no geometry at all, `dim` is `0`, the measurements are `0`, and `boundingbox` is `undef` — not an empty box, which would poison any arithmetic done with it.
+
+#### It never draws, anywhere
+
+Because nothing is drawn, the rule is the same at top level, in a module body, in a function body, in a list comprehension and in a ternary. In particular **function purity survives**, so a fit check works:
+
+```openscad
+function fits(r) = (render() { sphere(r, $fn = 32); }).volume < 1000;
+
+if (fits(5)) sphere(5, $fn = 32);
+```
+
+#### Two things that will catch you out
+
+**`render` is a reserved word.** It can no longer be used as a variable, module, function, argument or member name. This is not a stylistic choice: the parser cannot otherwise tell `render(` in expression position apart from an ordinary function call, and the ambiguity would silently reinterpret every function call in every expression. BOSL2 is unaffected.
+
+**Braces are required.** A bare call swallows the semicolon that should end your assignment:
+
+```openscad
+obj = render() { cube(1); };            // OK
+obj = render() difference() { … };      // OK — ends in }
+obj = render() cube(1);                 // PARSE ERROR
+```
+
+This falls out of OpenSCAD's own grammar — `cube(1);` *is* the child statement, semicolon included — so the assignment is left unterminated.
+
+#### Notes
+
+- `genus` is Manifold's, for the whole result. A cube with a **sealed internal cavity** reports `-1`, not `0`, because its boundary has two separate surfaces. A through-hole reports `1`.
+- The mesh is always built, even if you only read `.volume`. Building it costs one small allocation per vertex and per face; the measurements themselves are essentially free.
+- Geometry built for measurement is never drawn and never appears in an export, but it *is* real CSG work — a measurement of an expensive model costs what drawing it would.
 
 ---
 

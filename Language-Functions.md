@@ -155,6 +155,8 @@ An object is a keyed container, comparable to a dictionary.
 | Function | Result |
 |---|---|
 | `object(k = v, …)` | Creates an object |
+| `object(obj, …)` | Merges an existing object's keys in |
+| `object(…, [[k, v], [k]])` | Sets `k` to `v`; a **single-element** entry **deletes** `k` |
 | `is_object(x)` | Type check |
 | `has_key(obj, key)` | `true` if the string `key` exists; `undef` if `obj` is not an object |
 
@@ -168,12 +170,44 @@ echo(has_key(cfg, "name"));   // true
 for (k = cfg) echo(k, cfg[k]);   // iterating an object yields its keys
 ```
 
+### Deriving one object from another
+
+An unnamed argument is either another object — whose keys are merged in — or a **list of entries**. Each entry is `[key, value]` to set, or the single-element `[key]` to **delete**:
+
+```openscad
+base = object(a = 42, b = 53, c = 8);
+
+derived = object(base, [["d", 18], ["b"]]);
+echo(derived);        // { a = 42; c = 8; d = 18; }
+```
+
+Deleting removes the key outright rather than blanking it. Since an object keeps its keys in insertion order, that is observable — a key deleted and then set again lands at the **end**:
+
+```openscad
+echo(object(base, [["b"], ["b", 99]]));   // { a = 42; c = 8; b = 99; }
+echo(object(base, [["b", 99], ["b"]]));   // { a = 42; c = 8; }
+```
+
+Deleting a key that isn't there is a silent no-op. A malformed entry — empty, longer than two elements, or with a non-string key — warns and makes the whole call `undef`.
+
+Setting an existing key overwrites it **in place**, keeping its position:
+
+```openscad
+echo(object(a = 42, b = 1, a = 99));      // { a = 99; b = 1; }
+```
+
+### Objects from elsewhere
+
 Objects are also what [`import()` produces from a `.json` file](Language-Other-Modules#import), so external configuration drops straight into a model:
 
 ```openscad
 cfg = import("dimensions.json");
 cube([cfg.x, cfg.y, cfg.z]);
 ```
+
+[`render()` in expression position](Language-Other-Modules#as-an-expression--measuring-your-own-geometry) also returns an object — the measurements and mesh of geometry you have just built.
+
+Both can be inspected in the [Object viewer](Data-Viewers#objectviewer).
 
 > Objects are an experimental feature in OpenSCAD (`--enable=object-function`). They are always available in BelfrySCAD.
 

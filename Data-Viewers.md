@@ -12,10 +12,12 @@ There are two independent routes.
 
 Right-click a **numeric literal** in the editor:
 
-- **View as…** — List, VNF, Grid, Path, Region
-- **Edit as…** — Path, Grid, Matrix, Affine, VNF, Region
+- **View as…** — List, VNF, Grid, Path, Region, Object
+- **Edit as…** — Path, Grid, Matrix, Affine, VNF, Region, Object
 
 This is purely lexical: it reads the bracketed literal straight out of the text, so it works with no render and no debug session. Anything containing an identifier, a call or a range is skipped.
+
+`object(…)` is the one exception to "bracketed literal" — it is a *call*, so it has its own reader. It is offered only when every argument is a literal; see [ObjectViewer](#objectviewer).
 
 Each shape is matched **independently**, walking outward from your click. So clicking inside a grid row offers *Edit as Path* (that row) **and** *Edit as Grid* (the whole structure) — you pick which level you meant.
 
@@ -30,6 +32,7 @@ Right-click a variable in the [Debugger](Debugger)'s variable panel, a variable 
 | Viewer | Shape | Editable |
 |---|---|---|
 | **ListViewer** | Any list or object | no |
+| **ObjectViewer** | An `object()` | yes (all-literal calls) |
 | **PathViewer** | A sequence of 2D or 3D points | yes |
 | **GridViewer** | A list of lists of points | yes |
 | **RegionViewer** | A list of closed paths | yes |
@@ -78,6 +81,49 @@ Opened via **Edit as…**, a viewer gains Save and Cancel.
 While an editor is open the parent source is locked read-only, so the span it's tracking can't move underneath it.
 
 The saved value is pretty-printed with the same formatter the rest of the app uses — line-wrapped past 80 columns, not dumped as one long line.
+
+---
+
+## ObjectViewer
+
+A **Key / Type / Value** table for an [`object()`](Language-Functions#objects).
+
+Values are shown — and typed — as **OpenSCAD source**, not Python: `true`, `undef`, `"lid"`, `[3, 3]`. That is what you are editing, so that is what you see.
+
+**Right-click a row** to open that value in whichever other viewer fits, so an object holding a mesh reaches the VNFViewer in one step.
+
+### Editing is offered only for all-literal calls
+
+```openscad
+settings = object(width = 40, rounded = true);    // Edit as Object…
+derived  = object(settings, [["rounded"]]);       // not offered
+```
+
+`derived` depends on `settings`, whose contents cannot be known from the source text alone — rewriting the call would silently destroy that reference. So editing is withheld rather than risk it.
+
+Such an object is still fully inspectable **at runtime**: pause in the [Debugger](Debugger) and right-click the variable, where the value is real and resolved.
+
+Beyond the shared editing controls, the editor adds **Add Key** and **Delete Key**, and lets you rename a key by editing its cell. Duplicate and malformed key names revert.
+
+---
+
+## Geometry objects
+
+An object produced by [`render()` in expression position](Language-Other-Modules#as-an-expression--measuring-your-own-geometry) carries a mesh, so it opens directly in the mesh viewers — no need to pull `.vertices` and `.faces` apart yourself.
+
+| `dim` | Opens as |
+|---|---|
+| `3` | **VNFViewer** — from `vertices` + `faces` |
+| `2` | **RegionViewer** — from `vertices` + `paths`, and **PathViewer** too when there is only one contour |
+
+For the 2D case this is not a plain unwrap: `paths` holds *indices* into `vertices`, so the contours are resolved to real points first.
+
+```openscad
+part = render() { difference() { cube([30,30,10], center=true);
+                                 cylinder(d=12, h=40, center=true); } };
+```
+
+Pause in the debugger, right-click `part`, and **View as VNF…** shows the mesh with pickable faces.
 
 ---
 

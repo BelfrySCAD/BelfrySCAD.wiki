@@ -122,4 +122,4 @@ Boolean operations dominate render time for large models. Two things help:
 - **The content-hash cache.** Unchanged subtrees are not recomputed between renders. Structuring a model so that edits touch only one branch keeps re-renders fast.
 - **[Render with Profiling](Rendering#profiling)** shows where the time actually goes, per call site.
 
-`render()` exists for OpenSCAD compatibility and is a pass-through here — see [Other Modules](Language-Other-Modules#render).
+As a *statement*, `render()` exists for OpenSCAD compatibility and is a pass-through here. As an *expression* it measures geometry instead of drawing it — see [Other Modules](Language-Other-Modules#render).

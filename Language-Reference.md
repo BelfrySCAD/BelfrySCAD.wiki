@@ -33,7 +33,7 @@ This reference documents the language *as BelfrySCAD implements it* — where be
 | **Boolean** | `union` `difference` `intersection` |
 | **Topology** | `hull` `minkowski` `minkowski_difference`† `fill` `simplify`† |
 | **Control** | `for` `intersection_for` `if` / `else` `let` `children` |
-| **Other** | `echo` `assert` `render` `breakpoint` |
+| **Other** | `echo` `assert` `render`† `breakpoint` |
 
 ### Functions
 
@@ -63,10 +63,11 @@ Calling them without BOSL2 included warns `Ignoring unknown function '...'` and 
 
 ## Extensions beyond OpenSCAD
 
-One module exists here that OpenSCAD has no equivalent for:
+These exist here with no OpenSCAD equivalent:
 
 | | |
 |---|---|
+| [`render()` as an **expression**](Language-Other-Modules#as-an-expression--measuring-your-own-geometry) | **Measuring your own geometry.** `obj = render() { … };` builds its children, measures them and returns an object of `volume`/`area`/`genus`/`boundingbox` plus the mesh — then discards the geometry. Those numbers only exist *after* the CSG runs, so the language otherwise has no way to reach them. Note this makes `render` a reserved word. |
 | [`minkowski_difference()`](Language-Other-Modules#minkowski_difference) | **Erosion** — shrink a solid by a tool shape. `minkowski()` only ever sums, and OpenSCAD has no module to pair with it, so this cannot be expressed in the language at all. 3D only; for 2D, `offset(r=-N)` already erodes. |
 | [`simplify()`](Language-Other-Modules#simplify) | **Mesh decimation** — cut an object's triangle count within a tolerance. Nothing in the language can reduce a triangle count, so imported or library-generated density can only be lived with otherwise. Works in 2D and 3D. |
 | [`sphere(style=)`](Language-3D-Primitives#style) | Chooses the sphere's **tessellation** — `"orig"` (the default, and what OpenSCAD builds), `"aligned"`, `"stagger"`, `"octa"` or `"icosa"`, matching BOSL2's `spheroid()`. Only `"orig"` renders the same elsewhere. |
@@ -88,4 +89,6 @@ Everything else on these pages behaves as OpenSCAD does. Where it doesn't, it is
 | `import()` DXF | Requires the optional `ezdxf` package (`pip install ezdxf`). |
 | `surface()` PNG | Requires Pillow. `.dat` heightmaps need nothing extra. |
 | `import()` in expressions | `.json` files load as objects/lists — see [Other Modules](Language-Other-Modules#import). |
+| `render` | A **reserved word**, so it cannot be a variable, module, function, argument or member name. Needed to make the expression form above unambiguous. |
+| `polyhedron()` | Also accepts a VNF `[vertices, faces]` or an object — see [3D Primitives](Language-3D-Primitives#polyhedron). |
 | `polyhedron()` | Coincident vertices are welded and degenerate triangles dropped before building the solid, so library-generated VNFs with seam/pole duplicates don't fail as non-manifold. An **open** mesh renders as a surface with a warning rather than producing nothing. |
