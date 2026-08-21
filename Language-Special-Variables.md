@@ -148,6 +148,47 @@ It is defined rather than left `undef` on purpose. Against `undef` the common `$
 
 ---
 
+## Export name: `$export_name`
+
+> **BelfrySCAD extension.** Not part of upstream OpenSCAD.
+
+Seeded before the script runs with the input file's name, minus its extension, and used as the default filename when you [Export](Exporting). The script can change it:
+
+```openscad
+// saved as bracket.scad
+echo($export_name);                          // "bracket"
+
+width = 40;
+$export_name = str("bracket_", width);       // Export now offers "bracket_40"
+```
+
+That makes the exported filename a property of the model rather than something to retype — a parametric part can name itself after the parameters it was built with.
+
+### Characters that survive
+
+Letters, digits, underscore, dash, plus and period are kept. **Everything else becomes an underscore**, one per character, so the length still reads:
+
+```openscad
+$export_name = "Lid / Rev 3 (final)";        // -> Lid___Rev_3__final_
+```
+
+Path separators are included in that, so the name can never point somewhere else — `"../../etc/passwd"` becomes `.._.._etc_passwd`.
+
+### The details
+
+| | |
+|---|---|
+| A file never saved | Seeds `"Untitled"` |
+| Set to `""`, or to nothing usable | Falls back to the file's own name |
+| Set to a number | Stringified — `42` gives `"42"`, not `"42.0"` |
+| Where the dialog opens | The source file's own directory, so an export lands beside the model |
+
+It is seeded when running headlessly and under the debugger too, not only in the GUI, so a script that reads `$export_name` never finds it undefined depending on how it was run. The command line's own `-o` names the output file outright and ignores it.
+
+Because top-level assignments are hoisted, an `echo($export_name)` anywhere in the file reports the *final* value, not the seeded one.
+
+---
+
 ## Defining your own
 
 Any `$`-prefixed name works and gets dynamic scoping, which is the standard way to pass a setting down through a deep call tree without threading it through every module signature:

@@ -4,6 +4,8 @@
 
 If nothing has been rendered yet, export tells you so — render first (**F6**).
 
+The dialog opens on the model's own name: the source file's basename, in the source file's directory. A script can override it by setting [`$export_name`](Language-Special-Variables#export-name-export_name), so a parametric part can name itself after the parameters it was built with.
+
 ---
 
 ## Formats

@@ -14,7 +14,7 @@ This reference documents the language *as BelfrySCAD implements it* — where be
 - **[2D to 3D](Language-2D-to-3D)** — `linear_extrude` `rotate_extrude` `roof` `projection`
 - **[Other Modules](Language-Other-Modules)** — `hull` `minkowski` `import` `surface` `render` `children` `echo` `assert` `breakpoint` `intersection_for`
 - **[Functions](Language-Functions)** — math, string, list, type-check, object and font functions
-- **[Special Variables](Language-Special-Variables)** — `$fn` `$fa` `$fs` `$t` `$vpt` `$vpr` `$vpd` `$vpf` `$children` `$parent_modules`
+- **[Special Variables](Language-Special-Variables)** — `$fn` `$fa` `$fs` `$t` `$vpt` `$vpr` `$vpd` `$vpf` `$children` `$parent_modules` `$preview` `$export_name`†
 - **[Modifier Characters](Language-Modifier-Characters)** — `*` `!` `#` `%`
 
 ---
@@ -90,5 +90,6 @@ Everything else on these pages behaves as OpenSCAD does. Where it doesn't, it is
 | `surface()` PNG | Requires Pillow. `.dat` heightmaps need nothing extra. |
 | `import()` in expressions | `.json` files load as objects/lists — see [Other Modules](Language-Other-Modules#import). |
 | `render` | A **reserved word**, so it cannot be a variable, module, function, argument or member name. Needed to make the expression form above unambiguous. |
+| `$export_name` | Seeds the Export dialog's default filename from the source file, and the script can change it — see [Special Variables](Language-Special-Variables#export-name-export_name). |
 | `polyhedron()` | Also accepts a VNF `[vertices, faces]` or an object — see [3D Primitives](Language-3D-Primitives#polyhedron). |
 | `polyhedron()` | Coincident vertices are welded and degenerate triangles dropped before building the solid, so library-generated VNFs with seam/pole duplicates don't fail as non-manifold. An **open** mesh renders as a surface with a warning rather than producing nothing. |

@@ -85,7 +85,7 @@ All in the **View** menu:
 |---|---|---|
 | **Show Edges** | ⌘1 | Draws the triangulation wireframe, correctly occluded |
 | **Show Axes** | ⌘2 | X/Y/Z lines, coloured red/green/blue in the positive direction |
-| **Show Grid** | ⌘G | A grid on the XY plane, one line per minor tick |
+| **Show Grid** | ⌘G | A grid on the XY plane, one line per minor tick. **Off by default** |
 | **Show Scale Markers** | | Tick marks with distance labels along the axes |
 | **Show Crosshairs** | ⌘3 | Four diagonals meeting at the camera target |
 | **Perspective** | ⌃⌘2 | Toggles perspective/orthographic |
