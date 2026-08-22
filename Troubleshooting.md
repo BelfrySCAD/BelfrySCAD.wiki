@@ -59,6 +59,18 @@ Note that a **closed** mesh always builds, no matter how badly wound or self-int
 
 ---
 
+## A message says "(unsaved)" after my file's name
+
+```
+ERROR: Assertion 'false' failed in file part.scad (unsaved), line 7
+```
+
+That is the tab you are editing, with changes not yet written to disk. Render always uses the **live buffer**, not the file on disk, so what the message describes is what you can see — not what is saved.
+
+Messages name the tab rather than the temporary file the evaluator actually parsed. Paths of real files — an `include`, a library — are shown as-is, since those are what tell you where a warning came from.
+
+---
+
 ## A warning points into a library, not my code
 
 It names both. The location after `in file` is where the problem was raised; the `from` clause is the line of **your** script that reached it:
