@@ -93,3 +93,4 @@ Everything else on these pages behaves as OpenSCAD does. Where it doesn't, it is
 | `$export_name` | Seeds the Export dialog's default filename from the source file, and the script can change it — see [Special Variables](Language-Special-Variables#export-name-export_name). |
 | `polyhedron()` | Also accepts a VNF `[vertices, faces]` or an object — see [3D Primitives](Language-3D-Primitives#polyhedron). |
 | `polyhedron()` | Coincident vertices are welded and degenerate triangles dropped before building the solid, so library-generated VNFs with seam/pole duplicates don't fail as non-manifold. An **open** mesh renders as a surface with a warning rather than producing nothing. |
+| Backwards ranges | Warned about only when the step was **not** written. `[3:1]` warns; `[3:1:1]` and `[0:-1:3]` stay quiet, where OpenSCAD warns for those too — an explicit step is taken as deliberate. See [Syntax](Language-Syntax#backwards-ranges). |

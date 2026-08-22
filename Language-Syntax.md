@@ -19,7 +19,7 @@ Block comments of the form `/* [Name] */` on their own line are also read by the
 | Boolean | `true`, `false` | |
 | String | `"hello"` | Escapes: `\"` `\\` `\n` `\t` `\r` `\uXXXX` |
 | Vector / list | `[1, 2, 3]`, `[[0,0],[1,0]]` | Heterogeneous lists are allowed: `[1, "a", true]` |
-| Range | `[0:10]`, `[0:0.5:10]` | `[start:end]` or `[start:step:end]` |
+| Range | `[0:10]`, `[0:0.5:10]` | `[start:end]` or `[start:step:end]`; see [Backwards ranges](#backwards-ranges) |
 | Undefined | `undef` | The result of any unset variable or failed operation |
 | Function literal | `function (x) x*x` | First-class; assignable and callable |
 | Object | `object(a=1, b=2)` | Key/value container; see [Functions](Language-Functions#objects) |
@@ -163,6 +163,46 @@ for (i = [0:2], j = [0:i])
 ```
 
 An implicit `union()` wraps everything a `for` produces.
+
+### Backwards ranges
+
+A range whose start is already past its end produces nothing, and the loop
+body never runs:
+
+```openscad
+for (x = [3:1]) echo(x);    // nothing -- and BelfrySCAD warns
+```
+
+Almost always that is `[3:-1:1]` typed wrong, so it earns a warning:
+
+```
+WARNING: begin is greater than the end, but step is positive
+```
+
+**Writing the step out silences it.** An explicit step is taken as a
+statement of intent, so these are all quiet:
+
+```openscad
+for (x = [3:-1:1]) echo(x);    // 3, 2, 1
+for (x = [1:3])    echo(x);    // 1, 2, 3
+for (x = [1:1:3])  echo(x);    // 1, 2, 3
+for (x = [3:1:1])  echo(x);    // nothing, but you said `1`, so no warning
+```
+
+The warning belongs to the range itself, not to the loop, so a range that is
+built and never iterated still reports:
+
+```openscad
+r = [5:0];                     // warns here
+```
+
+It covers every construct that can build a range — `for`, list
+comprehensions, `intersection_for`, `chr()` and `children()`.
+
+> **Difference from OpenSCAD.** OpenSCAD warns for the explicit forms too,
+> reporting `[3:1:1]` and `[0:-1:3]` as well. BelfrySCAD stays quiet on those:
+> if you wrote the step, you meant it. The two-argument case reports
+> identically in both.
 
 ### `intersection_for`
 
