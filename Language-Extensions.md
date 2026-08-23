@@ -1,0 +1,208 @@
+# Language Extensions
+
+Eight things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
+else on the [language pages](Language-Reference) behaves as OpenSCAD does;
+where it falls short instead, that is a
+[difference](Language-Reference#differences-from-openscad) rather than an
+addition.
+
+A script using anything here will not run in OpenSCAD.
+
+| | What it adds |
+|---|---|
+| [`render()` as an expression](#render-as-an-expression) | Measure geometry you just built |
+| [`children(separate=true)`](#childrenseparatetrue) | Hand children over as separate operands |
+| [`minkowski_difference()`](#minkowski_difference) | Erosion — the inverse of `minkowski()` |
+| [`simplify()`](#simplify) | Cut a mesh's triangle count |
+| [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) | Build a solid straight from mesh data |
+| [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* |
+| [`$export_name`](#export_name) | Let the model name its own export file |
+| [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation |
+
+---
+
+## `render()` as an expression
+
+**The problem it solves:** a script can build a shape but cannot ask anything
+about it. Volume, surface area, whether it is watertight, where its bounding
+box sits — those numbers only exist *after* the CSG runs, and the language has
+no way to reach back for them.
+
+```openscad
+part = render() difference() {
+    cube([60, 40, 20], center = true);
+    cylinder(h = 99, r = 8, center = true);
+};
+
+echo(part.volume, part.genus, part.boundingbox);
+if (part.genus != 0) echo("warning: this part has through-holes");
+```
+
+It builds its children, measures them, and then **discards the geometry** —
+nothing is drawn. The result is an [object](Language-Functions#objects)
+carrying the measurements *and* the mesh, so it can go straight back in:
+
+```openscad
+polyhedron(part);        // re-draw what was measured
+```
+
+Full reference: [Other Modules ▸ As an expression](Language-Other-Modules#as-an-expression--measuring-your-own-geometry).
+
+> **Costs a keyword.** `render` is a reserved word here, so it cannot be a
+> variable, module, function, argument or member name. And `obj = render() cube(1);`
+> does not parse — the braced form `render() { cube(1); }` is required.
+
+---
+
+## `children(separate=true)`
+
+**The problem it solves:** `children()` hands its children to the enclosing
+operator as *one* operand, so `difference() children()` gives you the union —
+there is nothing to subtract from.
+
+```openscad
+module frame() { difference() children(separate=true); }
+
+frame() {
+    cube(50, center=true);   // child 0 -- the positive
+    sphere(30);              // subtracted
+    cylinder(h=99, r=8);     // subtracted
+}
+```
+
+`intersection()` is the case with no workaround at all: for difference you
+could write `difference() { children(0); children([1:$children-1]); }`, since
+`A - (B ∪ C)` equals `A - B - C`. That identity does not hold for
+intersection.
+
+Full reference: [Syntax ▸ separate=true](Language-Syntax#separatetrue--children-as-separate-operands).
+
+> OpenSCAD can only do this through the global `--enable=lazy-union`, which
+> also reinterprets `for`, `if`, `let` and the top-level union. This is
+> per-call-site and changes nothing that does not ask for it.
+
+---
+
+## `minkowski_difference()`
+
+**The problem it solves:** `minkowski()` only ever grows a shape. Nothing in
+OpenSCAD shrinks one, so a 3D clearance fit cannot be expressed at all.
+
+```openscad
+// Shrink a part by 0.2 mm so it drops into its pocket
+minkowski_difference() {
+    my_part();
+    sphere(r = 0.2);
+}
+```
+
+The first child is the body; each child after it is eroded away from it in
+turn. 3D only — for 2D, `offset(r=-N)` already erodes.
+
+Full reference: [Other Modules ▸ minkowski_difference](Language-Other-Modules#minkowski_difference).
+
+---
+
+## `simplify()`
+
+**The problem it solves:** nothing in the language can reduce a triangle
+count, so density from an import or a library can only be lived with.
+
+```openscad
+simplify(0.05) imported_part();
+```
+
+Moves the surface by no more than `tolerance`. Works on 2D regions as well as
+3D solids.
+
+Full reference: [Other Modules ▸ simplify](Language-Other-Modules#simplify).
+
+---
+
+## `polyhedron()` from a VNF or object
+
+**The problem it solves:** mesh data in this ecosystem travels as a VNF — the
+2-list `[vertices, faces]` — but `polyhedron()` upstream only takes the two
+halves separately, so every round-trip has to unpack it.
+
+```openscad
+polyhedron(vnf);                        // BOSL2's own shape
+polyhedron(spheroid(d = 30));           // any BOSL2 VNF, directly
+polyhedron(part);                       // an object from render()
+polyhedron(part.vnf);                   // or just its mesh
+```
+
+A 2-list is only read as a VNF when `faces` was not supplied separately, so
+the ordinary two-argument call is never reinterpreted.
+
+Full reference: [3D Primitives ▸ polyhedron](Language-3D-Primitives#polyhedron).
+
+---
+
+## `import()` in expressions
+
+**The problem it solves:** upstream `import()` produces geometry and nothing
+else. A script cannot read a config file, or inspect a mesh before drawing it.
+
+```openscad
+data  = import("config.json");        // object / list / scalar
+vnf   = import("part.stl");           // [ [verts…], [faces…] ]
+paths = import("outline.svg");        // [ [[x,y], …], … ]
+```
+
+| Extension | Value |
+|---|---|
+| `.json` | Objects become [objects](Language-Functions#objects), arrays become lists, `null` becomes `undef` |
+| `.stl` `.obj` `.off` `.3mf` | A VNF: `[vertices, faces]` |
+| `.svg` `.dxf` | A region: a list of closed paths |
+
+Using `import("x.json")` as a geometry *statement* is an error — JSON returns
+data, not geometry.
+
+Full reference: [Other Modules ▸ import](Language-Other-Modules#import).
+
+---
+
+## `$export_name`
+
+**The problem it solves:** the export filename is something you retype, rather
+than a property of the model.
+
+```openscad
+// saved as bracket.scad
+echo($export_name);                          // "bracket"
+
+width = 40;
+$export_name = str("bracket_", width);       // Export now offers "bracket_40"
+```
+
+Seeded before the script runs with the input file's name minus its extension,
+and used as the default filename when you [Export](Exporting). A parametric
+part can name itself after the parameters it was built with.
+
+Full reference: [Special Variables ▸ $export_name](Language-Special-Variables#export-name-export_name).
+
+---
+
+## `sphere(style=)`
+
+**The problem it solves:** a sphere's tessellation matters when you are going
+to boolean against it or print it, and upstream offers only one.
+
+```openscad
+sphere(r = 10, style = "icosa");
+```
+
+`"orig"` (the default) is what OpenSCAD builds; `"aligned"`, `"stagger"`,
+`"octa"` and `"icosa"` match BOSL2's `spheroid()`.
+
+Full reference: [3D Primitives ▸ style=](Language-3D-Primitives#style).
+
+> Only `"orig"` renders the same elsewhere — a model using another style will
+> look different in OpenSCAD.
+
+---
+
+Note that a *positive* 3D offset needs no extension —
+`minkowski() { X; sphere(r); }` already is one, which is why `offset()`
+remains 2D-only exactly as in OpenSCAD.

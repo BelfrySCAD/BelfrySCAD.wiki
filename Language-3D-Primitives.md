@@ -51,7 +51,7 @@ By default the sphere is a stack of `max(2, ceil($fn_segments / 2))` latitude ri
 
 ### `style=`
 
-> **BelfrySCAD extension.** Only `"orig"` renders the same in real OpenSCAD — a model using any other style will look different there. See [Language Reference ▸ Extensions](Language-Reference#extensions-beyond-openscad).
+> **BelfrySCAD extension.** Only `"orig"` renders the same in real OpenSCAD — a model using any other style will look different there. See [Language Extensions](Language-Extensions).
 
 The same five styles, and the same constructions, as BOSL2's [`spheroid()`](https://github.com/BelfrySCAD/BOSL2/wiki/shapes3d.scad#functionmodule-spheroid).
 

@@ -53,7 +53,7 @@ The result grows by the size of the sweeping shape — subtract it from your nom
 
 ## `minkowski_difference`
 
-> **BelfrySCAD extension.** OpenSCAD has no equivalent — see [Language Reference ▸ Extensions](Language-Reference#extensions-beyond-openscad).
+> **BelfrySCAD extension.** OpenSCAD has no equivalent — see [Language Extensions](Language-Extensions).
 
 ```openscad
 minkowski_difference() { ... }
@@ -105,7 +105,7 @@ Two outlines that overlap once the holes between them are gone come back as **on
 
 ## `simplify`
 
-> **BelfrySCAD extension.** OpenSCAD has no equivalent — see [Language Reference ▸ Extensions](Language-Reference#extensions-beyond-openscad).
+> **BelfrySCAD extension.** OpenSCAD has no equivalent — see [Language Extensions](Language-Extensions).
 
 ```openscad
 simplify(tolerance) { ... }

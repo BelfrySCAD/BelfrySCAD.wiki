@@ -36,3 +36,4 @@
 - [Functions](Language-Functions)
 - [Special Variables](Language-Special-Variables)
 - [Modifier Characters](Language-Modifier-Characters)
+- [Extensions](Language-Extensions)

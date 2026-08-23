@@ -49,7 +49,7 @@ This reference documents the language *as BelfrySCAD implements it* — where be
 | **Other** | `version` `version_num` `parent_module` |
 | **Constant** | `PI` |
 
-† Not in OpenSCAD — see [Extensions](#extensions-beyond-openscad) below.
+† Not in OpenSCAD — see [Language Extensions](Language-Extensions).
 
 ### Not built in
 
@@ -63,19 +63,14 @@ Calling them without BOSL2 included warns `Ignoring unknown function '...'` and 
 
 ## Extensions beyond OpenSCAD
 
-These exist here with no OpenSCAD equivalent:
+Eight things this language can do that OpenSCAD's cannot — measuring your own
+geometry, erosion, mesh decimation, and more. Each with an example and why it
+exists:
 
-| | |
-|---|---|
-| [`render()` as an **expression**](Language-Other-Modules#as-an-expression--measuring-your-own-geometry) | **Measuring your own geometry.** `obj = render() { … };` builds its children, measures them and returns an object of `volume`/`area`/`genus`/`boundingbox` plus the mesh — then discards the geometry. Those numbers only exist *after* the CSG runs, so the language otherwise has no way to reach them. Note this makes `render` a reserved word. |
-| [`minkowski_difference()`](Language-Other-Modules#minkowski_difference) | **Erosion** — shrink a solid by a tool shape. `minkowski()` only ever sums, and OpenSCAD has no module to pair with it, so this cannot be expressed in the language at all. 3D only; for 2D, `offset(r=-N)` already erodes. |
-| [`simplify()`](Language-Other-Modules#simplify) | **Mesh decimation** — cut an object's triangle count within a tolerance. Nothing in the language can reduce a triangle count, so imported or library-generated density can only be lived with otherwise. Works in 2D and 3D. |
-| [`children(separate=true)`](Language-Syntax#separatetrue--children-as-separate-operands) | **Children as separate operands.** `difference() children(separate=true)` subtracts children 1..n from child 0; plain `children()` hands them over as one grouped operand, so the difference has nothing to subtract from. `intersection()` has no workaround at all without it. OpenSCAD can only do this via the global `--enable=lazy-union`, which also reinterprets `for`/`if`/`let` and the top-level union; this is per-call-site. |
-| [`sphere(style=)`](Language-3D-Primitives#style) | Chooses the sphere's **tessellation** — `"orig"` (the default, and what OpenSCAD builds), `"aligned"`, `"stagger"`, `"octa"` or `"icosa"`, matching BOSL2's `spheroid()`. Only `"orig"` renders the same elsewhere. |
+**→ [Language Extensions](Language-Extensions)**
 
-Note that a *positive* 3D offset needs no extension — `minkowski() { X; sphere(r); }` already is one, which is why `offset()` remains 2D-only exactly as in OpenSCAD.
-
-Everything else on these pages behaves as OpenSCAD does. Where it doesn't, it is a gap rather than an addition:
+Everything else on these pages behaves as OpenSCAD does. Where it doesn't, it
+is a gap rather than an addition:
 
 ---
 
@@ -89,9 +84,6 @@ Everything else on these pages behaves as OpenSCAD does. Where it doesn't, it is
 | `text()` | `direction`, `language` and `script` arguments are not implemented. |
 | `import()` DXF | Requires the optional `ezdxf` package (`pip install ezdxf`). |
 | `surface()` PNG | Requires Pillow. `.dat` heightmaps need nothing extra. |
-| `import()` in expressions | `.json` files load as objects/lists — see [Other Modules](Language-Other-Modules#import). |
 | `render` | A **reserved word**, so it cannot be a variable, module, function, argument or member name. Needed to make the expression form above unambiguous. |
-| `$export_name` | Seeds the Export dialog's default filename from the source file, and the script can change it — see [Special Variables](Language-Special-Variables#export-name-export_name). |
-| `polyhedron()` | Also accepts a VNF `[vertices, faces]` or an object — see [3D Primitives](Language-3D-Primitives#polyhedron). |
 | `polyhedron()` | Coincident vertices are welded and degenerate triangles dropped before building the solid, so library-generated VNFs with seam/pole duplicates don't fail as non-manifold. An **open** mesh renders as a surface with a warning rather than producing nothing. |
 | Backwards ranges | Warned about only when the step was **not** written. `[3:1]` warns; `[3:1:1]` and `[0:-1:3]` stay quiet, where OpenSCAD warns for those too — an explicit step is taken as deliberate. See [Syntax](Language-Syntax#backwards-ranges). |
