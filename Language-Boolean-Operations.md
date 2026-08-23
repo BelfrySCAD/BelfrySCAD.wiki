@@ -70,6 +70,20 @@ difference() {
 
 This matters with libraries like BOSL2, where an `attachable()` call routinely emits a parent body plus attached children from one statement.
 
+It is also why `difference() children();` gives you the **union** rather than a difference: `children()` is a single statement however many shapes it forwards, so all of them become the positive operand and nothing is left to subtract. To hand them over individually, ask for it:
+
+```openscad
+module frame() { difference() children(separate=true); }
+
+frame() {
+    cube(50, center=true);   // child 0 -- the positive
+    sphere(30);              // subtracted
+    cylinder(h=99, r=8);     // subtracted
+}
+```
+
+See [Syntax → separate=true](Language-Syntax#separatetrue--children-as-separate-operands) for the full rule, including what it does under `intersection()` — the case with no workaround, since `A ∩ (B ∪ C)` is not `A ∩ B ∩ C`.
+
 ---
 
 ## `intersection`
