@@ -278,8 +278,11 @@ children()            // all children
 children(0)           // the first
 children([1:3])       // a range
 children([0, 2])      // a selection
+children(separate=true)  // as separate operands, not one grouped operand
 $children             // how many child statements were given
 ```
+
+`separate=true` is what makes `difference() children(separate=true)` subtract children 1..n from child 0 — see [Syntax → separate=true](Language-Syntax#separatetrue--children-as-separate-operands).
 
 ---
 

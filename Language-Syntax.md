@@ -271,9 +271,44 @@ shifted(20) { cube(5); sphere(3); }
 | `children(i)` | The `i`-th child (0-based) |
 | `children([a:b])` | A range of children |
 | `children([i, j, k])` | A selected list of children |
+| `children(separate=true)` | All children, as **separate operands** — see below |
 | `$children` | How many child *statements* the call was given |
 
 `$children` counts **statements in the `{ }` block**, not the geometries they produce. `if (false) sphere();` still counts as one child, and a `children()` call that forwards nothing still counts as one.
+
+#### `separate=true` — children as separate operands
+
+`children()` hands its children over as **one** operand, so this does not do what it looks like:
+
+```openscad
+module frame() { difference() children(); }
+frame() { cube(50, center=true); sphere(30); }   // -> the UNION, not the difference
+```
+
+`difference()` received a single grouped operand and had nothing to subtract from it. `separate=true` hands them over individually instead:
+
+```openscad
+module frame() { difference() children(separate=true); }
+frame() {
+    cube(50, center=true);   // child 0 -- the positive operand
+    sphere(30);              // subtracted
+    cylinder(h=99, r=8);     // subtracted
+}
+```
+
+It works with an index, and positionally:
+
+```openscad
+children([0:2], separate=true)
+children([0:2], true)
+```
+
+Worth knowing:
+
+- **`intersection()` is the case with no workaround.** For `difference()` you could already write `difference() { children(0); children([1:$children-1]); }`, because `A - (B ∪ C)` equals `A - B - C`. That trick does not work for `intersection()`, where `A ∩ (B ∪ C)` is not `A ∩ B ∩ C`.
+- **It applies to the operator immediately enclosing it.** In `difference() translate([0,0,0]) children(separate=true);` the children belong to `translate()`, which unions them, so `difference()` still sees one operand.
+- **No effect on `union()`, `hull()` or `minkowski()`** — they either give the same answer or already treat the children separately.
+- **0 or 1 child is a silent no-op.** Nothing to separate, no warning.
 
 ## Functions
 
