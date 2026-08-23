@@ -271,12 +271,12 @@ shifted(20) { cube(5); sphere(3); }
 | `children(i)` | The `i`-th child (0-based) |
 | `children([a:b])` | A range of children |
 | `children([i, j, k])` | A selected list of children |
-| `children(separate=true)` | All children, as **separate operands** — see below |
+| `children(separate=true)` | All children, spliced in as **separate statements** — see below |
 | `$children` | How many child *statements* the call was given |
 
 `$children` counts **statements in the `{ }` block**, not the geometries they produce. `if (false) sphere();` still counts as one child, and a `children()` call that forwards nothing still counts as one.
 
-#### `separate=true` — children as separate operands
+#### `separate=true` — children as separate statements
 
 `children()` hands its children over as **one** operand, so this does not do what it looks like:
 
@@ -303,9 +303,34 @@ children([0:2], separate=true)
 children([0:2], true)
 ```
 
+#### They become real statements
+
+`separate=true` does not tag the geometry — it **splices the forward into the surrounding block**, as one `children(k)` statement per child. So the children are countable and indexable like any others:
+
+```openscad
+module inner() { echo($children); }
+module outer() { inner() { children([0:2], separate=true); }; }
+outer() { cube(1); cube(2); cube(3); }     // inner sees 3, not 1
+```
+
+That is what makes a **recursive n-ary module** possible — one that peels a child off and forwards the rest to itself:
+
+```openscad
+module peel() {
+    echo($children);
+    if ($children > 1) peel() { children([1:$children-1], separate=true); }
+}
+peel() { cube(1); cube(2); cube(3); }      // 3, then 2, then 1
+```
+
+Without it the recursive call would see `$children == 1` every time — a `children()` call is one statement however many shapes it carries — and the recursion could never make progress.
+
+> **This is where `$children` diverges from OpenSCAD**, and it is the only place it does. See [Differences](Language-Reference#differences-from-openscad).
+
 Worth knowing:
 
 - **`intersection()` is the case with no workaround.** For `difference()` you could already write `difference() { children(0); children([1:$children-1]); }`, because `A - (B ∪ C)` equals `A - B - C`. That trick does not work for `intersection()`, where `A ∩ (B ∪ C)` is not `A ∩ B ∩ C`.
+- **One child statement is still one operand.** A child that is a `for` loop, or a library call emitting several bodies, stays a single operand — the ordinary [statements-not-bodies](Language-Boolean-Operations#statements-not-bodies) rule. `separate=true` splices *statements*, never the bodies inside one.
 - **It applies to the operator immediately enclosing it.** In `difference() translate([0,0,0]) children(separate=true);` the children belong to `translate()`, which unions them, so `difference()` still sees one operand.
 - **It stops at the module boundary.** A module is its own shape; that it forwards its children separately is its business, not its caller's:
 
@@ -316,7 +341,7 @@ Worth knowing:
 
   Put the operator and the `children(separate=true)` call in the *same* module, as `frame()` does above, and it works however deeply that module is nested.
 - **No effect on `union()`, `hull()` or `minkowski()`** — they either give the same answer or already treat the children separately.
-- **0 or 1 child is a silent no-op.** Nothing to separate, no warning.
+- **0 or 1 child is a silent no-op.** Nothing to separate, no warning. A forward that selects *nothing* contributes **zero** statements, so a block can hold fewer statements than it has lines.
 
 ## Functions
 

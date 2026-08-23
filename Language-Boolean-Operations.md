@@ -82,7 +82,7 @@ frame() {
 }
 ```
 
-See [Syntax → separate=true](Language-Syntax#separatetrue--children-as-separate-operands) for the full rule, including what it does under `intersection()` — the case with no workaround, since `A ∩ (B ∪ C)` is not `A ∩ B ∩ C`.
+See [Syntax → separate=true](Language-Syntax#separatetrue--children-as-separate-statements) for the full rule, including what it does under `intersection()` — the case with no workaround, since `A ∩ (B ∪ C)` is not `A ∩ B ∩ C`.
 
 ---
 

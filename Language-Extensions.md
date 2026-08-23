@@ -11,7 +11,7 @@ A script using anything here will not run in OpenSCAD.
 | | What it adds |
 |---|---|
 | [`render()` as an expression](#render-as-an-expression) | Measure geometry you just built |
-| [`children(separate=true)`](#childrenseparatetrue) | Hand children over as separate operands |
+| [`children(separate=true)`](#childrenseparatetrue) | Splice forwarded children in as separate statements |
 | [`minkowski_difference()`](#minkowski_difference) | Erosion — the inverse of `minkowski()` |
 | [`simplify()`](#simplify) | Cut a mesh's triangle count |
 | [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) | Build a solid straight from mesh data |
@@ -56,9 +56,10 @@ Full reference: [Other Modules ▸ As an expression](Language-Other-Modules#as-a
 
 ## `children(separate=true)`
 
-**The problem it solves:** `children()` hands its children to the enclosing
-operator as *one* operand, so `difference() children()` gives you the union —
-there is nothing to subtract from.
+**The problem it solves:** a forwarded `children()` is a single statement,
+however many shapes it carries. So `difference() children()` gives you the
+union — there is nothing to subtract from — and a module cannot count, index,
+or recurse over the children it was handed.
 
 ```openscad
 module frame() { difference() children(separate=true); }
@@ -70,12 +71,33 @@ frame() {
 }
 ```
 
+`separate=true` splices the forward into the surrounding block as one
+statement per child. Everything else follows from their being real
+statements — including `$children` counting them, which is what makes a
+**recursive n-ary module** possible:
+
+```openscad
+module peel() {
+    echo($children);
+    if ($children > 1) peel() { children([1:$children-1], separate=true); }
+}
+peel() { cube(1); cube(2); cube(3); }      // 3, then 2, then 1
+```
+
+Without it the recursive call sees `$children == 1` every time and can never
+make progress.
+
 `intersection()` is the case with no workaround at all: for difference you
 could write `difference() { children(0); children([1:$children-1]); }`, since
 `A - (B ∪ C)` equals `A - B - C`. That identity does not hold for
 intersection.
 
-Full reference: [Syntax ▸ separate=true](Language-Syntax#separatetrue--children-as-separate-operands).
+Full reference: [Syntax ▸ separate=true](Language-Syntax#separatetrue--children-as-separate-statements).
+
+> **Costs `$children` parity.** This is the one place `$children` differs from
+> OpenSCAD. Worse, OpenSCAD does not reject `separate=true` — it silently
+> ignores it, so a script using this runs there and quietly produces
+> different geometry.
 
 > OpenSCAD can only do this through the global `--enable=lazy-union`, which
 > also reinterprets `for`, `if`, `let` and the top-level union. This is

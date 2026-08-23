@@ -123,6 +123,16 @@ mod() { if (false) sphere(); }     // $children is 1, even though nothing is emi
 mod() { for (i=[0:9]) cube(1); }   // $children is 1, even though 10 cubes are emitted
 ```
 
+A forwarded `children()` is one statement too — so `mod() { children(); }` gives `$children == 1` however many shapes are behind it, exactly as in OpenSCAD.
+
+The one exception is [`children(separate=true)`](Language-Syntax#separatetrue--children-as-separate-statements), which splices the forward in as one statement per child, so `$children` counts them:
+
+```openscad
+mod() { children([0:2], separate=true); }   // $children is 3
+```
+
+That is a [BelfrySCAD extension](Language-Extensions#childrenseparatetrue) and the only place `$children` differs from OpenSCAD.
+
 This is exactly OpenSCAD's rule, and it is what makes the common library idiom work:
 
 ```openscad
