@@ -307,6 +307,14 @@ Worth knowing:
 
 - **`intersection()` is the case with no workaround.** For `difference()` you could already write `difference() { children(0); children([1:$children-1]); }`, because `A - (B ∪ C)` equals `A - B - C`. That trick does not work for `intersection()`, where `A ∩ (B ∪ C)` is not `A ∩ B ∩ C`.
 - **It applies to the operator immediately enclosing it.** In `difference() translate([0,0,0]) children(separate=true);` the children belong to `translate()`, which unions them, so `difference()` still sees one operand.
+- **It stops at the module boundary.** A module is its own shape; that it forwards its children separately is its business, not its caller's:
+
+  ```openscad
+  module pass() { children(separate=true); }
+  difference() pass() { a; b; }     // a ∪ b -- pass() is one operand
+  ```
+
+  Put the operator and the `children(separate=true)` call in the *same* module, as `frame()` does above, and it works however deeply that module is nested.
 - **No effect on `union()`, `hull()` or `minkowski()`** — they either give the same answer or already treat the children separately.
 - **0 or 1 child is a silent no-op.** Nothing to separate, no warning.
 
