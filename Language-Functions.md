@@ -150,6 +150,8 @@ Two things to know:
 
 ## Objects
 
+> Feature name **`object-function`** — `supported_feature("object-function")` is `1` here. Objects are always available in BelfrySCAD; upstream OpenSCAD has them only behind `--enable=object-function`, so a script that needs them should [check](Language-Extensions#feature-detection) rather than assume.
+
 An object is a keyed container, comparable to a dictionary.
 
 | Function | Result |

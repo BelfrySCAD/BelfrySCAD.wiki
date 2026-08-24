@@ -60,6 +60,8 @@ rotate_extrude(angle=180) polygon([[5,0],[10,0],[10,20],[5,15]]);
 
 ## `roof`
 
+> Feature name **`roof-op`** — `supported_feature("roof-op")` is `1` here. Only `method="voronoi"` is implemented; `"straight"` warns and falls back to it, so a script depending on straight-skeleton roofs cannot rely on this yet.
+
 ```openscad
 roof(method = "voronoi")
 ```

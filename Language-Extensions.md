@@ -8,22 +8,24 @@ addition.
 
 A script using anything here will not run correctly in OpenSCAD — and **OpenSCAD will not always tell you**. It rejects an unknown *module*, but silently ignores an unknown *argument*: `children(separate=true)` runs there and quietly does something else. [Feature detection](#feature-detection) is how a script says out loud what it needs.
 
-| | What it adds |
-|---|---|
-| [`render()` as an expression](#render-as-an-expression) | Measure geometry you just built |
-| [`children(separate=true)`](#childrenseparatetrue) | Splice forwarded children in as separate statements |
-| [`minkowski_difference()`](#minkowski_difference) | Erosion — the inverse of `minkowski()` |
-| [`simplify()`](#simplify) | Cut a mesh's triangle count |
-| [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) | Build a solid straight from mesh data |
-| [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* |
-| [`$export_name`](#export_name) | Let the model name its own export file |
-| [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation |
-| [Feature detection](#feature-detection) | Ask, from a script, whether any of the above exist |
+| | What it adds | `supported_feature()` |
+|---|---|---|
+| [`render()` as an expression](#render-as-an-expression) | Measure geometry you just built | — |
+| [`children(separate=true)`](#childrenseparatetrue) | Splice forwarded children in as separate statements | `separate-children` |
+| [`minkowski_difference()`](#minkowski_difference) | Erosion — the inverse of `minkowski()` | `minkowski-diff` |
+| [`simplify()`](#simplify) | Cut a mesh's triangle count | `simplify-op` |
+| [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) | Build a solid straight from mesh data | — |
+| [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* | `expr-import` |
+| [`$export_name`](#export_name) | Let the model name its own export file | `export-name` |
+| [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation | `sphere-styles` |
+| [Feature detection](#feature-detection) | Ask, from a script, whether any of the above exist | — |
 
 
 ---
 
 ## `render()` as an expression
+
+> No `supported_feature()` name yet — detect it with `!is_undef($_BELFRYSCAD)` for now.
 
 **The problem it solves:** a script can build a shape but cannot ask anything
 about it. Volume, surface area, whether it is watertight, where its bounding
@@ -57,6 +59,8 @@ Full reference: [Other Modules ▸ As an expression](Language-Other-Modules#as-a
 ---
 
 ## `children(separate=true)`
+
+> Feature name **`separate-children`** — `supported_feature("separate-children")` is `1` here, `0` where it is missing.
 
 **The problem it solves:** a forwarded `children()` is a single statement,
 however many shapes it carries. So `difference() children()` gives you the
@@ -109,6 +113,8 @@ Full reference: [Syntax ▸ separate=true](Language-Syntax#separatetrue--childre
 
 ## `minkowski_difference()`
 
+> Feature name **`minkowski-diff`** — `supported_feature("minkowski-diff")` is `1` here, `0` where it is missing.
+
 **The problem it solves:** `minkowski()` only ever grows a shape. Nothing in
 OpenSCAD shrinks one, so a 3D clearance fit cannot be expressed at all.
 
@@ -129,6 +135,8 @@ Full reference: [Other Modules ▸ minkowski_difference](Language-Other-Modules#
 
 ## `simplify()`
 
+> Feature name **`simplify-op`** — `supported_feature("simplify-op")` is `1` here, `0` where it is missing.
+
 **The problem it solves:** nothing in the language can reduce a triangle
 count, so density from an import or a library can only be lived with.
 
@@ -144,6 +152,8 @@ Full reference: [Other Modules ▸ simplify](Language-Other-Modules#simplify).
 ---
 
 ## `polyhedron()` from a VNF or object
+
+> No `supported_feature()` name yet — detect it with `!is_undef($_BELFRYSCAD)` for now.
 
 **The problem it solves:** mesh data in this ecosystem travels as a VNF — the
 2-list `[vertices, faces]` — but `polyhedron()` upstream only takes the two
@@ -164,6 +174,8 @@ Full reference: [3D Primitives ▸ polyhedron](Language-3D-Primitives#polyhedron
 ---
 
 ## `import()` in expressions
+
+> Feature name **`expr-import`** — `supported_feature("expr-import")` is `1` here, `0` where it is missing.
 
 **The problem it solves:** upstream `import()` produces geometry and nothing
 else. A script cannot read a config file, or inspect a mesh before drawing it.
@@ -189,6 +201,8 @@ Full reference: [Other Modules ▸ import](Language-Other-Modules#import).
 
 ## `$export_name`
 
+> Feature name **`export-name`** — `supported_feature("export-name")` is `1` here, `0` where it is missing.
+
 **The problem it solves:** the export filename is something you retype, rather
 than a property of the model.
 
@@ -209,6 +223,8 @@ Full reference: [Special Variables ▸ $export_name](Language-Special-Variables#
 ---
 
 ## `sphere(style=)`
+
+> Feature name **`sphere-styles`** — `supported_feature("sphere-styles")` is `1` here, `0` where it is missing.
 
 **The problem it solves:** a sphere's tessellation matters when you are going
 to boolean against it or print it, and upstream offers only one.

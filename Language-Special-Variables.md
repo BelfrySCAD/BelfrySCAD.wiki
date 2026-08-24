@@ -160,7 +160,7 @@ It is defined rather than left `undef` on purpose. Against `undef` the common `$
 
 ## Export name: `$export_name`
 
-> **BelfrySCAD extension.** Not part of upstream OpenSCAD.
+> **BelfrySCAD extension** — feature name `export-name`. Detect it with [`supported_feature("export-name")`](Language-Extensions#feature-detection), which is `0` where it is missing.
 
 Seeded before the script runs with the input file's name, minus its extension, and used as the default filename when you [Export](Exporting). The script can change it:
 

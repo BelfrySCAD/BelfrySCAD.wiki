@@ -53,7 +53,7 @@ The result grows by the size of the sweeping shape — subtract it from your nom
 
 ## `minkowski_difference`
 
-> **BelfrySCAD extension.** OpenSCAD has no equivalent — see [Language Extensions](Language-Extensions).
+> **BelfrySCAD extension** — feature name `minkowski-diff`. OpenSCAD has no equivalent. Detect it with [`supported_feature("minkowski-diff")`](Language-Extensions#feature-detection), which is `0` where it is missing. See [Language Extensions](Language-Extensions).
 
 ```openscad
 minkowski_difference() { ... }
@@ -105,7 +105,7 @@ Two outlines that overlap once the holes between them are gone come back as **on
 
 ## `simplify`
 
-> **BelfrySCAD extension.** OpenSCAD has no equivalent — see [Language Extensions](Language-Extensions).
+> **BelfrySCAD extension** — feature name `simplify-op`. OpenSCAD has no equivalent. Detect it with [`supported_feature("simplify-op")`](Language-Extensions#feature-detection), which is `0` where it is missing. See [Language Extensions](Language-Extensions).
 
 ```openscad
 simplify(tolerance) { ... }
@@ -223,6 +223,8 @@ did, and what remains.
 SVG support covers `<path>`, `<polygon>`, `<polyline>`, `<rect>`, `<circle>` and `<ellipse>`, with a `transform` stack (translate/scale/rotate/matrix). Bézier curves are flattened to 32 segments. `<defs>` and `<symbol>` are skipped.
 
 ### As an expression
+
+> **BelfrySCAD extension** — feature name `expr-import`. Upstream `import()` produces geometry only. Detect it with [`supported_feature("expr-import")`](Language-Extensions#feature-detection), which is `0` where it is missing.
 
 ```openscad
 data  = import("config.json");        // object / list / scalar

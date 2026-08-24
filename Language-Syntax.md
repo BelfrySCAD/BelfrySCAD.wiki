@@ -278,6 +278,8 @@ shifted(20) { cube(5); sphere(3); }
 
 #### `separate=true` — children as separate statements
 
+> **BelfrySCAD extension** — feature name `separate-children`. Detect it with [`supported_feature("separate-children")`](Language-Extensions#feature-detection), which is `0` where it is missing. Note OpenSCAD does not *reject* the argument, it silently ignores it, so this is the only way a script can tell.
+
 `children()` hands its children over as **one** operand, so this does not do what it looks like:
 
 ```openscad
