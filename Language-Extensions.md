@@ -20,6 +20,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation |
 | [Feature detection](#feature-detection) | Ask, from a script, whether any of the above exist |
 
+
 ---
 
 ## `render()` as an expression
@@ -230,11 +231,21 @@ Full reference: [3D Primitives ▸ style=](Language-3D-Primitives#style).
 
 **The problem it solves:** the extensions above fail differently in OpenSCAD, and the quiet failures are the dangerous ones. An unknown module is an error you will see. An unknown *argument* is silently dropped — `children(separate=true)` renders the wrong shape there with no warning at all.
 
-Two ways to ask, both readable from OpenSCAD as well, so the same file works in both:
+Three things to ask with, all readable from OpenSCAD as well, so the same file works in both:
 
 ```openscad
+$_SUPPORTED_FEATURE                      // true here, undef in OpenSCAD
 supported_feature("separate-children")   // 1 here, undef in OpenSCAD
 $_BELFRYSCAD                             // [0, 44, 0] here, undef in OpenSCAD
+```
+
+`$_SUPPORTED_FEATURE` says only *"`supported_feature()` is callable here"* — it names the capability, not the vendor. Any implementation that adds the function is meant to set it, so if OpenSCAD ever does, a script guarding on it starts working there with no edit.
+
+It also solves the bootstrapping problem: you cannot safely *call* `supported_feature()` without first knowing it exists. Check the marker first, and because `&&` short-circuits, an evaluator that has neither warns **once** instead of twice:
+
+```openscad
+if ($_SUPPORTED_FEATURE && supported_feature("separate-children"))
+    // the extension is available
 ```
 
 `supported_feature()` returns the **level** at which this build implements a feature, or `0` for one it does not — including a name it has never heard of, so probing for something from a future release is always safe. A level rather than a yes/no, so a feature whose behaviour changes later can be told from its earlier self.
@@ -268,7 +279,7 @@ module frame() {
 }
 ```
 
-> OpenSCAD prints `WARNING: Ignoring unknown function 'supported_feature'` (and the same for `$_BELFRYSCAD`) when it reads either. The value is `undef` — falsy — so the guard behaves correctly; the warning line cannot be suppressed from the script side.
+> OpenSCAD prints one `WARNING: Ignoring unknown variable`/`unknown function` line for whichever of these it reads. The value is `undef` — falsy — so the guard behaves correctly; the warning cannot be suppressed from the script side. Leading with `$_SUPPORTED_FEATURE &&` keeps it to a single line.
 
 ---
 

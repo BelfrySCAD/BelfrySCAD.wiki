@@ -199,6 +199,23 @@ Because top-level assignments are hoisted, an `echo($export_name)` anywhere in t
 
 ---
 
+## Feature detection: `$_SUPPORTED_FEATURE`
+
+> **BelfrySCAD extension**, but deliberately not a BelfrySCAD-specific *name*.
+
+`true` wherever [`supported_feature()`](Language-Extensions#feature-detection) can be called. It names the capability rather than the implementation, so any evaluator adding that function is meant to set this too.
+
+```openscad
+if ($_SUPPORTED_FEATURE && supported_feature("simplify-op"))
+    simplify(0.05) children();
+else
+    children();
+```
+
+Check it *before* calling the function — you cannot safely call something you do not know exists. `&&` short-circuits, so an evaluator with neither warns once rather than twice.
+
+---
+
 ## Which evaluator: `$_BELFRYSCAD`
 
 > **BelfrySCAD extension.** Not part of upstream OpenSCAD.
@@ -218,7 +235,7 @@ if ($_BELFRYSCAD == undef)
 
 That works in both, because an unknown `$`-variable is `undef` rather than an error there. OpenSCAD does print `WARNING: Ignoring unknown variable "$_BELFRYSCAD"` when it reads it; there is no way to suppress that from the script side.
 
-For *what this build can do* rather than which build it is, ask [`supported_feature()`](Language-Extensions#feature-detection) instead — a version number is a poor proxy for a capability.
+For *what this build can do* rather than which build it is, ask [`supported_feature()`](Language-Extensions#feature-detection) instead — a version number is a poor proxy for a capability, and `$_SUPPORTED_FEATURE` above is the portable way to reach it.
 
 ---
 
