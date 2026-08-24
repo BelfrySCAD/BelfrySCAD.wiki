@@ -2,6 +2,8 @@
 # mkimg.sh <scad> <out.png> <mode> <size> [dist]
 #   3d  / 2d         framed to the subject (--viewall keeps the rotation,
 #                    fits only distance) -- for a standalone illustration
+#   append ",edges"  draw the wireframe. Only style= wants it; elsewhere the
+#                    triangulation is clutter rather than the subject.
 #   3do / 2do        fixed distance + axes, so the ORIGIN stays visible --
 #                    the only way a center= comparison means anything
 #   fixed:<spec>     one explicit camera, for a comparison SET where sizes
@@ -9,13 +11,19 @@
 cd ~/dev/git-repos/BelfrySCAD
 SS=$(( $4 * 3 ))
 D=${5:-90}
-case "$3" in
-  3d)  ARGS=(--camera "0,0,0,55,0,25,$D" --viewall --view edges) ;;
-  2d)  ARGS=(--camera "0,0,0,0,0,0,$D"  --viewall --view edges) ;;
-  3do) ARGS=(--camera "0,0,0,55,0,25,$D"           --view edges,axes) ;;
-  2do) ARGS=(--camera "0,0,0,0,0,0,$D"             --view edges,axes) ;;
-  fixed:*) ARGS=(--camera "${3#fixed:}" --view edges) ;;
+# Wireframe is off unless the mode asks for it. Triangulation diagonals are
+# the subject for style= -- they ARE the difference between the styles -- and
+# clutter for everything else, where the shape is the subject.
+MODE="${3%,edges}"
+if [[ "$3" == *,edges ]]; then VIEW="edges"; else VIEW=""; fi
+case "$MODE" in
+  3d)  ARGS=(--camera "0,0,0,55,0,25,$D" --viewall) ;;
+  2d)  ARGS=(--camera "0,0,0,0,0,0,$D"   --viewall) ;;
+  3do) ARGS=(--camera "0,0,0,55,0,25,$D") ; VIEW="${VIEW:+$VIEW,}axes" ;;
+  2do) ARGS=(--camera "0,0,0,0,0,0,$D")   ; VIEW="${VIEW:+$VIEW,}axes" ;;
+  fixed:*) ARGS=(--camera "${MODE#fixed:}") ;;
 esac
+[[ -n "$VIEW" ]] && ARGS+=(--view "$VIEW")
 uv run --no-sync belfryscad -o "${2%.png}_ss.png" "$1" \
   --imgsize $SS,$SS "${ARGS[@]}" --projection o -q 2>&1 | grep -v Exported
 python3 - "$2" <<'PY'

@@ -13,7 +13,9 @@ STYLE_CAM = "0,0,0,55,0,25,70"   # one camera for the whole sphere-style strip
 
 # name -> (mode, distance)
 SPEC = {
-    **{f"sphere-style-{s}": (f"fixed:{STYLE_CAM}", None)
+    # The only images drawn WITH the wireframe: the whole point of style= is
+    # how the surface is triangulated, so the triangulation is the subject.
+    **{f"sphere-style-{s}": (f"fixed:{STYLE_CAM},edges", None)
        for s in ("orig", "aligned", "stagger", "octa", "icosa")},
     "cube": ("3d", None), "sphere": ("3d", None), "polyhedron": ("3d", None),
     "cylinder": ("3d", None), "cylinder-cone": ("3d", None),
