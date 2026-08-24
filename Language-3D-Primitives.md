@@ -82,18 +82,50 @@ Raise `$fn` and they converge on the same ball; the differences that matter — 
 | `"octa"` | A subdivided octahedron pushed out to the sphere | 146 / 288 |
 | `"icosa"` | A subdivided icosahedron — the most even triangle sizes of the five | 252 / 500 |
 
+For `"octa"` and `"icosa"` those counts are not specific to 24 — see [what `$fn` means](#what-fn-means-per-style) below. `$fn` 21 through 24 all give the same 146-vertex `"octa"`.
+
 An unrecognised style warns and falls back to `"orig"`.
 
-**Why you might want `"aligned"`.** `"orig"` never puts a vertex on an axis, so a sphere always measures slightly *under* its nominal size across the poles. `"aligned"` puts one at each pole, and when `$fn` is divisible by 4 it also lands vertices exactly on ±X and ±Y — so the bounding box touches the true radius on every axis:
+### What `$fn` means, per style
 
-```openscad
-sphere(r=10, style="orig",    $fn=24);   // bounding box stops short of ±10
-sphere(r=10, style="aligned", $fn=24);   // reaches exactly ±10 on X, Y and Z
+The three latitude-ring styles take `$fn` as segments around the equator. **`"octa"` and `"icosa"` do not** — they subdivide a solid, so `$fn` is converted to a subdivision *frequency* and quantised:
+
+| style | `$fn` becomes | vertices |
+|---|---|---|
+| `"orig"` `"aligned"` `"stagger"` | segments around, used as given | — |
+| `"octa"` | frequency `ceil($fn / 4)` | `4f² + 2` |
+| `"icosa"` | frequency `ceil($fn / 5)` | `10f² + 2` |
+
+So `$fn` of 9, 10, 11 and 12 all give the identical `"octa"` sphere (38 vertices), and 13 through 17 give the identical `"icosa"` one (92). Raising `$fn` by one often changes nothing; the next distinct sphere is a step of 4 or 5 away.
+
+### Which styles land vertices on the axes
+
+Measured across `$fn` 4–24, `sphere(r=10)`, asking whether the bounding box reaches exactly ±10 on each axis:
+
+| style | ±X | ±Y | ±Z |
+|---|---|---|---|
+| `"orig"` | only when `$fn % 4` is 1 or 2 | **never** | **never** |
+| `"aligned"` | when `$fn % 4` is 0 or 3 | only when `$fn % 4 == 0` | always |
+| `"stagger"` | only when `$fn % 8 == 0` | only when `$fn % 8 == 0` | always |
+| `"octa"` | **always** | **always** | **always** |
+| `"icosa"` | at even frequency only | at even frequency only | at even frequency only |
+
+**`"octa"` is the reliable one.** An octahedron already has a vertex on each of ±X, ±Y and ±Z, and subdividing keeps them there — so it hits the nominal radius on every axis at *every* `$fn`, with the fewest triangles of any style. If a sphere has to meet a stated dimension, or is being subtracted to make a socket a real ball must sit in, that is the one to reach for.
+
+`"aligned"` gets there too, but only when `$fn` is a multiple of 4; `"stagger"` only at multiples of 8; and `"orig"` never reaches the nominal radius on Y or Z at all, so it always measures slightly *under* its stated size.
+
+**`"icosa"` alternates.** An icosahedron has no vertex on an axis, but at even subdivision frequency the geometry lands on all three:
+
+```
+f=1   12 verts   9.79 max   not aligned
+f=2   42 verts  10.00       aligned
+f=3   92 verts   9.79       not aligned
+f=4  162 verts  10.00       aligned
 ```
 
-That matters when a sphere has to meet a nominal dimension, or when it is being subtracted to make a socket that a real ball must sit in.
+Since `f` is `ceil($fn / 5)`, whether a given `$fn` aligns is not obvious from the number you wrote — treat `"icosa"` as *not* axis-aligned unless you have checked the specific `$fn` you are using.
 
-**`"icosa"`** gives the most uniform facets for a given triangle budget, which is what you want for a smooth-looking ball or for anything that will be further offset or Minkowski'd. **`"stagger"`** avoids the aligned styles' stacked-quad seams running pole to pole.
+**`"icosa"`** still gives the most uniform facets for a given triangle budget, which is what you want for a smooth-looking ball or anything that will be further offset or Minkowski'd. **`"stagger"`** avoids the aligned styles' stacked-quad seams running pole to pole.
 
 ---
 
