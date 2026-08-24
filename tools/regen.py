@@ -23,6 +23,7 @@ SPEC = {
     "hull": ("3d", None), "minkowski": ("3d", None),
     "linear-extrude": ("3d", None), "linear-extrude-twist": ("3d", None),
     "rotate-extrude": ("3d", None),
+    "roof": ("3d", None), "roof-complex": ("3d", None),
     "square": ("2d", None), "circle": ("2d", None), "polygon": ("2d", None),
     "offset": ("2d", None), "projection": ("2d", None),
     # center= needs the origin visible, so a fixed distance and axes -- auto

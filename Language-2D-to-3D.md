@@ -74,6 +74,22 @@ roof(method = "voronoi")
 
 Raises a 2D shape into a roof-like solid: every point of the outline rises at 45°, meeting in ridges along the shape's medial axis. Useful for chamfers, pyramidal caps, and self-supporting overhang treatments.
 
+| `roof() square([30,18], center=true);` | a cross-shaped outline |
+|:---:|:---:|
+| <img src="images/lang/roof.png" width="250"> | <img src="images/lang/roof-complex.png" width="250"> |
+
+A rectangle gives the familiar hipped roof — a ridge down the middle, the ends sloping in. Anywhere the outline is more involved, the ridges follow the medial axis and valleys appear where two slopes meet, which is what the cross on the right shows.
+
+Height is not a parameter and cannot be one: every face rises at exactly 45°, so a roof is exactly as tall as the **radius** of the largest circle that fits inside the outline. Measured:
+
+| outline | inradius | peak |
+|---|---|---|
+| `square([30,18])` | 9 | 9 |
+| `square([40,10])` | 5 | 5 |
+| `circle(d=20)` | 10 | 9.99 — the tessellated polygon's inradius, just under the true one |
+
+A circle therefore roofs into a cone, and a long thin rectangle into a low ridge however long it is.
+
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `method` | named only | `"voronoi"` | Roof construction method |
