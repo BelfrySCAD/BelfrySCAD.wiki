@@ -46,7 +46,7 @@ This reference documents the language *as BelfrySCAD implements it* — where be
 | **Objects** | `object` `has_key` |
 | **Fonts** | `textmetrics` `fontmetrics` |
 | **DXF** | `dxf_dim` `dxf_cross` |
-| **Other** | `version` `version_num` `parent_module` |
+| **Other** | `version` `version_num` `parent_module` `supported_feature`† |
 | **Constant** | `PI` |
 
 † Not in OpenSCAD — see [Language Extensions](Language-Extensions).
@@ -63,9 +63,9 @@ Calling them without BOSL2 included warns `Ignoring unknown function '...'` and 
 
 ## Extensions beyond OpenSCAD
 
-Eight things this language can do that OpenSCAD's cannot — measuring your own
+Nine things this language can do that OpenSCAD's cannot — measuring your own
 geometry, erosion, mesh decimation, and more. Each with an example and why it
-exists:
+exists, plus how a script can **detect** which of them are available:
 
 **→ [Language Extensions](Language-Extensions)**
 

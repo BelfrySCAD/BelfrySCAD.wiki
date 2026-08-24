@@ -305,6 +305,7 @@ WARNING: Can't find cross in 'bracket.dxf', layer 'datum'!
 | `version_num()` | That same version as `year*10000 + month*100 + day`, so `20260101` |
 | `version_num(v)` | Any `[y, m]` or `[y, m, d]` folded the same way, so `version_num([2019, 5, 0])` is `20190500` |
 | `parent_module(n)` | Name of the module `n` levels up the call stack |
+| `supported_feature(name)` | **BelfrySCAD extension.** The level at which this build implements a named feature, or `0` — see [Language Extensions](Language-Extensions#feature-detection) |
 | `PI` | 3.14159… (a constant, not a function) |
 
 ```openscad

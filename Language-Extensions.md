@@ -1,12 +1,12 @@
 # Language Extensions
 
-Eight things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
+Nine things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
 else on the [language pages](Language-Reference) behaves as OpenSCAD does;
 where it falls short instead, that is a
 [difference](Language-Reference#differences-from-openscad) rather than an
 addition.
 
-A script using anything here will not run in OpenSCAD.
+A script using anything here will not run correctly in OpenSCAD — and **OpenSCAD will not always tell you**. It rejects an unknown *module*, but silently ignores an unknown *argument*: `children(separate=true)` runs there and quietly does something else. [Feature detection](#feature-detection) is how a script says out loud what it needs.
 
 | | What it adds |
 |---|---|
@@ -18,6 +18,7 @@ A script using anything here will not run in OpenSCAD.
 | [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* |
 | [`$export_name`](#export_name) | Let the model name its own export file |
 | [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation |
+| [Feature detection](#feature-detection) | Ask, from a script, whether any of the above exist |
 
 ---
 
@@ -222,6 +223,52 @@ Full reference: [3D Primitives ▸ style=](Language-3D-Primitives#style).
 
 > Only `"orig"` renders the same elsewhere — a model using another style will
 > look different in OpenSCAD.
+
+---
+
+## Feature detection
+
+**The problem it solves:** the extensions above fail differently in OpenSCAD, and the quiet failures are the dangerous ones. An unknown module is an error you will see. An unknown *argument* is silently dropped — `children(separate=true)` renders the wrong shape there with no warning at all.
+
+Two ways to ask, both readable from OpenSCAD as well, so the same file works in both:
+
+```openscad
+supported_feature("separate-children")   // 1 here, undef in OpenSCAD
+$_BELFRYSCAD                             // [0, 44, 0] here, undef in OpenSCAD
+```
+
+`supported_feature()` returns the **level** at which this build implements a feature, or `0` for one it does not — including a name it has never heard of, so probing for something from a future release is always safe. A level rather than a yes/no, so a feature whose behaviour changes later can be told from its earlier self.
+
+| Name | Feature |
+|---|---|
+| `separate-children` | [`children(separate=true)`](#childrenseparatetrue) |
+| `minkowski-diff` | [`minkowski_difference()`](#minkowski_difference) |
+| `sphere-styles` | [`sphere(style=)`](#spherestyle) |
+| `export-name` | [`$export_name`](#export_name) |
+| `simplify-op` | [`simplify()`](#simplify) |
+| `expr-import` | [`import()` in expressions](#import-in-expressions) |
+| `object-function` | `object()` — experimental upstream, always on here |
+| `roof-op` | `roof()` — `method="voronoi"` only |
+
+Everything listed is at level `1` today.
+
+The useful shape is an assert, which turns a silent wrong render into a clear stop:
+
+```openscad
+assert(supported_feature("separate-children"),
+       "this model needs BelfrySCAD -- children(separate=true) is silently ignored elsewhere");
+```
+
+Or degrade instead of failing:
+
+```openscad
+module frame() {
+    if (supported_feature("separate-children")) difference() children(separate=true);
+    else difference() { children(0); children([1:$children-1]); }
+}
+```
+
+> OpenSCAD prints `WARNING: Ignoring unknown function 'supported_feature'` (and the same for `$_BELFRYSCAD`) when it reads either. The value is `undef` — falsy — so the guard behaves correctly; the warning line cannot be suppressed from the script side.
 
 ---
 

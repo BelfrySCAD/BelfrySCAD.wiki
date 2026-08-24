@@ -199,6 +199,29 @@ Because top-level assignments are hoisted, an `echo($export_name)` anywhere in t
 
 ---
 
+## Which evaluator: `$_BELFRYSCAD`
+
+> **BelfrySCAD extension.** Not part of upstream OpenSCAD.
+
+The evaluator's own version, as `[major, minor, patch]` — the same shape [`version()`](Language-Functions#other) uses:
+
+```openscad
+echo($_BELFRYSCAD);        // [0, 44, 0]
+```
+
+OpenSCAD leaves it undefined, which is the point — it is how a script tells where it is running:
+
+```openscad
+if ($_BELFRYSCAD == undef)
+    echo("running in OpenSCAD -- extensions unavailable");
+```
+
+That works in both, because an unknown `$`-variable is `undef` rather than an error there. OpenSCAD does print `WARNING: Ignoring unknown variable "$_BELFRYSCAD"` when it reads it; there is no way to suppress that from the script side.
+
+For *what this build can do* rather than which build it is, ask [`supported_feature()`](Language-Extensions#feature-detection) instead — a version number is a poor proxy for a capability.
+
+---
+
 ## Defining your own
 
 Any `$`-prefixed name works and gets dynamic scoping, which is the standard way to pass a setting down through a deep call tree without threading it through every module signature:
