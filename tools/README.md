@@ -19,20 +19,36 @@ how the app renders shows up in the docs the next time these are rebuilt.
 Every image is rendered at **3× and downsampled**, which is both better
 looking and how the silhouette artifact below gets averaged away.
 
-## Two things worth knowing
+## Regenerating everything
 
-**The magenta repaint.** The viewport paints backfaces a hardcoded
-`(255,0,255)` as its inverted-normal cue. Drawn *with edges*, a few silhouette
-pixels of a closed solid lose the depth tie and show it — an artifact the
-shader already half-mitigates with a depth nudge. `mkimg.sh` repaints those
-from a neighbouring pixel, so the documentation shows geometry rather than a
-rendering bug. It reports the count.
+```
+python3 regen.py
+```
 
-**A big count means the winding is wrong, not that the artifact is bad.**
-`g_polyhedron.scad` first reported 78,517 px (61%) — that was the whole solid
-rendering inside-out because its faces were wound the wrong way, not a
-fringe. Check with the volume sign rather than by eye:
+Rebuilds all 27 from the sources here, with the mode and distance each one
+needs recorded in the script rather than typed on the day.
+
+## The backface count
+
+Every image reports one. **It should be 0.** The viewport paints backfaces a
+hardcoded `(255,0,255)` as its inverted-normal cue, and a closed solid should
+never show any -- so a nonzero count means the *winding* is inverted and the
+solid is being rendered from inside, not that the renderer is misbehaving.
+
+Check with the volume sign rather than by eye, since a reversed mesh still
+builds cleanly:
 
 ```openscad
 echo(render() { polyhedron(points=pts, faces=f); }.volume);   // negative == inverted
 ```
+
+That is not hypothetical: `g_polyhedron.scad` first reported **78,517 px
+(61%)**, which was exactly this -- the tetrahedron's faces were wound the
+wrong way round. `-560` before, `+560` after.
+
+Before BelfrySCAD **0.81.1** a few silhouette pixels also leaked here with
+edges on, and these images were repainted to hide it. That is fixed at source
+now: the edge pass biases its lines toward the viewer instead of shoving
+surfaces back with a slope-scaled polygon offset, which at a near-edge-on
+silhouette used to push a face behind its own backface. So the count is a
+pure winding check again.

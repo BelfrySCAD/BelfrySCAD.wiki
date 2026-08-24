@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Rebuild every images/lang/*.png from the g_*.scad beside this file.
+
+The mode and distance for each is a deliberate choice, not a default -- see
+README.md. Keeping them here rather than in a shell loop means a regenerated
+image is reproducible instead of depending on what was typed that day.
+"""
+import subprocess, sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+STYLE_CAM = "0,0,0,55,0,25,70"   # one camera for the whole sphere-style strip
+
+# name -> (mode, distance)
+SPEC = {
+    **{f"sphere-style-{s}": (f"fixed:{STYLE_CAM}", None)
+       for s in ("orig", "aligned", "stagger", "octa", "icosa")},
+    "cube": ("3d", None), "sphere": ("3d", None), "polyhedron": ("3d", None),
+    "cylinder": ("3d", None), "cylinder-cone": ("3d", None),
+    "union": ("3d", None), "difference": ("3d", None), "intersection": ("3d", None),
+    "hull": ("3d", None), "minkowski": ("3d", None),
+    "linear-extrude": ("3d", None), "linear-extrude-twist": ("3d", None),
+    "rotate-extrude": ("3d", None),
+    "square": ("2d", None), "circle": ("2d", None), "polygon": ("2d", None),
+    "offset": ("2d", None), "projection": ("2d", None),
+    # center= needs the origin visible, so a fixed distance and axes -- auto
+    # framing centres the subject and hides the very thing being shown.
+    "sq-origin": ("2do", 130), "sq-center-origin": ("2do", 130),
+}
+RENAME = {"center3d": "cube-origin", "center3dc": "cube-center-origin"}
+SPEC.update({"cube-origin": ("3do", 130), "cube-center-origin": ("3do", 130)})
+
+def src_for(name):
+    for stem, out in RENAME.items():
+        if out == name:
+            return HERE / f"g_{stem}.scad"
+    return HERE / f"g_{name}.scad"
+
+bad = 0
+for name, (mode, dist) in sorted(SPEC.items()):
+    src = src_for(name)
+    if not src.exists():
+        print(f"  MISSING SOURCE {src.name}"); bad += 1; continue
+    cmd = [str(HERE / "mkimg.sh"), str(src),
+           str(HERE.parent / "images" / "lang" / f"{name}.png"), mode, "300"]
+    if dist: cmd.append(str(dist))
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    out = (r.stdout + r.stderr).strip()
+    print(out or f"  {name}: no output")
+    if "INVERTED" in out: bad += 1
+sys.exit(1 if bad else 0)
