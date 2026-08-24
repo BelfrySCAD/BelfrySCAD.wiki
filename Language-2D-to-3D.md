@@ -115,13 +115,20 @@ Holes in the input shape are handled correctly and produce interior valleys.
 
 ## `projection`
 
-<img src="images/lang/projection.png" width="220">
+The one that goes the other way: it takes a **3D solid and returns a 2D shape** — the shadow it would cast on the XY plane, seen from directly above.
+
+| `projection()` | `projection(cut=true)` |
+|:---:|:---:|
+| <img src="images/lang/projection.png" width="250"> | <img src="images/lang/projection-cut.png" width="250"> |
+| the whole silhouette from above | only what crosses `z = 0` |
+
+*The solid is drawn lifted clear so its 2D result is visible underneath; the projection itself is of the unlifted shape.*
 
 ```openscad
 projection(cut = false)
 ```
 
-Flattens a 3D solid into a 2D shape.
+Every other module on this page turns a 2D shape into a solid. This is the inverse, and the result is 2D — you can `offset()` it, `linear_extrude()` it, or export it as SVG/DXF, but you cannot treat it as a solid without extruding it first.
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
@@ -138,7 +145,11 @@ projection(cut=true) translate([0,0,-5]) sphere(10);
 linear_extrude(2) projection(cut=true) my_model();
 ```
 
-With `cut=false` the result is the outline of the solid as seen looking down Z — the union of everything, regardless of height. With `cut=true` only the material actually intersecting the `z = 0` plane is kept, which is what you want for cross-sections and for generating 2D drawings.
+**`cut=false`** — the default — is the shadow: the outline of the solid seen looking straight down Z, flattened with no perspective, as if lit by parallel light from directly above. Height is irrelevant: a tall thin spike and a flat plate of the same footprint project identically. Overhangs are included, so the shadow can be far wider than the shape stands on — an upward-flaring cone `cylinder(h=10, d1=6, d2=20)` casts a shadow of area **312**, while its slice at the base is **28**.
+
+**`cut=true`** is not a shadow at all but a **slice**: only material actually intersecting the `z = 0` plane is kept. That is what you want for cross-sections and 2D drawings. Move the model through Z to take the slice somewhere else — `projection(cut=true) translate([0,0,-5]) part()` cuts the part at `z = 5`.
+
+The two coincide only for a prism standing on the plane.
 
 ---
 

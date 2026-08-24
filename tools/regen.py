@@ -25,7 +25,9 @@ SPEC = {
     "rotate-extrude": ("3d", None),
     "roof": ("3d", None), "roof-complex": ("3d", None),
     "square": ("2d", None), "circle": ("2d", None), "polygon": ("2d", None),
-    "offset": ("2d", None), "projection": ("2d", None),
+    "offset": ("2d", None),
+    # Shown in 3D on purpose: the point is the shadow lying under the solid.
+    "projection": ("3d", None), "projection-cut": ("3d", None),
     # center= needs the origin visible, so a fixed distance and axes -- auto
     # framing centres the subject and hides the very thing being shown.
     "sq-origin": ("2do", 130), "sq-center-origin": ("2do", 130),
