@@ -35,22 +35,55 @@ echo(max([4, 9, 2]));      // 9
 
 ### Trigonometry
 
-All angles are in **degrees**.
+> ### Every angle here is in DEGREES
+>
+> Not radians — **in both directions**. `sin`, `cos` and `tan` take degrees,
+> and `asin`, `acos`, `atan` and `atan2` *return* degrees.
+>
+> This matches OpenSCAD, and differs from C, Python, JavaScript and almost
+> every other language's maths library. A formula copied from anywhere else
+> will be silently wrong rather than an error.
 
-| Function | Result |
-|---|---|
-| `sin(a)` `cos(a)` `tan(a)` | Standard trig |
-| `asin(x)` `acos(x)` | Inverse; `nan` outside −1…1 |
-| `atan(x)` | Inverse tangent, −90…90 |
-| `atan2(y, x)` | Inverse tangent using both signs, −180…180 |
+| Function | Takes | Returns |
+|---|---|---|
+| `sin(a)` `cos(a)` `tan(a)` | an angle in **degrees** | a ratio |
+| `asin(x)` `acos(x)` | a ratio, −1…1 (`nan` outside) | an angle in **degrees** |
+| `atan(x)` | a ratio | an angle in **degrees**, −90…90 |
+| `atan2(y, x)` | two lengths | an angle in **degrees**, −180…180 |
 
 ```openscad
-echo(sin(30));             // 0.5
+echo(sin(30));             // 0.5      -- 30 DEGREES, not 30 radians
+echo(cos(60));             // 0.5
+echo(tan(45));             // 1
+echo(asin(0.5));           // 30       -- degrees back out
+echo(acos(0.5));           // 60
+echo(atan(1));             // 45
 echo(atan2(1, 1));         // 45
+echo(atan2(-1, -1));       // -135     -- both signs respected
+
 for (a = [0:15:345]) rotate([0,0,a]) translate([20,0,0]) cylinder(h=5, r=2);
 ```
 
-Exact values are returned at multiples of 90°, so `cos(90)` is exactly `0` rather than a tiny float residue.
+**The mistake this causes.** `PI` exists, so a radians habit compiles and runs:
+
+```openscad
+echo(sin(PI/2));           // 0.0274121   <- NOT 1
+```
+
+`PI/2` is about 1.57, and the sine of 1.57 *degrees* is 0.0274. Nothing warns,
+because 1.57 is a perfectly good angle. Convert explicitly if you are working
+from a radians formula:
+
+```openscad
+function deg(r) = r * 180 / PI;    // radians -> degrees
+function rad(d) = d * PI / 180;    // degrees -> radians
+
+echo(sin(deg(PI/2)));      // 1
+```
+
+**Exact at the quarter turns.** `cos(90)` is exactly `0`, not a `6.1e-17`
+residue, and likewise `sin(180)` and `sin(360)`. So a value used as a
+coordinate lands on the axis rather than a hair off it, and `== 0` behaves.
 
 ### `rands`
 
