@@ -10,11 +10,11 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 
 | | What it adds | `supported_feature()` |
 |---|---|---|
-| [`render()` as an expression](#render-as-an-expression) | Measure geometry you just built | — |
+| [`render()` as an expression](#render-as-an-expression) | Measure geometry you just built | `render-expr` |
 | [`children(separate=true)`](#childrenseparatetrue) | Splice forwarded children in as separate statements | `separate-children` |
 | [`minkowski_difference()`](#minkowski_difference) | Erosion — the inverse of `minkowski()` | `minkowski-diff` |
 | [`simplify()`](#simplify) | Cut a mesh's triangle count | `simplify-op` |
-| [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) | Build a solid straight from mesh data | — |
+| [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) | Build a solid straight from mesh data | `polyhedron-vnf` |
 | [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* | `expr-import` |
 | [`$export_name`](#export_name) | Let the model name its own export file | `export-name` |
 | [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation | `sphere-styles` |
@@ -25,7 +25,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 
 ## `render()` as an expression
 
-> No `supported_feature()` name yet — detect it with `!is_undef($_BELFRYSCAD)` for now.
+> Feature name **`render-expr`** — `supported_feature("render-expr")` is `1` here, `0` where it is missing. Worth guarding: this one changes what *parses*, so an unguarded script is a syntax error in OpenSCAD rather than a wrong render.
 
 **The problem it solves:** a script can build a shape but cannot ask anything
 about it. Volume, surface area, whether it is watertight, where its bounding
@@ -153,7 +153,7 @@ Full reference: [Other Modules ▸ simplify](Language-Other-Modules#simplify).
 
 ## `polyhedron()` from a VNF or object
 
-> No `supported_feature()` name yet — detect it with `!is_undef($_BELFRYSCAD)` for now.
+> Feature name **`polyhedron-vnf`** — `supported_feature("polyhedron-vnf")` is `1` here, `0` where it is missing.
 
 **The problem it solves:** mesh data in this ecosystem travels as a VNF — the
 2-list `[vertices, faces]` — but `polyhedron()` upstream only takes the two
@@ -270,6 +270,8 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 
 | Name | Feature |
 |---|---|
+| `render-expr` | [`render()` as an expression](#render-as-an-expression) |
+| `polyhedron-vnf` | [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) |
 | `separate-children` | [`children(separate=true)`](#childrenseparatetrue) |
 | `minkowski-diff` | [`minkowski_difference()`](#minkowski_difference) |
 | `sphere-styles` | [`sphere(style=)`](#spherestyle) |
@@ -279,7 +281,7 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 | `object-function` | `object()` — experimental upstream, always on here |
 | `roof-op` | `roof()` — `method="voronoi"` only |
 
-Everything listed is at level `1` today.
+Everything listed is at level `1` today. Ten names in all — every extension on this page has one.
 
 The useful shape is an assert, which turns a silent wrong render into a clear stop:
 

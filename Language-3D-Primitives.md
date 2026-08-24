@@ -133,6 +133,8 @@ polyhedron(vnf)         // [vertices, faces] -- BOSL2's own shape
 polyhedron(obj)         // an object with `vertices` and `faces` keys
 ```
 
+> The two-argument form is standard OpenSCAD. The `vnf`/object forms are a **BelfrySCAD extension** — feature name `polyhedron-vnf`. Detect them with [`supported_feature("polyhedron-vnf")`](Language-Extensions#feature-detection); OpenSCAD reads a 2-list as a points list and produces something quite different rather than failing.
+
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `points` | 1st | — | List of `[x, y, z]` vertices |
