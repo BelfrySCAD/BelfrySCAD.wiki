@@ -4,6 +4,14 @@ A real debugger for OpenSCAD code: breakpoints, stepping, a call stack, per-fram
 
 Start with **⇧F6** (Design ▸ Debug, or the toolbar Debug button).
 
+![The debugger paused at a breakpoint](images/debugger.png)
+
+Paused at line 151, three frames deep. The call stack on the right shows the
+route in — `<toplevel>` → `shoulders()` → `slat()` — and clicking any frame
+retargets the variable pane below it to *that* frame's locals, here `r` and
+`z`. The viewport is not stale: it holds the partial model built so far, and
+grows as you step.
+
 ---
 
 ## Breakpoints

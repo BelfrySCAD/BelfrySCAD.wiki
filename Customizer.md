@@ -4,6 +4,21 @@ The Customizer turns the top-level variables of a script into a form. Change a c
 
 Open it with **View ▸ Show Customizer**.
 
+<img src="images/customizer.png" width="330" align="right">
+
+Parameters are grouped into tabs by their `/* [Section] */` comments, and each
+control's label comes from the description comment beside the variable — not
+from the variable name, so the form reads as prose rather than as identifiers.
+
+The row at the top manages [presets](#presets): pick one from the dropdown,
+**+** saves the current values as a new one, **−** deletes it, and the disk
+icon updates it in place.
+
+The **+** in the bottom-left corner adds a parameter *definition* to the
+script — see [Adding and editing parameters from the UI](#adding-and-editing-parameters-from-the-ui).
+
+<br clear="right">
+
 It is compatible with OpenSCAD's Customizer, including the comment syntax and the preset file format.
 
 ---
