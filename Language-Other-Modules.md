@@ -6,6 +6,8 @@ Topology, file loading, control and diagnostics.
 
 ## `hull`
 
+<img src="images/lang/hull.png" width="240">
+
 ```openscad
 hull() { ... }
 ```
@@ -27,6 +29,8 @@ Background (`%`) and show-only (`!`) children are excluded from the hull rather 
 ---
 
 ## `minkowski`
+
+<img src="images/lang/minkowski.png" width="240">
 
 ```openscad
 minkowski() { ... }

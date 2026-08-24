@@ -8,6 +8,8 @@ A 2D shape becomes a solid via [`linear_extrude`, `rotate_extrude` or `roof`](La
 
 ## `circle`
 
+<img src="images/lang/circle.png" width="220">
+
 ```openscad
 circle(r = 1)
 circle(d = ...)
@@ -30,6 +32,8 @@ Low `$fn` values give regular polygons — `$fn=3` a triangle, `$fn=6` a hexagon
 
 ## `square`
 
+<img src="images/lang/square.png" width="220">
+
 ```openscad
 square(size = 1, center = false)
 ```
@@ -45,9 +49,17 @@ square([10, 20]);
 square([10, 20], center=true);
 ```
 
+| `square([20,14])` | `square([20,14], center=true)` |
+|:---:|:---:|
+| <img src="images/lang/sq-origin.png" width="250"> | <img src="images/lang/sq-center-origin.png" width="250"> |
+
+Same rule as [`cube`](Language-3D-Primitives#cube): by default a corner is at the origin and the shape fills the +X+Y quadrant.
+
 ---
 
 ## `polygon`
+
+<img src="images/lang/polygon.png" width="220">
 
 ```openscad
 polygon(points, paths = undef)

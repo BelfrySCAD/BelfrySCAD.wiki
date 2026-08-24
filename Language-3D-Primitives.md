@@ -8,6 +8,8 @@ Curved surfaces are faceted according to `$fn` / `$fa` / `$fs` — see [Special 
 
 ## `cube`
 
+<img src="images/lang/cube.png" width="260">
+
 ```openscad
 cube(size = 1, center = false)
 ```
@@ -24,11 +26,19 @@ cube([10, 20, 30], center=true);
 cube(size=[1,2,3], center=true);
 ```
 
+| `cube([20,14,10])` | `cube([20,14,10], center=true)` |
+|:---:|:---:|
+| <img src="images/lang/cube-origin.png" width="250"> | <img src="images/lang/cube-center-origin.png" width="250"> |
+
+Axes shown, so what `center` actually moves is visible: by default one corner sits **at** the origin and the solid fills the +X+Y+Z octant; `center=true` straddles it.
+
 A `size` vector shorter than 3 elements pads the missing axes with `0`, producing a degenerate (empty) solid.
 
 ---
 
 ## `sphere`
+
+<img src="images/lang/sphere.png" width="240">
 
 ```openscad
 sphere(r = 1, style = "orig")
@@ -55,6 +65,15 @@ By default the sphere is a stack of `max(2, ceil($fn_segments / 2))` latitude ri
 
 The same five styles, and the same constructions, as BOSL2's [`spheroid()`](https://github.com/BelfrySCAD/BOSL2/wiki/shapes3d.scad#functionmodule-spheroid).
 
+All five at **`$fn=12`**, where the constructions are easiest to tell apart — the same sphere, the same viewpoint, the same scale:
+
+| `"orig"` | `"aligned"` | `"stagger"` | `"octa"` | `"icosa"` |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="images/lang/sphere-style-orig.png" width="150"> | <img src="images/lang/sphere-style-aligned.png" width="150"> | <img src="images/lang/sphere-style-stagger.png" width="150"> | <img src="images/lang/sphere-style-octa.png" width="150"> | <img src="images/lang/sphere-style-icosa.png" width="150"> |
+| fan converging to a<br>pole with no vertex | vertex at the pole,<br>rings stacked below | rings rotated half a<br>face, no quad seams | subdivided<br>octahedron | subdivided icosahedron,<br>most even facets |
+
+Raise `$fn` and they converge on the same ball; the differences that matter — where vertices land, how even the triangles are — are the ones visible above.
+
 | `style` | Construction | At `$fn=24`, `r=10` |
 |---|---|---|
 | `"orig"` | Latitude rings offset half a step from the poles, so there is **no vertex at the pole**. What OpenSCAD builds. | 288 verts, 572 tris |
@@ -79,6 +98,10 @@ That matters when a sphere has to meet a nominal dimension, or when it is being 
 ---
 
 ## `cylinder`
+
+<img src="images/lang/cylinder.png" width="220"> <img src="images/lang/cylinder-cone.png" width="220">
+
+*`cylinder(h=20, d=15)` and the tapered form, `cylinder(h=20, d1=20, d2=6)`.*
 
 ```openscad
 cylinder(h = 1, r = 1, center = false)
@@ -126,6 +149,8 @@ cylinder(h=10, r1=5);          // cone 5 → 1, NOT a straight r=5 cylinder
 ---
 
 ## `polyhedron`
+
+<img src="images/lang/polyhedron.png" width="240">
 
 ```openscad
 polyhedron(points, faces)

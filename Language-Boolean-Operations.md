@@ -8,6 +8,12 @@ The CSG kernel is [Manifold](https://github.com/elalish/manifold).
 
 ## `union`
 
+| `union()` | `difference()` | `intersection()` |
+|:---:|:---:|:---:|
+| <img src="images/lang/union.png" width="190"> | <img src="images/lang/difference.png" width="190"> | <img src="images/lang/intersection.png" width="190"> |
+
+*The same two children throughout — `cube(16, center=true)` and `sphere(d=21)`.*
+
 ```openscad
 union() { ... }
 ```

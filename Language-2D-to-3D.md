@@ -6,6 +6,10 @@ Turning 2D shapes into solids, and solids back into 2D shapes.
 
 ## `linear_extrude`
 
+<img src="images/lang/linear-extrude.png" width="220"> <img src="images/lang/linear-extrude-twist.png" width="220">
+
+*A plain extrude, and the same square with `twist=90`.*
+
 ```openscad
 linear_extrude(height = 1, center = false, twist = 0, slices = 0, scale = 1)
 ```
@@ -33,6 +37,8 @@ A negative `twist` rotates the other way. `scale=0` collapses the top face to a 
 ---
 
 ## `rotate_extrude`
+
+<img src="images/lang/rotate-extrude.png" width="240">
 
 ```openscad
 rotate_extrude(angle = 360)
@@ -92,6 +98,8 @@ Holes in the input shape are handled correctly and produce interior valleys.
 ---
 
 ## `projection`
+
+<img src="images/lang/projection.png" width="220">
 
 ```openscad
 projection(cut = false)

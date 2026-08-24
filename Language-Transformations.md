@@ -188,6 +188,8 @@ All standard CSS colour names are recognised. Colour is inherited by every desce
 
 ## `offset`
 
+<img src="images/lang/offset.png" width="220">
+
 ```openscad
 offset(r = ...)         // rounded offset
 offset(delta = ..., chamfer = false)    // straight offset

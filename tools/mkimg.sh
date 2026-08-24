@@ -1,0 +1,46 @@
+#!/bin/zsh
+# mkimg.sh <scad> <out.png> <mode> <size> [dist]
+#   3d  / 2d         framed to the subject (--viewall keeps the rotation,
+#                    fits only distance) -- for a standalone illustration
+#   3do / 2do        fixed distance + axes, so the ORIGIN stays visible --
+#                    the only way a center= comparison means anything
+#   fixed:<spec>     one explicit camera, for a comparison SET where sizes
+#                    must stay comparable across images
+cd ~/dev/git-repos/BelfrySCAD
+SS=$(( $4 * 3 ))
+D=${5:-90}
+case "$3" in
+  3d)  ARGS=(--camera "0,0,0,55,0,25,$D" --viewall --view edges) ;;
+  2d)  ARGS=(--camera "0,0,0,0,0,0,$D"  --viewall --view edges) ;;
+  3do) ARGS=(--camera "0,0,0,55,0,25,$D"           --view edges,axes) ;;
+  2do) ARGS=(--camera "0,0,0,0,0,0,$D"             --view edges,axes) ;;
+  fixed:*) ARGS=(--camera "${3#fixed:}" --view edges) ;;
+esac
+uv run --no-sync belfryscad -o "${2%.png}_ss.png" "$1" \
+  --imgsize $SS,$SS "${ARGS[@]}" --projection o -q 2>&1 | grep -v Exported
+python3 - "$2" <<'PY'
+import sys
+from PIL import Image
+out = sys.argv[1]; src = out[:-4] + "_ss.png"
+im = Image.open(src).convert("RGB"); w, h = im.size; px = im.load()
+# The viewport paints backfaces a hardcoded (255,0,255) as its inverted-normal
+# cue. Drawn WITH edges, a few silhouette pixels of a CLOSED solid lose the
+# depth tie and show it -- an artifact the shader already half-mitigates with
+# a depth nudge. Repaint from a non-magenta neighbour so the documentation
+# shows geometry rather than a rendering bug. A large count here means the
+# winding is genuinely inverted, not that the artifact is bad -- worth
+# checking with render()'s volume sign before blaming this.
+def bad(c): return c[0] > 90 and c[2] > 90 and c[1] < c[0] * 0.6
+hits = [(x, y) for y in range(h) for x in range(w) if bad(px[x, y])]
+for x, y in hits:
+    for dx, dy in ((0,1),(0,-1),(1,0),(-1,0),(0,2),(0,-2),(2,0),(-2,0),(0,3),(0,-3)):
+        nx, ny = x+dx, y+dy
+        if 0 <= nx < w and 0 <= ny < h and not bad(px[nx, ny]):
+            px[x, y] = px[nx, ny]; break
+n = w // 3
+im.resize((n, n), Image.LANCZOS).save(out)
+frac = 100.0 * len(hits) / (w*h)
+flag = "   <-- CHECK WINDING" if frac > 5 else ""
+print(f"  {out.split('/')[-1]:28s} {len(hits):6d} px ({frac:4.1f}%){flag}")
+PY
+rm -f "${2%.png}_ss.png"
