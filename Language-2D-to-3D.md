@@ -80,6 +80,27 @@ Raises a 2D shape into a roof-like solid: every point of the outline rises at 45
 
 A rectangle gives the familiar hipped roof — a ridge down the middle, the ends sloping in. Anywhere the outline is more involved, the ridges follow the medial axis and valleys appear where two slopes meet, which is what the cross on the right shows.
 
+Text is where that gets interesting, since a letter is all branching strokes and holes:
+
+```openscad
+roof() offset(r=2)
+    text("R", size=60, font="Helvetica:style=Bold",
+         halign="center", valign="center");
+```
+
+<img src="images/lang/roof-letter.png" width="300">
+
+Every stroke gets its own ridge down the middle; the ridges **branch** where
+strokes meet, at the shoulder and where the leg leaves the bowl. The counter —
+the hole in the bowl — is an outline too, so it slopes *inward* from its own
+edge and the roof falls away on both sides of it.
+
+It also shows the height rule below at work. That letter is about 54 × 64, but
+its roof peaks at only **9.6**, because the peak is set by the thickest *stroke*
+and not by the letter's size. Scaling the text up doesn't change that ratio;
+thickening it with `offset()` does, which is why the example fattens the glyph
+before roofing it — an unmodified light-weight font roofs almost flat.
+
 Height is not a parameter and cannot be one: every face rises at exactly 45°, so a roof is exactly as tall as the **radius** of the largest circle that fits inside the outline. Measured:
 
 | outline | inradius | peak |
