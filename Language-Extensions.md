@@ -241,12 +241,14 @@ $_BELFRYSCAD                             // [0, 44, 0] here, undef in OpenSCAD
 
 `$_SUPPORTED_FEATURE` says only *"`supported_feature()` is callable here"* — it names the capability, not the vendor. Any implementation that adds the function is meant to set it, so if OpenSCAD ever does, a script guarding on it starts working there with no edit.
 
-It also solves the bootstrapping problem: you cannot safely *call* `supported_feature()` without first knowing it exists. Check the marker first, and because `&&` short-circuits, an evaluator that has neither warns **once** instead of twice:
+It also solves the bootstrapping problem: you cannot safely *call* `supported_feature()` without first knowing it exists. Check the marker first, wrapped in `is_undef()`:
 
 ```openscad
-if ($_SUPPORTED_FEATURE && supported_feature("separate-children"))
+if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
     // the extension is available
 ```
+
+**That is completely silent in OpenSCAD** — right branch, no warning. `is_undef()` is the one way to read a variable there without a complaint about it being unknown, and `&&` short-circuits, so the unknown function is never reached either. Written the shorter way (`if ($_SUPPORTED_FEATURE && …)`) it still works, but costs one `Ignoring unknown variable` line.
 
 `supported_feature()` returns the **level** at which this build implements a feature, or `0` for one it does not — including a name it has never heard of, so probing for something from a future release is always safe. A level rather than a yes/no, so a feature whose behaviour changes later can be told from its earlier self.
 
@@ -279,7 +281,7 @@ module frame() {
 }
 ```
 
-> OpenSCAD prints one `WARNING: Ignoring unknown variable`/`unknown function` line for whichever of these it reads. The value is `undef` — falsy — so the guard behaves correctly; the warning cannot be suppressed from the script side. Leading with `$_SUPPORTED_FEATURE &&` keeps it to a single line.
+> Reading `$_BELFRYSCAD` or calling `supported_feature()` **directly** in OpenSCAD prints one `Ignoring unknown variable`/`unknown function` line. The value is `undef` — falsy — so a guard behaves correctly either way, but `!is_undef($_SUPPORTED_FEATURE) && …` avoids the warning entirely and is the form to prefer.
 
 ---
 
