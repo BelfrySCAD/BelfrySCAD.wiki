@@ -58,3 +58,19 @@ now: the edge pass biases its lines toward the viewer instead of shoving
 surfaces back with a slope-scaled polygon offset, which at a near-edge-on
 silhouette used to push a face behind its own backface. So the count is a
 pure winding check again.
+
+## Screenshots of the dialogs
+
+`screenshot.py` grabs `images/library-manager.png` and `images/use-library.png`
+straight from the real widgets:
+
+```
+uv run --no-sync python tools/screenshot.py    # from the BelfrySCAD checkout
+```
+
+It runs under `QT_QPA_PLATFORM=offscreen` and uses `QWidget.grab()`, so it
+needs no display and no screen-recording permission — the dialogs are
+rendered and captured in-process. It selects BOSL2 in the manager and
+`gears.scad` in the picker so both panes actually show something, and waits
+a few seconds first because the catalogue thumbnails and version checks
+arrive over the network.

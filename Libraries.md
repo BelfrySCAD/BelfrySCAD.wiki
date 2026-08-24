@@ -13,6 +13,10 @@ BelfrySCAD uses **the same library directory as OpenSCAD**, so an existing OpenS
 
 **Design ▸ Manage Libraries…** opens a catalogue of 27 curated OpenSCAD libraries with descriptions, licences, thumbnails and links to their documentation and tutorials.
 
+![The Library Manager](images/library-manager.png)
+
+A tick beside a name means it is installed. Selecting one shows its licence, description, thumbnail and version — both what the catalogue offers and what you actually have — with **Install** / **Uninstall** in the corner.
+
 | | |
 |---|---|
 | BOSL | The original Belfry OpenSCAD Library |
@@ -36,18 +40,7 @@ Install, update and remove from the same window. Versions are checked against th
 
 **Design ▸ Use Library…** opens a window for picking what to pull in:
 
-```
-Library: [ BOSL2                    ▾ ]
-
-  std.scad   (entry point)      Gears, racks, worms, and worm gears.
-  ball_bearings.scad
-  gears.scad          ◀ selected
-  nurbs.scad
-  …
-                                include <BOSL2/gears.scad>
-
-                                       [ Close ]  [ Insert ]
-```
+![The Use Library picker](images/use-library.png)
 
 Choose the library from the dropdown, pick a file from the list, and its description appears beside it. **Insert** puts the line in your script at the cursor; the window stays open, so adding two or three files from the same library is a few clicks rather than a few trips. Double-clicking a file inserts it as well.
 
