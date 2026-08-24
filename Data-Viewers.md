@@ -2,6 +2,13 @@
 
 Numbers in a table are hard to reason about. Data viewers show a list of points as a **path in 3D**, a mesh as a **shaded solid with pickable faces**, a matrix as a **transformed preview** — and, in editable mode, let you drag the geometry and write the result back into your source.
 
+![The path editor](images/path-editor.png)
+
+The pairing is the point: the table and the picture are the same data, and a
+selection in one is a selection in the other. Here a 20-point star — row 5's
+`2.0819e…` is a number nobody could have checked by reading, but the shape
+either closes or it doesn't.
+
 ---
 
 ## Opening one
@@ -152,7 +159,9 @@ Types are detected automatically from the existing handle geometry when you swit
 
 ## VNFViewer
 
-A splitter with the mesh on the left and **Vertices** / **Faces** tabs on the right. Backfaces are drawn magenta, which makes an inverted face obvious at a glance.
+![The VNF viewer](images/vnf-viewer.png)
+
+A splitter with the mesh on the left and **Vertices** / **Faces** tabs on the right. Backfaces are drawn magenta, which makes an inverted face obvious at a glance — the torus above is entirely magenta because it is being seen from inside its own surface, not because it is coloured that way.
 
 - **Click a face** in the viewport to select it — it highlights green and its vertices are selected. Click a vertex and the vertex wins; faces are the fallback.
 - **Vertices tab**: `+` duplicates a vertex at a nearby free position; `−` (or Delete) removes the selected ones, **cascade-deleting** any face that referenced them and renumbering the survivors.
@@ -163,6 +172,13 @@ Winding isn't inferred from geometry, so a new face may come out backwards. Reve
 ---
 
 ## GridViewer and RegionViewer
+
+![The grid editor](images/grid-editor.png)
+
+Editing row 0 of a 9-column control net: the whole row is highlighted in the
+table and its points are picked out in the viewport, so a drag and a typed
+coordinate are interchangeable. **Grid Faces** and the wrap mode control how
+the net is closed into a surface.
 
 **GridViewer** handles a list of lists of points — a surface control net, a set of profile rings. **RegionViewer** handles a list of closed paths, the shape `import()` returns for SVG and DXF, and what `polygon(paths=…)` describes. Both use the same selection, dragging, nudging and add/delete conventions as PathViewer, with the table showing one row or path at a time.
 

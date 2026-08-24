@@ -6,6 +6,18 @@ Open it with **View ▸ Show AI Chat**. It is hidden by default and tabbed with 
 
 **Nothing is ever written to disk unprompted.** Proposals are queued for your approval; accepted edits land as one undo step you can take straight back.
 
+<img src="images/ai-chat.png" width="360" align="right">
+
+The two dropdowns at the top pick the **provider** and the
+[permission mode](#permission-modes); **Clear** starts a fresh conversation.
+
+What makes the answer above useful is that it is not guessing from the text:
+it read the script, found `hemi_r` and `hemi_rows` in the `[Skirt]` section,
+and worked out the count from `panels` — then, when asked, made the edit and
+re-rendered, reporting what it changed and how long the render took.
+
+<br clear="right">
+
 ---
 
 ## Setting up a provider
