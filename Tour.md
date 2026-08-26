@@ -77,7 +77,7 @@ A 2D path, with every point draggable and a Bezier toggle:
 
 ![The path editor](images/path-editor.png)
 
-The same points again, read as cubic Bezier control points:
+The same viewer in Bezier mode, reading a point list as cubic control points — anchors on the curve, handles reaching off it:
 
 ![A path read as a Bezier](images/path-bezier.png)
 

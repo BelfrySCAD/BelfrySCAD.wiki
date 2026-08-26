@@ -8,12 +8,13 @@ The pairing is the point: the table and the picture are the same data, and a
 selection in one is a selection in the other — here row 2 is selected in the
 table and the matching vertex is picked out in red on the star.
 
-Tick **Bezier** and the same numbers are read as cubic control points instead.
-The anchors sit on the curve and the handles reach off it, so you can see what
-each point is doing — row 1 is selected here, and the red dot shows it is one
-of the off-curve handles rather than a point on the curve. **Close Path**
-supplies the final segment, which is why twelve control points draw a closed
-loop here rather than an open one:
+Tick **Bezier** and a point list is read as cubic control points instead. A
+different path below — twelve points, not the star — because a star's corners
+are not meaningful control data. The anchors sit on the curve and the handles
+reach off it, so you can see what each point is doing; row 1 is selected, and
+the red dot shows it is one of the off-curve handles rather than a point on the
+curve. **Close Path** supplies the final segment, which is why twelve points
+draw a closed loop rather than leaving a gap:
 
 ![A path read as a Bezier](images/path-bezier.png)
 
