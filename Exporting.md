@@ -10,15 +10,34 @@ The dialog opens on the model's own name: the source file's basename, in the sou
 
 ## Formats
 
-| Format | Extension | Notes |
-|---|---|---|
-| **STL** | `.stl` | Binary by default. The universal 3D-printing format |
-| **OBJ** | `.obj` | Text, widely supported by DCC tools |
-| **3MF** | `.3mf` | **Preserves per-object colour**; only offered when `lib3mf` is available |
+| Format | Extension | Colour | Notes |
+|---|---|:---:|---|
+| **3MF** | `.3mf` | **yes** | The default. Per-object colour, and per-triangle where a boolean produced it |
+| **STL** | `.stl` | no | Binary by default. The universal 3D-printing format |
+| **OBJ** | `.obj` | **yes** | Widely supported by DCC tools; writes a companion `.mtl` beside it |
+| **OFF** | `.off` | no | Plain-text mesh |
+| **PLY** | `.ply` | **yes** | Per-vertex colour |
+| **VRML** | `.wrl` | **yes** | |
+| **X3D** | `.x3d` | **yes** | |
 
-3MF is unavailable on ARM64 (Apple Silicon, ARM Linux) because `lib3mf` publishes no wheel for it. The option is simply omitted there.
+### Colour survives in the more capable formats
 
-STL and OBJ carry no colour. If your model uses `color()` and you care about it, export 3MF.
+3MF is the default for exactly this reason. It records the colour of every
+object in the model — and, where a CSG merge left a surface with more than one
+colour on it, of every individual triangle.
+
+That matters at the printer. Open a coloured 3MF in a **multimaterial slicer**
+— Bambu Studio, PrusaSlicer, OrcaSlicer — and each colour arrives as its own
+object or material, ready to assign to a filament or a tool. A model built with
+`color()` prints in those colours instead of arriving as one anonymous grey
+lump you have to paint by hand in the slicer.
+
+PLY, VRML, X3D and OBJ carry colour too, so any of them round-trips a coloured
+model into a renderer or DCC tool.
+
+**STL and OFF store geometry only.** They are the right choice for a
+single-material print and nothing else — export one and every colour in your
+model is gone.
 
 An extension is appended automatically if you leave it off.
 
@@ -38,7 +57,7 @@ The geometry from the **last render**, exactly as shown in the viewport, minus d
 
 If an export comes out missing parts or containing an unexpected extra, check for a stray [modifier character](Language-Modifier-Characters) first.
 
-Bodies are merged into one mesh for STL and OBJ. 3MF keeps them as separate objects with their own colours.
+STL and OFF merge everything into one mesh, because neither format can say otherwise. The colour-carrying formats keep the model split into separate objects with their own colours — one per colour, then one per connected component, so no two exported objects share volume.
 
 ---
 

@@ -46,7 +46,6 @@ Everything installs automatically. For reference:
 | `manifold3d` | CSG kernel |
 | `moderngl` | GPU rendering |
 | `numpy` | Mesh arrays |
-| `lib3mf` | 3MF export (not available on ARM64 — the 3MF option is hidden there) |
 | `keyring` | OS keychain storage for AI API keys |
 | `setproctitle`, `certifi` | Process naming, TLS roots |
 
@@ -114,8 +113,6 @@ The library path is the same one OpenSCAD itself uses, so an existing OpenSCAD i
 ## Troubleshooting a fresh install
 
 **A black viewport.** The OpenGL 3.3 core context failed to initialise. On a remote desktop or a VM, check that hardware acceleration is enabled.
-
-**`ImportError` for `lib3mf` on Apple Silicon or ARM Linux.** Expected — `lib3mf` has no ARM64 wheel, and the 3MF export option is simply omitted. STL and OBJ are unaffected.
 
 **No fonts available to `text()`.** BelfrySCAD ships a default font; system fonts are resolved by name where the platform provides them.
 

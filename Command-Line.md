@@ -22,7 +22,7 @@ The option set deliberately mirrors OpenSCAD's, so existing build scripts and Ma
 
 | Option | |
 |---|---|
-| `-o`, `--output FILE` | Render headlessly and export to FILE (`.stl` `.obj` `.3mf` `.png`) |
+| `-o`, `--output FILE` | Render headlessly and export to FILE (`.3mf` `.stl` `.obj` `.off` `.ply` `.wrl` `.x3d` `.png`) |
 | `--export-format FORMAT` | `asciistl` or `binstl` — overrides `.stl` format (default `binstl`) *(export only)* |
 | `-q`, `--quiet` | Print nothing but errors *(export only)* |
 | `--hardwarnings` | Treat the first warning as a fatal error *(export only)* |

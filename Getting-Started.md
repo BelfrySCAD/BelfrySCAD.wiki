@@ -133,7 +133,7 @@ Library files open read-only, so **Go to Definition** into BOSL2 can't accidenta
 
 ## 7. Export
 
-**File ▸ Export…** writes STL, OBJ, or 3MF (3MF preserves per-object colour). If nothing has been rendered yet, render first — export uses the last render's result.
+**File ▸ Export…** writes 3MF, STL, OBJ, OFF, PLY, VRML or X3D. 3MF is the default because it keeps your model's colours — which is what a multimaterial slicer needs; STL and OFF store geometry only. See [Exporting](Exporting). If nothing has been rendered yet, render first — export uses the last render's result.
 
 For batch or scripted work, use the [command line](Command-Line):
 
