@@ -5,9 +5,14 @@ Numbers in a table are hard to reason about. Data viewers show a list of points 
 ![The path editor](images/path-editor.png)
 
 The pairing is the point: the table and the picture are the same data, and a
-selection in one is a selection in the other. Here a 20-point star — row 5's
-`2.0819e…` is a number nobody could have checked by reading, but the shape
-either closes or it doesn't.
+selection in one is a selection in the other — here row 2 is selected in the
+table and the matching vertex is picked out in red on the star.
+
+Tick **Bezier** and the same numbers are read as cubic control points instead.
+The anchors sit on the curve and the handles reach off it, so you can see what
+each point is doing:
+
+![A path read as a Bezier](images/path-bezier.png)
 
 ---
 

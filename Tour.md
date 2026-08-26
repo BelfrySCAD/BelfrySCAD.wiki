@@ -77,6 +77,10 @@ A 2D path, with every point draggable and a Bezier toggle:
 
 ![The path editor](images/path-editor.png)
 
+The same points again, read as cubic Bezier control points:
+
+![A path read as a Bezier](images/path-bezier.png)
+
 A control net, with its points editable in place:
 
 ![The grid editor](images/grid-editor.png)
