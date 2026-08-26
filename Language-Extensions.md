@@ -269,6 +269,69 @@ Solve against the identity and `r.x` is the **inverse**:
 inv = matrix_solve(A, ident(3)).x;
 ```
 
+### Setting up a system of equations
+
+Each equation is one **row** of `A` — its coefficients, in a consistent
+variable order — and its right-hand side is one entry of `b`. Four equations
+in four unknowns:
+
+```
+ 2w +  x +  y +  z = 11          [2, 1, 1, 1]        11
+  w + 3x + 2y +  z = 17    ->    [1, 3, 2, 1]        17
+ 3w +  x + 4y + 2z = 25          [3, 1, 4, 2]        25
+  w + 2x +  y + 5z = 28          [1, 2, 1, 5]        28
+```
+
+```openscad
+A = [[2, 1, 1, 1],
+     [1, 3, 2, 1],
+     [3, 1, 4, 2],
+     [1, 2, 1, 5]];
+
+b = [11, 17, 25, 28];
+
+r = matrix_solve(A, b);
+
+echo(w = r.x[0], x = r.x[1], y = r.x[2], z = r.x[3]);
+//   ECHO: w = 1, x = 2, y = 3, z = 4
+```
+
+`r.x` comes back in the same variable order you wrote the columns in. Nothing
+about the call changes with size — 2x2 or 20x20, it is the same two arguments.
+
+Two things worth doing:
+
+**Write a missing variable as `0`.** If one equation is `w + z = 5`, its row is
+`[1, 0, 0, 1]`, not `[1, 1]`. Every row needs an entry for every unknown — a
+short row leaves the rows unequal, which is not a matrix at all, and the call
+warns and returns `undef`.
+
+**Check `singular` before trusting `x`.** Four equations are not necessarily
+four *independent* equations — if one is a combination of the others there is
+no unique answer, and you get `singular = true`, `det = 0`, `x = undef`:
+
+```openscad
+r = matrix_solve(A, b);
+assert(!r.singular, "these equations do not pin down a unique answer");
+```
+
+For instance, if the fourth equation is just the first two added together, it
+tells you nothing new — and you get:
+
+```
+ECHO: singular = true, det = 0, x = undef
+ERROR: Assertion '!r.singular' failed: "these equations do not pin down a
+       unique answer"
+```
+
+Multiplying the answer back is a cheap way to confirm you transcribed the
+system correctly:
+
+```openscad
+echo(check = A * r.x);      // must equal b
+//   ECHO: check = [11, 17, 25, 28]
+```
+
 ### Why it exists
 
 BOSL2 already has `linear_solve()`, and it is quick — a 128×128 system in about
