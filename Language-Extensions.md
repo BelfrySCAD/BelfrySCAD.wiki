@@ -334,16 +334,40 @@ echo(check = A * r.x);      // must equal b
 
 ### Why it exists
 
-BOSL2 already has `linear_solve()`, and it is quick — a 128×128 system in about
-0.18 s. But `determinant()` is a cofactor expansion, which grows as *n!*:
+BOSL2 has `linear_solve()` and `determinant()`, both written in OpenSCAD
+itself. Doing the arithmetic in the evaluator instead is between two and three
+orders of magnitude quicker.
+
+**Solving.** Per solve, with BOSL2's load time subtracted and enough
+repetitions to measure:
+
+| n | BOSL2 `linear_solve()` | `matrix_solve()` | |
+|---:|---:|---:|---:|
+| 4 | 280 µs | **1.5 µs** | 187× |
+| 8 | 780 µs | **2.5 µs** | 312× |
+| 16 | 2.58 ms | **4.0 µs** | 644× |
+| 32 | 9.6 ms | **11 µs** | 873× |
+| 64 | 42.5 ms | **43 µs** | 988× |
+
+A single solve of a small system is fast enough either way — 280 µs is nothing
+in a render. The difference is worth having when you solve in a loop, or on
+anything larger.
+
+Two things keep this comparison honest: BOSL2 uses **QR**, which does more work
+than the LU here, and it validates its arguments on every call. It is not the
+same algorithm being run twice.
+
+**Determinants.** A bigger gap, because BOSL2's `determinant()` expands by
+cofactors for n ≥ 5, which grows as *n!*:
 
 | n | BOSL2 `determinant()` | `matrix_solve().det` |
-|---|---:|---:|
+|---:|---:|---:|
 | 10 | 3.17 s | **0.33 s** |
 | 11 | 31.49 s | **0.33 s** |
 
-Same matrices, same answers. BOSL2's time multiplies by ten with each extra
-row; this does not.
+Same matrices, same answers. BOSL2's time multiplies by roughly ten with each
+extra row; this does not. (Both figures include ~0.22 s of BOSL2 load time,
+which is most of what `matrix_solve` costs here.)
 
 ### Singularity is judged relative to the matrix
 

@@ -138,9 +138,11 @@ echo(r.singular);    // false
 Each row of `A` is one equation's coefficients; each entry of `b` is that
 equation's right-hand side. The row above reads `1x + 2y + 3z = 14`.
 
-Leave `b` out for the determinant alone. This matters for anything past 4x4:
-BOSL2's `determinant()` expands by cofactors, which grows as *n!* — 31 seconds
-at n=11, where this takes no measurable time:
+Leave `b` out for the determinant alone. Both this and the solve are far
+quicker than doing the arithmetic in OpenSCAD itself — a 64x64 solve is about
+**1000x** faster than BOSL2's `linear_solve()`, and BOSL2's `determinant()`
+expands by cofactors, taking 31 seconds at n=11 where this takes no measurable
+time ([figures](Language-Extensions#why-it-exists)):
 
 ```openscad
 echo(matrix_solve(A).det);        // -4
