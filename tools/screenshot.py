@@ -1,5 +1,5 @@
 import os, sys
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ.pop("QT_QPA_PLATFORM", None)
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QTimer
 sys.path.insert(0, "src")

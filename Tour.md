@@ -47,7 +47,7 @@ Both tools' echoed answers are compared on every run, because a timing differenc
 
 ## You can watch a model build
 
-Set a breakpoint and run. BelfrySCAD stops mid-evaluation and shows you the call stack, every frame's variables, and the geometry **as far as it has been built** — here, paused three frames deep inside `slat()`, with the skirt and belt already in the viewport and the shoulders not yet placed.
+Set a breakpoint and run. BelfrySCAD stops mid-evaluation and shows you the call stack, every frame's variables, and the geometry **as far as it has been built** — here, paused four frames deep inside `slat()`, with the skirt, belt and shoulder drum already in the viewport and the head not yet placed.
 
 ![The debugger](images/debugger.png)
 
