@@ -1,6 +1,6 @@
 # Language Extensions
 
-Nine things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
+Ten things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
 else on the [language pages](Language-Reference) behaves as OpenSCAD does;
 where it falls short instead, that is a
 [difference](Language-Reference#differences-from-openscad) rather than an
@@ -18,6 +18,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* | `expr-import` |
 | [`$export_name`](#export_name) | Let the model name its own export file | `export-name` |
 | [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation | `sphere-styles` |
+| [`matrix_solve()`](#matrix_solve) | Solve a linear system, and get its determinant | `matrix-solve` |
 | [Feature detection](#feature-detection) | Ask, from a script, whether any of the above exist | — |
 
 
@@ -243,6 +244,81 @@ Full reference: [3D Primitives ▸ style=](Language-3D-Primitives#style).
 
 ---
 
+## `matrix_solve()`
+
+```openscad
+r = matrix_solve([[2,1],[1,3]], [5,10]);
+
+r.x          // [1, 3]      the solution
+r.det        // 5           the determinant
+r.singular   // false
+```
+
+One pivoted **LU factorisation**, three answers. They come from the same pass,
+so asking for all three costs no more than asking for one.
+
+Leave `b` out and you get the determinant on its own:
+
+```openscad
+d = matrix_solve(A).det;
+```
+
+Solve against the identity and `r.x` is the **inverse**:
+
+```openscad
+inv = matrix_solve(A, ident(3)).x;
+```
+
+### Why it exists
+
+BOSL2 already has `linear_solve()`, and it is quick — a 128×128 system in about
+0.18 s. But `determinant()` is a cofactor expansion, which grows as *n!*:
+
+| n | BOSL2 `determinant()` | `matrix_solve().det` |
+|---|---:|---:|
+| 10 | 3.17 s | **0.33 s** |
+| 11 | 31.49 s | **0.33 s** |
+
+Same matrices, same answers. BOSL2's time multiplies by ten with each extra
+row; this does not.
+
+### Singularity is judged relative to the matrix
+
+A singular matrix is *reported*, not treated as an error — asking whether one
+is singular is a fair question:
+
+```openscad
+r = matrix_solve([[1,2],[2,4]], [1,2]);
+r.singular   // true
+r.det        // 0
+r.x          // undef
+```
+
+The threshold scales with the size of the entries, which matters more than it
+sounds. BOSL2 compares against a fixed absolute `1e-9`, so a perfectly
+well-conditioned matrix that happens to hold small numbers is declared
+singular there:
+
+```openscad
+A = [[2e-10, 0], [0, 2e-10]];      // 2*I scaled down -- nothing wrong with it
+linear_solve(A, b)                 // BOSL2: [] -- "singular"
+matrix_solve(A, b).singular        // false, and .x is correct
+```
+
+### Limits
+
+**Square systems only.** BOSL2's `linear_solve()` also handles overdetermined
+(least-squares) and underdetermined (minimum-norm) systems using QR, which LU
+cannot do — and those are exactly the cases already fast enough in script, so
+keep using BOSL2 for them.
+
+A non-square or non-numeric matrix warns and returns `undef` rather than
+quietly returning something else.
+
+> Feature name **`matrix-solve`** — `supported_feature("matrix-solve")` is `1` here, `0` where it is missing.
+
+---
+
 ## Feature detection
 
 **The problem it solves:** the extensions above fail differently in OpenSCAD, and the quiet failures are the dangerous ones. An unknown module is an error you will see. An unknown *argument* is silently dropped — `children(separate=true)` renders the wrong shape there with no warning at all.
@@ -280,8 +356,9 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 | `expr-import` | [`import()` in expressions](#import-in-expressions) |
 | `object-function` | `object()` — experimental upstream, always on here |
 | `roof-op` | `roof()` — `method="voronoi"` only |
+| `matrix-solve` | [`matrix_solve()`](#matrix_solve) |
 
-Everything listed is at level `1` today. Ten names in all — every extension on this page has one.
+Everything listed is at level `1` today. Eleven names in all — every extension on this page has one.
 
 The useful shape is an assert, which turns a silent wrong render into a clear stop:
 
