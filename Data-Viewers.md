@@ -167,7 +167,7 @@ Types are detected automatically from the existing handle geometry when you swit
 
 ![The VNF viewer](images/vnf-viewer.png)
 
-A splitter with the mesh on the left and **Vertices** / **Faces** tabs on the right. Above, face 136 is selected in the **Faces** table and the matching quad is picked out on the solid, its corner vertices marked. Backfaces are drawn magenta, so a mesh wound inside-out reads as a magenta solid rather than a shaded one — an inverted face is obvious at a glance.
+A splitter with the mesh on the left and **Vertices** / **Faces** tabs on the right. Above, face 21 is selected in the **Faces** table and the matching quad is picked out on the solid, its corner vertices marked. Backfaces are drawn magenta, so a mesh wound inside-out reads as a magenta solid rather than a shaded one — an inverted face is obvious at a glance.
 
 - **Click a face** in the viewport to select it — it highlights green and its vertices are selected. Click a vertex and the vertex wins; faces are the fallback.
 - **Vertices tab**: `+` duplicates a vertex at a nearby free position; `−` (or Delete) removes the selected ones, **cascade-deleting** any face that referenced them and renumbering the survivors.
