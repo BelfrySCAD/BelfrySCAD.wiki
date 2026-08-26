@@ -15,7 +15,8 @@ The dialog opens on the model's own name: the source file's basename, in the sou
 | **3MF** | `.3mf` | **yes** | The default. Per-object colour, and per-triangle where a boolean produced it |
 | **STL** | `.stl` | no | Binary by default. The universal 3D-printing format |
 | **OBJ** | `.obj` | **yes** | Widely supported by DCC tools; writes a companion `.mtl` beside it |
-| **OFF** | `.off` | no | Plain-text mesh. **Command line only** — not in the Export dialog's list |
+| **AMF** | `.amf` | **yes** | XML. Colour lives on the volume, so a multi-coloured solid is written as one volume per colour |
+| **OFF** | `.off` | no | Plain-text mesh |
 | **PLY** | `.ply` | **yes** | Per-vertex colour |
 | **VRML** | `.wrl` | **yes** | |
 | **X3D** | `.x3d` | **yes** | |
@@ -32,15 +33,24 @@ object or material, ready to assign to a filament or a tool. A model built with
 `color()` prints in those colours instead of arriving as one anonymous grey
 lump you have to paint by hand in the slicer.
 
-PLY, VRML, X3D and OBJ carry colour too, so any of them round-trips a coloured
+**AMF** is the other format built for this. It stores colour on the *volume*
+rather than the triangle, so a single welded solid whose surface carries two
+colours is written as one object containing two volumes — which is exactly the
+shape a slicer wants when deciding what to print in which filament. Reach for
+it when your slicer prefers AMF; otherwise 3MF is the better-supported of the
+two.
+
+OBJ, PLY, VRML and X3D carry colour too, so any of them round-trips a coloured
 model into a renderer or DCC tool.
 
 **STL and OFF store geometry only.** They are the right choice for a
 single-material print and nothing else — export one and every colour in your
 model is gone.
 
-The **File ▸ Export…** dialog lists six of these: 3MF, STL, OBJ, PLY, VRML and
-X3D. OFF is written by the command line only (`belfryscad -o part.off …`).
+Every format above is offered by both **File ▸ Export…** and the command line's
+`-o`. The dialog's list, the CLI's, and the evaluator's are one list now: they
+are read from the writer table rather than restated, so a format that can be
+written can always be reached.
 
 An extension is appended automatically if you leave it off.
 

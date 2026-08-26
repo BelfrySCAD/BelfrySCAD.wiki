@@ -30,7 +30,7 @@ BelfrySCAD reads and writes plain `.scad` files and implements the full OpenSCAD
 | **[Data Viewers](Data-Viewers)** | Inspecting and editing lists, paths, grids, matrices, VNFs |
 | **[AI Chat](AI-Chat)** | Providers, tools, permission modes, review-before-apply |
 | **[Libraries](Libraries)** | Installing BOSL2 and friends, `include` vs `use` |
-| **[Exporting](Exporting)** | STL, OBJ, 3MF, PNG |
+| **[Exporting](Exporting)** | 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, PNG |
 | **[Preferences](Preferences)** | Editor, viewport, color themes, AI settings |
 | **[Command Line](Command-Line)** | Headless export, batch rendering, dependency files |
 | **[Troubleshooting](Troubleshooting)** | Common problems and what they mean |
