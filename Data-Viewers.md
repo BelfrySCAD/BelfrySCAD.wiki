@@ -10,7 +10,8 @@ table and the matching vertex is picked out in red on the star.
 
 Tick **Bezier** and the same numbers are read as cubic control points instead.
 The anchors sit on the curve and the handles reach off it, so you can see what
-each point is doing:
+each point is doing. **Close Path** supplies the final segment, which is why
+twelve control points draw a closed loop here rather than an open one:
 
 ![A path read as a Bezier](images/path-bezier.png)
 
