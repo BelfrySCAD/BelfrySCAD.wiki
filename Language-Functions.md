@@ -22,6 +22,7 @@ Functions return values. They can appear anywhere an expression can.
 | `max(a, b, …)` / `max(list)` | Largest value |
 | `norm(v)` | Euclidean length of a vector |
 | `cross(a, b)` | Cross product of two 3-vectors (or the scalar 2D cross of two 2-vectors) |
+| `matrix_solve(A, b)` | **BelfrySCAD extension.** Solves `A·x = b`, and reports the determinant and whether `A` is singular |
 
 ```openscad
 echo(round(2.5));          // 3
@@ -113,6 +114,56 @@ profile = [[0, 5], [10, 8], [20, 2]];
 echo(lookup( 5, profile));    // 6.5
 echo(lookup(99, profile));    // 2
 ```
+
+---
+
+### `matrix_solve`
+
+**A BelfrySCAD extension** — not in OpenSCAD. One pivoted LU factorisation
+answers three questions at once, so asking for all three costs no more than
+asking for one.
+
+```openscad
+A = [[1, 2, 3],
+     [2, 1, 1],
+     [3, 1, 2]];
+
+r = matrix_solve(A, [14, 7, 11]);
+
+echo(r.x);           // [1, 2, 3]   -- the solution
+echo(r.det);         // -4          -- the determinant
+echo(r.singular);    // false
+```
+
+Each row of `A` is one equation's coefficients; each entry of `b` is that
+equation's right-hand side. The row above reads `1x + 2y + 3z = 14`.
+
+Leave `b` out for the determinant alone. This matters for anything past 4x4:
+BOSL2's `determinant()` expands by cofactors, which grows as *n!* — 31 seconds
+at n=11, where this takes no measurable time:
+
+```openscad
+echo(matrix_solve(A).det);        // -4
+```
+
+Solve against the identity and the answer is the **inverse**:
+
+```openscad
+inv = matrix_solve(A, [[1,0,0],[0,1,0],[0,0,1]]).x;
+echo(inv[0]);                     // [-0.25, 0.25, 0.25]
+```
+
+A matrix with no unique solution is reported rather than treated as an error,
+so check `singular` before using `x` (which is `undef` in that case):
+
+```openscad
+echo(matrix_solve([[1,2],[2,4]], [1,2]).singular);   // true
+```
+
+Square systems only, and a non-square or non-numeric matrix warns and returns
+`undef`. Full details, including a four-unknown worked example and the
+tolerance used to decide singularity:
+**[Language Extensions](Language-Extensions#matrix_solve)**.
 
 ---
 
