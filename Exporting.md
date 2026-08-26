@@ -15,7 +15,7 @@ The dialog opens on the model's own name: the source file's basename, in the sou
 | **3MF** | `.3mf` | **yes** | The default. Per-object colour, and per-triangle where a boolean produced it |
 | **STL** | `.stl` | no | Binary by default. The universal 3D-printing format |
 | **OBJ** | `.obj` | **yes** | Widely supported by DCC tools; writes a companion `.mtl` beside it |
-| **OFF** | `.off` | no | Plain-text mesh |
+| **OFF** | `.off` | no | Plain-text mesh. **Command line only** — not in the Export dialog's list |
 | **PLY** | `.ply` | **yes** | Per-vertex colour |
 | **VRML** | `.wrl` | **yes** | |
 | **X3D** | `.x3d` | **yes** | |
@@ -38,6 +38,9 @@ model into a renderer or DCC tool.
 **STL and OFF store geometry only.** They are the right choice for a
 single-material print and nothing else — export one and every colour in your
 model is gone.
+
+The **File ▸ Export…** dialog lists six of these: 3MF, STL, OBJ, PLY, VRML and
+X3D. OFF is written by the command line only (`belfryscad -o part.off …`).
 
 An extension is appended automatically if you leave it off.
 
