@@ -18,7 +18,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* | `expr-import` |
 | [`$export_name`](#export_name) | Let the model name its own export file | `export-name` |
 | [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation | `sphere-styles` |
-| [`matrix_solve()`](#matrix_solve) | Solve a linear system, and get its determinant | `matrix-solve` |
+| [`linear_solve()`](#linear_solve) | Solve a linear system, and get its determinant | `linear-solve` |
 | [Feature detection](#feature-detection) | Ask, from a script, whether any of the above exist | — |
 
 
@@ -244,10 +244,10 @@ Full reference: [3D Primitives ▸ style=](Language-3D-Primitives#style).
 
 ---
 
-## `matrix_solve()`
+## `linear_solve()`
 
 ```openscad
-r = matrix_solve([[2,1],[1,3]], [5,10]);
+r = linear_solve([[2,1],[1,3]], [5,10]);
 
 r.x          // [1, 3]      the solution
 r.det        // 5           the determinant
@@ -257,17 +257,37 @@ r.singular   // false
 One pivoted **LU factorisation**, three answers. They come from the same pass,
 so asking for all three costs no more than asking for one.
 
+> ### ⚠️ BOSL2 defines `linear_solve()` too, and BOSL2's wins
+>
+> A user-defined function **shadows** a builtin of the same name — correct
+> behaviour, matching OpenSCAD. So in any script that does
+> `include <BOSL2/std.scad>`, `linear_solve()` is **BOSL2's**, not this one,
+> and it returns the bare solution rather than an object:
+>
+> ```openscad
+> include <BOSL2/std.scad>
+> x = linear_solve(A, b);      // BOSL2's -- a vector, [] if singular
+> r = linear_solve(A, b).x;    // ERROR: BOSL2's result has no .x
+> ```
+>
+> Without the include you get the builtin. The two are intended to converge —
+> BOSL2 dropping its own implementation is the plan — but until then, know
+> which one you are calling.
+
 Leave `b` out and you get the determinant on its own:
 
 ```openscad
-d = matrix_solve(A).det;
+d = linear_solve(A).det;
 ```
 
 Solve against the identity and `r.x` is the **inverse**:
 
 ```openscad
-inv = matrix_solve(A, ident(3)).x;
+inv = linear_solve(A, [[1,0,0],[0,1,0],[0,0,1]]).x;
 ```
+
+(Spelled out rather than using BOSL2's `ident()` — including BOSL2 is exactly
+what shadows this function, per the warning above.)
 
 ### Setting up a system of equations
 
@@ -290,7 +310,7 @@ A = [[2, 1, 1, 1],
 
 b = [11, 17, 25, 28];
 
-r = matrix_solve(A, b);
+r = linear_solve(A, b);
 
 echo(w = r.x[0], x = r.x[1], y = r.x[2], z = r.x[3]);
 //   ECHO: w = 1, x = 2, y = 3, z = 4
@@ -311,7 +331,7 @@ four *independent* equations — if one is a combination of the others there is
 no unique answer, and you get `singular = true`, `det = 0`, `x = undef`:
 
 ```openscad
-r = matrix_solve(A, b);
+r = linear_solve(A, b);
 assert(!r.singular, "these equations do not pin down a unique answer");
 ```
 
@@ -341,7 +361,7 @@ orders of magnitude quicker.
 **Solving.** Per solve, with BOSL2's load time subtracted and enough
 repetitions to measure:
 
-| n | BOSL2 `linear_solve()` | `matrix_solve()` | |
+| n | BOSL2's, in OpenSCAD | this builtin | |
 |---:|---:|---:|---:|
 | 4 | 280 µs | **1.5 µs** | 187× |
 | 8 | 780 µs | **2.5 µs** | 312× |
@@ -353,21 +373,21 @@ A single solve of a small system is fast enough either way — 280 µs is nothin
 in a render. The difference is worth having when you solve in a loop, or on
 anything larger.
 
-Two things keep this comparison honest: BOSL2 uses **QR**, which does more work
-than the LU here, and it validates its arguments on every call. It is not the
-same algorithm being run twice.
+Two things keep this comparison honest: BOSL2 uses **QR** where the square path
+here uses LU, which is less work, and it validates its arguments on every call.
+It is not the same algorithm being run twice.
 
 **Determinants.** A bigger gap, because BOSL2's `determinant()` expands by
 cofactors for n ≥ 5, which grows as *n!*:
 
-| n | BOSL2 `determinant()` | `matrix_solve().det` |
+| n | BOSL2's `determinant()` | this builtin's `.det` |
 |---:|---:|---:|
 | 10 | 3.17 s | **0.33 s** |
 | 11 | 31.49 s | **0.33 s** |
 
 Same matrices, same answers. BOSL2's time multiplies by roughly ten with each
 extra row; this does not. (Both figures include ~0.22 s of BOSL2 load time,
-which is most of what `matrix_solve` costs here.)
+which is most of what `linear_solve` costs here.)
 
 ### Singularity is judged relative to the matrix
 
@@ -375,7 +395,7 @@ A singular matrix is *reported*, not treated as an error — asking whether one
 is singular is a fair question:
 
 ```openscad
-r = matrix_solve([[1,2],[2,4]], [1,2]);
+r = linear_solve([[1,2],[2,4]], [1,2]);
 r.singular   // true
 r.det        // 0
 r.x          // undef
@@ -387,22 +407,39 @@ well-conditioned matrix that happens to hold small numbers is declared
 singular there:
 
 ```openscad
-A = [[2e-10, 0], [0, 2e-10]];      // 2*I scaled down -- nothing wrong with it
-linear_solve(A, b)                 // BOSL2: [] -- "singular"
-matrix_solve(A, b).singular        // false, and .x is correct
+A = [[2e-10, 0], [0, 2e-10]];   // 2*I scaled down -- nothing wrong with it
+// BOSL2's:      returns []  -- "singular"
+// this builtin: .singular is false, and .x is correct
 ```
 
-### Limits
+### Any shape of system
 
-**Square systems only.** BOSL2's `linear_solve()` also handles overdetermined
-(least-squares) and underdetermined (minimum-norm) systems using QR, which LU
-cannot do — and those are exactly the cases already fast enough in script, so
-keep using BOSL2 for them.
+The method follows the shape, so you do not choose one:
 
-A non-square or non-numeric matrix warns and returns `undef` rather than
-quietly returning something else.
+| shape | what you get | `.det` |
+|---|---|---|
+| square | the solution, by pivoted **LU** | the determinant |
+| more equations than unknowns | the **least-squares** fit, by Householder QR | `undef` |
+| more unknowns than equations | the **minimum-norm** solution | `undef` |
 
-> Feature name **`matrix-solve`** — `supported_feature("matrix-solve")` is `1` here, `0` where it is missing.
+```openscad
+// four points, two unknowns -- fit y = a + b*x
+fit = linear_solve([[1,0],[1,1],[1,2],[1,3]], [0,1,2,10]).x;   // [-1.4, 3.1]
+
+// one equation, two unknowns -- x + y = 2, smallest such x
+mn  = linear_solve([[1,1]], [2]).x;                            // [1, 1]
+```
+
+`.det` is `undef` for a non-square matrix, because a determinant is not
+defined for one.
+
+A non-numeric or ragged matrix warns and returns `undef`.
+
+One honest limit: rank detection uses a relative tolerance on the diagonal
+rather than column pivoting, so it cannot always separate a genuinely
+rank-deficient matrix from a very ill-conditioned one.
+
+> Feature name **`linear-solve`** — `supported_feature("linear-solve")` is `1` here, `0` where it is missing.
 
 ---
 
@@ -443,7 +480,7 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 | `expr-import` | [`import()` in expressions](#import-in-expressions) |
 | `object-function` | `object()` — experimental upstream, always on here |
 | `roof-op` | `roof()` — `method="voronoi"` only |
-| `matrix-solve` | [`matrix_solve()`](#matrix_solve) |
+| `linear-solve` | [`linear_solve()`](#linear_solve) |
 
 Everything listed is at level `1` today. Eleven names in all — every extension on this page has one.
 
