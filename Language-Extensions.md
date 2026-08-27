@@ -1,6 +1,6 @@
 # Language Extensions
 
-Ten things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
+Eleven things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
 else on the [language pages](Language-Reference) behaves as OpenSCAD does;
 where it falls short instead, that is a
 [difference](Language-Reference#differences-from-openscad) rather than an
@@ -19,6 +19,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`$export_name`](#export_name) | Let the model name its own export file | `export-name` |
 | [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation | `sphere-styles` |
 | [`linear_solve()`](#linear_solve) | Solve a linear system, and get its determinant | `linear-solve` |
+| [`levelset()`](#levelset) | Build a solid from a field of values, or a function | `levelset` |
 | [Feature detection](#feature-detection) | Ask, from a script, whether any of the above exist | — |
 
 
@@ -443,6 +444,96 @@ rank-deficient matrix from a very ill-conditioned one.
 
 ---
 
+## `levelset()`
+
+Build a solid from an **implicit surface** — a shape defined by a formula or
+by sampled data rather than by construction. Metaballs, gyroids, blends,
+scanned fields.
+
+```openscad
+// straight from a function
+levelset(function(x,y,z) sqrt(x*x + y*y + z*z),
+         bounds   = [[-30,-30,-30],[30,30,30]],
+         isovalue = 20,
+         edge     = 1.2);          // sample spacing
+```
+
+That is a sphere of radius 20: every point where the distance from the origin
+equals 20. Change the formula and you change the shape.
+
+Or hand it a grid you already have, `field[i][j][k]` with `i`,`j`,`k` running
+along x, y and z:
+
+```openscad
+N = 50;
+field = [for (i=[0:N-1]) [for (j=[0:N-1]) [for (k=[0:N-1])
+            let(x = -30 + 60*i/(N-1), y = -30 + 60*j/(N-1), z = -30 + 60*k/(N-1))
+            sqrt(x*x + y*y + z*z) ]]];
+
+levelset(field, bounds = [[-30,-30,-30],[30,30,30]], isovalue = 20);
+```
+
+`bounds` is the box the field spans, corner sample to corner sample. Values
+**below** `isovalue` are inside, which is what a distance field wants; pass
+`invert=true` for a field where larger means inside.
+
+### Which form to use
+
+Neither is simply better. Measured on the same sphere at matched resolution:
+
+| | grid | function |
+|---|---|---|
+| `edge=` | inferred from the grid | **required** |
+| 50³ | 0.36 s, −0.244% error | 0.35 s, **−0.103%** |
+| 100³ | 1.17 s, −0.059% | 2.12 s, **−0.025%** |
+| memory | ~550 MB at 200³ | no limit |
+
+The **function** form is more accurate, because the mesher chooses its own
+sample points and can move them toward the true surface, where a grid can only
+be interpolated between the samples you gave it. It is also the nicer thing to
+write, and has no memory ceiling.
+
+The **grid** form is quicker at high resolution, because it can mesh in
+parallel — nothing has to call back into your script. Use it when you already
+have sampled data, or when 100³ and above starts to hurt.
+
+Start with the function form; reach for the grid when size or existing data
+says so.
+
+`edge=` is required for the function form on purpose. There is no grid to take
+the spacing from, and cost grows with the **cube** of it — a silent default
+would hand you either a useless mesh or a ten-minute render.
+
+### Against doing it in script
+
+BOSL2's `isosurface()` does the same job in OpenSCAD itself. Same sphere, same
+spacing:
+
+| | `levelset()` | BOSL2 `isosurface()` |
+|---|---:|---:|
+| 50³ | 0.35 s | 2.08 s — **5.9×** |
+| 100³ | 1.17 s (grid) | 14.55 s — **12.4×** |
+
+One field on one machine, so treat it as a range rather than a constant: a
+costlier formula shifts the balance, and BOSL2's version offers things this
+primitive does not — metaball specs, 2D, anchors. It is meant to sit *under*
+a library like that, not replace it.
+
+### Limits
+
+**Accuracy on the grid path is bounded by your grid**, not by the mesher. It
+cannot see between your samples.
+
+Two results that look alike and mean opposite things: an `isovalue` **nothing
+reaches** gives you nothing, while one **everything satisfies** gives you the
+whole `bounds` box.
+
+3D only — there is no 2D equivalent.
+
+> Feature name **`levelset`** — `supported_feature("levelset")` is `1` here, `0` where it is missing.
+
+---
+
 ## Feature detection
 
 **The problem it solves:** the extensions above fail differently in OpenSCAD, and the quiet failures are the dangerous ones. An unknown module is an error you will see. An unknown *argument* is silently dropped — `children(separate=true)` renders the wrong shape there with no warning at all.
@@ -481,8 +572,9 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 | `object-function` | `object()` — experimental upstream, always on here |
 | `roof-op` | `roof()` — `method="voronoi"` only |
 | `linear-solve` | [`linear_solve()`](#linear_solve) |
+| `levelset` | [`levelset()`](#levelset) |
 
-Everything listed is at level `1` today. Eleven names in all — every extension on this page has one.
+Everything listed is at level `1` today. Twelve names in all — every extension on this page has one.
 
 The useful shape is an assert, which turns a silent wrong render into a clear stop:
 
