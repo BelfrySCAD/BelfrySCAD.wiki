@@ -31,6 +31,11 @@ SPEC = {
     # center= needs the origin visible, so a fixed distance and axes -- auto
     # framing centres the subject and hides the very thing being shown.
     "sq-origin": ("2do", 130), "sq-center-origin": ("2do", 130),
+    # levelset: each shows something the operation alone can do.
+    "levelset-metaballs": ("3d", None),   # blending -- no boolean does this
+    "levelset-gyroid": ("3d", None),      # a surface that exists only as an equation
+    "levelset-shell": ("3d", None),       # a bounded isovalue range, cut open
+    "levelset-2d": ("2d", None),          # 2D contours
 }
 RENAME = {"center3d": "cube-origin", "center3dc": "cube-center-origin"}
 SPEC.update({"cube-origin": ("3do", 130), "cube-center-origin": ("3do", 130)})

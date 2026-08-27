@@ -461,6 +461,14 @@ levelset(function(x,y,z) sqrt(x*x + y*y + z*z),
 That is a sphere of radius 20: every point where the distance from the origin
 equals 20. Change the formula and you change the shape.
 
+| blended blobs | a gyroid |
+|---|---|
+| <img src="images/lang/levelset-metaballs.png" width="250"> | <img src="images/lang/levelset-gyroid.png" width="250"> |
+
+Neither is reachable any other way. The blobs **merge smoothly** where they
+meet — a `union()` would leave a crease. The gyroid exists only as an
+equation; there is nothing to build it out of.
+
 Or hand it a grid you already have, `field[i][j][k]` with `i`,`j`,`k` running
 along x, y and z:
 
@@ -493,6 +501,10 @@ levelset(function(x,y,z) sqrt(x*x + y*y + z*z),
 means. That is deliberate — it is the form other libraries pass around, so a
 range you already have works unchanged.
 
+<img src="images/lang/levelset-shell.png" width="250">
+
+*The top is cut away so the wall thickness shows.*
+
 One number is shorthand for `[-INF, number]`. It is a single pass either way:
 you could subtract one level set from another and get the same shape, but that
 builds two meshes and then cuts one from the other.
@@ -510,6 +522,8 @@ linear_extrude(3)
              isovalue = [15, 20],
              edge     = 0.5);
 ```
+
+<img src="images/lang/levelset-2d.png" width="250">
 
 A 2D field is `field[i][j]`. The dimension always comes from `bounds`, never
 from guessing at the field, so a mismatch tells you rather than doing something
