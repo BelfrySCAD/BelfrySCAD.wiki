@@ -19,7 +19,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`$export_name`](#export_name) | Let the model name its own export file | `export-name` |
 | [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation | `sphere-styles` |
 | [`linear_solve()`](#linear_solve) | Solve a linear system, and get its determinant | `linear-solve` |
-| [`levelset()`](#levelset) | Build a solid from a field of values, or a function | `levelset` |
+| [`levelset()`](#levelset) | Build a shape or solid from a field of values, or a function | `levelset` |
 | [Feature detection](#feature-detection) | Ask, from a script, whether any of the above exist | — |
 
 
@@ -446,8 +446,8 @@ rank-deficient matrix from a very ill-conditioned one.
 
 ## `levelset()`
 
-Build a solid from an **implicit surface** — a shape defined by a formula or
-by sampled data rather than by construction. Metaballs, gyroids, blends,
+Build a solid — or a 2D shape — from an **implicit surface**: something defined
+by a formula or by sampled data rather than by construction. Metaballs, gyroids, blends,
 scanned fields.
 
 ```openscad
@@ -476,6 +476,44 @@ levelset(field, bounds = [[-30,-30,-30],[30,30,30]], isovalue = 20);
 `bounds` is the box the field spans, corner sample to corner sample. Values
 **below** `isovalue` are inside, which is what a distance field wants; pass
 `invert=true` for a field where larger means inside.
+
+### Ranges: a slice between two levels
+
+Give `isovalue` two numbers and you get the region **between** them — a shell
+rather than a solid:
+
+```openscad
+levelset(function(x,y,z) sqrt(x*x + y*y + z*z),
+         bounds   = [[-30,-30,-30],[30,30,30]],
+         isovalue = [15, 20],      // hollow: r=15 to r=20
+         edge     = 1);
+```
+
+`[low, INF]` means *at or above*, which is the opposite of what a plain number
+means. That is deliberate — it is the form other libraries pass around, so a
+range you already have works unchanged.
+
+One number is shorthand for `[-INF, number]`. It is a single pass either way:
+you could subtract one level set from another and get the same shape, but that
+builds two meshes and then cuts one from the other.
+
+### 2D: give it a flat box
+
+Make `bounds` a pair of 2D corners and you get a **shape** instead of a solid.
+Everything else is the same:
+
+```openscad
+// an annulus, ready to extrude
+linear_extrude(3)
+    levelset(function(x,y) sqrt(x*x + y*y),
+             bounds   = [[-30,-30],[30,30]],
+             isovalue = [15, 20],
+             edge     = 0.5);
+```
+
+A 2D field is `field[i][j]`. The dimension always comes from `bounds`, never
+from guessing at the field, so a mismatch tells you rather than doing something
+surprising.
 
 ### Which form to use
 
@@ -528,7 +566,8 @@ Two results that look alike and mean opposite things: an `isovalue` **nothing
 reaches** gives you nothing, while one **everything satisfies** gives you the
 whole `bounds` box.
 
-3D only — there is no 2D equivalent.
+2D contours are exact where they meet the edge of `bounds` — the shape is
+clipped to the box you asked for, at any resolution.
 
 > Feature name **`levelset`** — `supported_feature("levelset")` is `1` here, `0` where it is missing.
 
