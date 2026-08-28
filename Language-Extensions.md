@@ -580,8 +580,10 @@ Two results that look alike and mean opposite things: an `isovalue` **nothing
 reaches** gives you nothing, while one **everything satisfies** gives you the
 whole `bounds` box.
 
-2D contours are exact where they meet the edge of `bounds` — the shape is
-clipped to the box you asked for, at any resolution.
+Both 2D and 3D are cut exactly at the edge of `bounds` — the shape is clipped
+to the box you asked for, at any resolution, with no ragged border where the
+surface runs out of the box. A surface that leaves the box, like a gyroid
+filling it, therefore ends on a flat face rather than a torn one.
 
 > Feature name **`levelset`** — `supported_feature("levelset")` is `1` here, `0` where it is missing.
 
