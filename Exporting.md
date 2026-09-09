@@ -20,6 +20,8 @@ The dialog opens on the model's own name: the source file's basename, in the sou
 | **PLY** | `.ply` | **yes** | Per-vertex colour |
 | **VRML** | `.wrl` | **yes** | |
 | **X3D** | `.x3d` | **yes** | |
+| **SVG** | `.svg` | stroke/fill | **2D only.** Millimetres at 1:1 — see below |
+| **PDF** | `.pdf` | stroke/fill | **2D only.** Centred on a paper size, with a ruler |
 
 ### Colour survives in the more capable formats
 
@@ -53,6 +55,100 @@ are read from the writer table rather than restated, so a format that can be
 written can always be reached.
 
 An extension is appended automatically if you leave it off.
+
+---
+
+## 2D export: SVG and PDF
+
+A model that is **entirely 2D** — `square()`, `circle()`, `text()`, `offset()`,
+`projection()`, anything that never gets extruded — can be written as SVG or
+PDF instead of a mesh.
+
+Both are drawn at **1:1 in millimetres**, so a print measures what the script
+says. That is the point of them: cut paths for a laser or vinyl cutter, and
+printed templates and scales you check with a ruler.
+
+```openscad
+difference() {
+    square([70, 25]);
+    translate([35, 12]) circle(5);
+}
+```
+
+**Anything 3D in the model is refused**, with
+
+> Current top level object is not a 2D object
+
+which is what OpenSCAD does too. There is no silhouette or projection fallback:
+that would be a different model from the one you wrote. If you want the outline
+of a solid, ask for it explicitly with `projection()`.
+
+### SVG
+
+The page is cut to fit the drawing — no margins to fight, no page size to pick.
+Every contour, holes included, is one path. Options are stroke width and fill;
+the default is a hairline outline with no fill, which is what a cutter wants.
+
+Stroke width also *changes the page*: half of it sits outside the contour, so a
+wider stroke makes a slightly larger document.
+
+### PDF
+
+The drawing is **centred on a fixed sheet** — A6, A5, A4 (the default), A3,
+Letter, Legal or Tabloid, in portrait, landscape, or automatic (landscape when
+the model is wider than tall).
+
+Around it, unless you turn it off, is a **millimetre ruler labelled in model
+coordinates**, with ticks every 10 mm and numbers every 20, plus a caption:
+
+> Scale is to calibrate actual printed dimension. Check both X and Y. Measure
+> between tick 0 and last tick
+
+That ruler is the feature. Print the page, measure between the `0` tick and the
+last one, and the difference between what the ruler says and what your ruler
+says *is* your printer's scaling error. A model too large for the sheet is
+drawn anyway and warns.
+
+An optional grid can be drawn across the page as well.
+
+---
+
+## Export options
+
+Once you have named the file and chosen the format, BelfrySCAD asks for the
+options that apply **to that format** — and shows nothing at all for a format
+with nothing to choose:
+
+| Format | Asks about |
+|---|---|
+| PDF | Paper size, orientation, ruler, grid |
+| SVG | Stroke width, fill |
+| STL | ASCII instead of binary |
+| 3MF, AMF, OBJ, PLY, VRML, X3D | What the print is for; separate pieces |
+| OFF | *nothing — no dialog appears* |
+
+Your answers become the next export's defaults, so the second export of a
+session opens on what the first one used. Cancelling the options cancels the
+export.
+
+### Multi-material or single-material?
+
+The question the multi-object formats ask is **what the file is for**:
+
+- **Multi-material print** (the default) — one object per colour, so a slicer
+  can assign each to a filament or a tool. This is what makes a `color()`ed
+  model print in its colours.
+- **Single-material print** — the whole model welds into **one solid**. A
+  single-material print has no use for the colours, and splitting on them only
+  fills the slicer's object list with parts you never asked about.
+
+The weld matters: two touching regions of different colours come out as one
+surface, rather than two objects sharing a pair of faces where they meet.
+
+**One object per disconnected piece** is a separate question, off by default.
+It is about *geometry*, not colour: on, every disjoint lump becomes its own
+object, which a slicer lists individually — useful when they really are
+separate parts, tedious when a tile has two hundred holes.
 
 ---
 
@@ -174,6 +270,13 @@ belfryscad -o part.stl -D 'width=40' -D 'holes=6' model.scad
 
 # From a Customizer preset
 belfryscad -o part.stl -p model.json -P Large model.scad
+
+# 2D, for a cutter or a printed template
+belfryscad -o outline.svg plate.scad
+belfryscad -o scale.pdf --pdf-paper-size letter --pdf-orientation landscape scale.scad
+
+# Every disjoint piece as its own object
+belfryscad -o parts.3mf --split-components model.scad
 ```
 
 ### Images
@@ -200,4 +303,4 @@ See [Command Line](Command-Line) for every option, and [Animation](Animation) fo
 
 **STEP and other B-rep formats.** Manifold produces triangle meshes; STEP is a boundary representation of exact surfaces. Exporting a faceted mesh as STEP is possible but produces a solid made of thousands of tiny planar faces — of very limited use to any downstream CAD tool. It remains under investigation rather than promised.
 
-**2D formats (SVG, DXF).** BelfrySCAD imports both but does not currently export them. To get a 2D outline out, `projection()` it and extrude a thin plate, or import the STL into a 2D tool.
+**DXF.** BelfrySCAD imports DXF but does not export it. SVG and PDF cover the same ground for cutting and printing — see [2D export](#2d-export-svg-and-pdf) above — so a DXF writer has not been needed. Ask if your toolchain requires one.

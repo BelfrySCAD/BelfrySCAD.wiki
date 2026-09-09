@@ -20,7 +20,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 
 | Key | Action |
 |---|---|
-| ⌘Z / ⇧⌘Z | Undo / Redo |
+| ⌘Z / ⇧⌘Z | Undo / Redo (Ctrl+Y also redoes) |
 | ⌘X / ⌘C / ⌘V | Cut / Copy / Paste — acts on whatever has focus: the editor, the console, the AI pane. With focus somewhere that cannot copy, such as the viewport, they fall back to the editor |
 | ⌘A | Select All |
 | Tab / ⇧Tab | Indent / Undent line or selection, to the next/previous [indent stop](Code-Editor#indentation) |

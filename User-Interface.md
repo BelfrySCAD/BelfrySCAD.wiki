@@ -113,6 +113,14 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Read Only | checkable — reflects and overrides the current tab's state |
 | Preferences… | ⌘, (in the application menu on macOS) |
 
+### Help
+
+| Item | |
+|---|---|
+| About BelfrySCAD | version, licence, and the versions of the libraries under it (in the application menu on macOS) |
+| Documentation | opens this wiki in your browser |
+| Font List… | every font `text()` can use, with the `font=` spec to copy — see [Fonts](Fonts) |
+
 ### Design
 
 | Item | |

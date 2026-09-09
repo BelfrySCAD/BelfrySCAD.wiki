@@ -15,8 +15,11 @@ The dialog is **non-modal** and has no OK/Cancel — only **Close**. Every contr
 | Indent size | `4` | Applies to Tab, auto-indent and indent guides |
 | Show column guide | on | The faint vertical line |
 | Column guide column | `80` | |
+| Down arrow at the last line adds a new line | off | Off stops at the end of the file, as other editors do. ⇧Down stops there either way |
 
 Word Wrap lives in the **Edit** menu, not here — it's a per-window toggle.
+
+Export options are not here either: they are asked when you export, for the format you chose. See [Exporting](Exporting#export-options).
 
 ---
 

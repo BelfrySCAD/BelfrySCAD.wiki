@@ -25,6 +25,8 @@ The option set deliberately mirrors OpenSCAD's, so existing build scripts and Ma
 | `-o`, `--output FILE` | Render headlessly and export to FILE (`.3mf` `.stl` `.obj` `.amf` `.off` `.ply` `.wrl` `.x3d` `.png`) |
 | `--export-format FORMAT` | `asciistl` or `binstl` — overrides `.stl` format (default `binstl`) *(export only)* |
 | `-q`, `--quiet` | Print nothing but errors *(export only)* |
+| `--split-components` | Give every disjoint piece its own object in `.3mf` `.amf` `.obj` `.ply` `.wrl` `.x3d` *(export only)* |
+| `--strict-commas` | Reject a trailing comma in a call or `let`/`for` list, as OpenSCAD 2021.01 did *(export only)* |
 | `--hardwarnings` | Treat the first warning as a fatal error *(export only)* |
 
 ```bash
@@ -93,6 +95,29 @@ belfryscad -o preview.png --view axes,scales --colorscheme Nature model.scad
 ```
 
 To reproduce a camera you like: set it up in the GUI, then right-click the status bar's camera fields for **Copy all $vp\* values**.
+
+---
+
+## 2D output
+
+`.svg` and `.pdf` write the drawing itself rather than a mesh, and need a model
+that is [entirely 2D](Exporting#2d-export-svg-and-pdf). Both are 1:1 in
+millimetres.
+
+| Option | Default | |
+|---|---|---|
+| `--pdf-paper-size SIZE` | `a4` | `a6` `a5` `a4` `a3` `letter` `legal` `tabloid` |
+| `--pdf-orientation NAME` | `portrait` | `portrait` `landscape` `auto` (landscape when the model is wider than tall) |
+| `--pdf-no-scale` | | Leave off the ruler and its caption, drawing the model alone |
+| `--pdf-grid` | | Draw a grid across the page |
+
+```bash
+belfryscad -o outline.svg plate.scad
+belfryscad -o scale.pdf --pdf-paper-size letter --pdf-grid scale.scad
+```
+
+An unknown paper size is an error naming the ones that exist, not a silent
+fall back to A4.
 
 ---
 

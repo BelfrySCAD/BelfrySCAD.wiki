@@ -311,10 +311,16 @@ Both can be inspected in the [Object viewer](Data-Viewers#objectviewer).
 ### `textmetrics`
 
 ```openscad
-textmetrics(text, size = 10, font = "", halign = "left", valign = "baseline", spacing = 1)
+textmetrics(text, size = 10, font = "", direction = "", language = "", script = "",
+            halign = "left", valign = "baseline", spacing = 1)
 ```
 
 Measures a string laid out with the same arguments as [`text()`](Language-2D-Primitives#text). Returns an object:
+
+Every argument can be given positionally, in the order above — note that this
+is **not** the order `text()` uses, and `text()` accepts only its first three
+positionally. Passing them by name sidesteps the difference entirely, and is
+what the examples here do.
 
 | Key | Meaning |
 |---|---|
@@ -340,14 +346,15 @@ Note `size` (ink extent) differs from `advance` (layout width) — use `advance`
 fontmetrics(size = 10, font = "")
 ```
 
-Returns an object describing the font itself:
+Returns an object describing the font itself. Both arguments are positional, so
+`fontmetrics(10, "Liberation Sans:style=Bold")` works as well as the named form:
 
 | Key | Meaning |
 |---|---|
 | `nominal` | `{ ascent, descent }` from the font's declared metrics |
 | `max` | `{ ascent, descent }` from the font's actual glyph bounding box |
 | `interline` | Recommended baseline-to-baseline distance |
-| `font` | `{ family, style }` of the font actually resolved |
+| `font` | `{ family, style }` of the font actually **resolved** — check this when a `font=` did not do what you expected; see [Fonts](Fonts) |
 
 ```openscad
 fm = fontmetrics(size=10);

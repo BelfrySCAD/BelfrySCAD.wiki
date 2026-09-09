@@ -11,7 +11,7 @@
 - Match counter (`3 of 17`), with ◀ ▶ or ⇧Enter / Enter to navigate
 - **Replace** (current match) and **Replace All** — Replace All is one undo step
 - A single selected word pre-fills the search field when the bar opens
-- Editing the document while the bar is open re-runs the search live
+- Editing the document while the bar is open re-runs the search live — the highlights follow your edit, but the cursor stays where you are typing. (It used to jump to and *select* the next match, so the next keystroke replaced it: typing a word with the bar open could silently overwrite a different occurrence per letter.)
 - **Escape** closes and returns focus to the editor
 
 ---
@@ -147,6 +147,14 @@ Brackets inside strings and comments do not count.
 
 ---
 
+## Down arrow at the end of the file
+
+By default the cursor stops at the last line, as it does in other editors.
+
+If you would rather Down keep going and add a line — the old behaviour — turn on **Down arrow at the last line adds a new line** in [Preferences ▸ Editor](Preferences#editor-tab). Selecting with ⇧Down always stops at the end either way; extending a selection never changes the document.
+
+---
+
 ## Code completion
 
 The completion popup appears after two identifier characters and lists:
@@ -187,6 +195,10 @@ The editor's context menu adapts to what is under the cursor.
 
   The name index is fetched once and cached for a week, so the first lookup after an update pauses for a moment and the rest are instant. A name BOSL2 does not document says so rather than opening a page that isn't there. The item only appears in scripts with an `include <BOSL2/…>` or `use <BOSL2/…>` line — in a plain OpenSCAD script it would lead nowhere.
 
+### On a `font=` argument
+
+- **Choose Font…** — a font picker with a family list, that family's own styles, and a preview you type into. See [Fonts](Fonts#choosing-a-font).
+
 ### On a numeric literal
 
 - **View as…** — List, VNF, Grid, Path, Region
@@ -225,6 +237,8 @@ For a conditional stop, put [`breakpoint(cond)`](Language-Other-Modules#breakpoi
 Everything routes through one undo stack per window: typing, gizmo drags in the viewport, **Edit as…** saves, AI-proposed edits, and Customizer writes. So ⌘Z takes back a gizmo drag exactly as it takes back a keystroke.
 
 Editable data-viewer dialogs keep their **own** undo stack while open, scoped to that dialog. A continuous gesture — dragging a vertex, or a keyboard nudge — collapses into one undo step rather than one per frame.
+
+Redo answers to **⇧⌘Z** (⇧Ctrl+Z on Windows and Linux) *and* **Ctrl+Y**, so whichever convention your other tools use works here.
 
 ---
 

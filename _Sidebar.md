@@ -19,6 +19,7 @@
 - [Data Viewers](Data-Viewers)
 - [AI Chat](AI-Chat)
 - [Libraries](Libraries)
+- [Fonts](Fonts)
 - [Exporting](Exporting)
 - [Preferences](Preferences)
 - [Command Line](Command-Line)

@@ -91,17 +91,26 @@ polygon(
 ## `text`
 
 ```openscad
-text(text = "", size = 10, font = "", halign = "left", valign = "baseline", spacing = 1)
+text(text = "", size = 10, font = "", halign = "left", valign = "baseline", spacing = 1,
+     direction = "", language = "", script = "")
 ```
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `text` | 1st | `""` | The string to render |
 | `size` | 2nd | `10` | Nominal font size (em height, in mm) |
-| `font` | named only | `""` | Font specification, e.g. `"Liberation Sans:style=Bold"` |
+| `font` | 3rd | `""` | Font specification, e.g. `"Liberation Sans:style=Bold"` — see [Fonts](Fonts) |
 | `halign` | named only | `"left"` | `"left"`, `"center"`, `"right"` |
 | `valign` | named only | `"baseline"` | `"baseline"`, `"bottom"`, `"center"`, `"top"` |
 | `spacing` | named only | `1` | Letter-spacing multiplier |
+| `direction` | named only | `""` | `"ltr"`, `"rtl"`, `"ttb"`, `"btt"` |
+| `language` | named only | `""` | e.g. `"en"`, `"ar"` |
+| `script` | named only | `""` | e.g. `"latin"`, `"arabic"` |
+
+Only the first three are positional — that is what OpenSCAD itself accepts, so
+`text("Hi", 10, "Liberation Sans")` works and `text("Hi", 10, "…", "center")`
+does *not* centre anything. Note that [`textmetrics()`](Language-Functions#textmetrics)
+differs: it takes all of its arguments positionally.
 
 ```openscad
 linear_extrude(2) text("BelfrySCAD", size=12, halign="center", valign="center");
@@ -110,9 +119,11 @@ linear_extrude(2) text("Bold", font="Helvetica:style=Bold");
 
 The result is an ordinary 2D shape — extrude it, offset it, subtract it, or use it as a boolean operand like any other.
 
-> **Not implemented.** The `direction`, `language` and `script` arguments of OpenSCAD's `text()` are not supported. Right-to-left and complex-script shaping are therefore unavailable.
+Text is shaped with HarfBuzz, so `direction`, `language` and `script` are
+honoured and complex scripts — Arabic, Hebrew, Devanagari — shape and join
+correctly, provided a font on your machine has the glyphs.
 
-Use [`textmetrics()` and `fontmetrics()`](Language-Functions#font-functions) to measure text before laying it out.
+Use [`textmetrics()` and `fontmetrics()`](Language-Functions#font-functions) to measure text before laying it out, and [Fonts](Fonts) for choosing the `font=` string.
 
 ---
 
