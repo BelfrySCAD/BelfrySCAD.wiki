@@ -124,7 +124,8 @@ with nothing to choose:
 | PDF | Paper size, orientation, ruler, grid |
 | SVG | Stroke width, fill |
 | STL | ASCII instead of binary |
-| 3MF, AMF, OBJ, PLY, VRML, X3D | What the print is for; separate pieces |
+| 3MF, AMF | What the print is for; separate pieces |
+| OBJ, PLY, VRML, X3D | Separate pieces |
 | OFF | *nothing — no dialog appears* |
 
 Your answers become the next export's defaults, so the second export of a
@@ -133,7 +134,9 @@ export.
 
 ### Multi-material or single-material?
 
-The question the multi-object formats ask is **what the file is for**:
+**3MF and AMF** ask what the file is **for**. They are the two formats a slicer
+reads as multiple materials — 3MF carries a material per object, AMF one per
+volume — so the answer decides something real:
 
 - **Multi-material print** (the default) — one object per colour, so a slicer
   can assign each to a filament or a tool. This is what makes a `color()`ed
@@ -144,6 +147,10 @@ The question the multi-object formats ask is **what the file is for**:
 
 The weld matters: two touching regions of different colours come out as one
 surface, rather than two objects sharing a pair of faces where they meet.
+
+OBJ, PLY, VRML and X3D are not asked. They hold several objects too, but for a
+renderer or a DCC tool — no slicer assigns filaments from an OBJ — so they keep
+one object per colour, which is what those tools want.
 
 **One object per disconnected piece** is a separate question, off by default.
 It is about *geometry*, not colour: on, every disjoint lump becomes its own
