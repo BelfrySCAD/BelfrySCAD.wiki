@@ -6,6 +6,10 @@ Every figure below was measured on the same machine in the same sitting: **Apple
 
 Four of the five models include BOSL2, and both programs evaluate it, so its version is part of the measurement rather than a detail: a change there moves every column that includes it.
 
+**It moved between the two runs of this page.** The first run, in August 2026, was taken against BOSL2 `92d697c2` (v2.0.750); this one is 36 commits later at `c4067293`. That is not a footnote for ntest4, whose `nurbs.scad` was edited five times in between -- the model itself changed, and the exported solid proves it: CGAL wrote 1,482,909 facets then and 1,485,080 now, from the same binary and the same script.
+
+So where a BOSL2 model's number moved, the library is one of the candidates alongside the two renderers, and the columns cannot separate them. Dalek is the control: it includes no library at all, so its row moves only when BelfrySCAD or OpenSCAD does.
+
 | | Version | Geometry backend |
 |---|---|---|
 | **OpenSCAD (development)** | 2026.02.01 | CGAL or Manifold, selected with `--backend` |
