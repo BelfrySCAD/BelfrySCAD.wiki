@@ -165,11 +165,35 @@ belfryscad -o part.stl --summary geometry,bounding-box --summary-file stats.json
 
 ---
 
-## Testing
+## Running tests
+
+| Option | |
+|---|---|
+| `--test` | Run `.scadtest` files. Takes over the rest of the command line; `belfryscad --test -h` lists its own options |
+| `-j N`, `--jobs N` | Run N tests at once (default 1) |
+| `--coverage` | With `--test`: report what the tests exercised |
+| `--coverage-json PATH` | Also write the merged coverage as JSON |
+| `--coverage-min PERCENT` | Exit 1 below this, even when every test passed |
+
+```
+belfryscad --test --coverage --coverage-min 80 tests/*.scadtest
+```
+
+Exit code is 0 if every test passed, 1 otherwise. The format, the output and
+the exit code are `openscad-test`'s, so an existing runner script needs no
+change. The last three only apply alongside `--test`; `--coverage` on its own
+exits 2 and says so.
+
+Full reference: **[Testing and Coverage](Testing-and-Coverage)**.
+
+---
+
+## Testing the app
 
 | Option | |
 |---|---|
 | `--no-save-prompts` | Never ask about unsaved changes |
+| `--testing` | Implies `--no-save-prompts`, and throws away every settings change on exit |
 | `--ai-echo` | Echo AI chat messages, tool calls and replies to stdout |
 | `--ai PROMPT` | Send PROMPT to the AI once the window is up (implies `--ai-echo`) |
 

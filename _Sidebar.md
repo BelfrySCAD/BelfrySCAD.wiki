@@ -21,6 +21,7 @@
 - [Libraries](Libraries)
 - [Fonts](Fonts)
 - [Exporting](Exporting)
+- [Testing and Coverage](Testing-and-Coverage)
 - [Preferences](Preferences)
 - [Command Line](Command-Line)
 - [Troubleshooting](Troubleshooting)

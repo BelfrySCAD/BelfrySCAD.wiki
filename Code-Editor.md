@@ -106,7 +106,8 @@ Both follow the light/dark theme, and are deliberately kept at the same low cont
 
 | | |
 |---|---|
-| Tab / ⇧Tab | Indent / undent the line or selection, to the next/previous indent stop |
+| Tab | With lines selected, indent them to the next indent stop. With nothing selected, insert spaces up to the next stop **from the cursor's column** — it types, it does not move the line |
+| ⇧Tab | Undent the line or selection to the previous indent stop, selection or not |
 | Return | Auto-indent, adding one level if the line leaves any bracket unclosed |
 | Backspace in leading whitespace | Back to the previous indent stop |
 | `}` `]` `)` on a blank line | Back to the previous indent stop |
@@ -122,6 +123,8 @@ A line indented by a number of spaces that is *not* a multiple of the indent siz
         cube(1);     ⇧Tab → 4      Tab → 12
       cube(1);       ⇧Tab → 4      Tab → 8     (6 is off the grid)
 ```
+
+(The `Tab` column is what a **selected** line does; with nothing selected Tab types spaces at the cursor instead, to the next stop from the cursor's own column.)
 
 Backspace inside the leading whitespace works the same way, so an off-grid line snaps onto the grid rather than staying off it:
 

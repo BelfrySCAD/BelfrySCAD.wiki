@@ -119,7 +119,11 @@ nozzles = [0.4, 0.6];
 
 Every slider carries a spin box on its right. The slider only lands on step-sized positions, so the spin box is how you reach a value between them — type one and it sticks, with the slider moving to the nearest step. Typing a multi-digit number counts as one change, not one per keystroke.
 
-Changing a control writes the new value back to the source line **immediately**, preserving any trailing constraint comment. A render fires **two seconds after you stop editing** — the timer restarts on each change, so dragging a slider doesn't queue a render per pixel. A render already in flight is cancelled when a new edit lands.
+Changing a control writes the new value back to the source line **immediately**, preserving any trailing constraint comment.
+
+With **Automatic update** ticked — the checkbox beside the **+** button, on by default — a render then fires **two seconds after you stop editing**. The timer restarts on each change, so dragging a slider doesn't queue a render per pixel, and a render already in flight is cancelled when a new edit lands.
+
+Unticked, the write-back still happens but nothing renders until you ask: what you want while tuning a model that takes minutes to build. The box is a preference, so it stays as you left it across sessions.
 
 **F6 still renders immediately** at any time.
 
@@ -151,7 +155,7 @@ A combo box with **`+`**, **`−`** and **Update** buttons sits above the tabs.
 | **Update** | Overwrite the selected preset with the current values |
 | **`−`** | Delete the selected preset, after confirmation |
 
-Selecting a preset re-applies its values through the same write-back path as a manual edit — so it changes the source and triggers the usual debounced render.
+Selecting a preset re-applies its values through the same write-back path as a manual edit — so it changes the source and triggers the same debounced render, if Automatic update is on.
 
 Presets are stored in a **`<file>.json` sidecar** next to the `.scad` file, with values in OpenSCAD literal syntax:
 
