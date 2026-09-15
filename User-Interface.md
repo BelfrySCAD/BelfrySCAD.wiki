@@ -96,7 +96,7 @@ Right-click any of the four camera fields for **Copy $vp\*** (that one) or **Cop
 | Open Recent ▸ | stale entries are pruned automatically; **Clear Menu** at the bottom |
 | Examples ▸ | scripts that ship with BelfrySCAD, grouped as Basics, Functions and Advanced |
 | Close | ⌘W |
-| Save | ⌘S — also triggers a render |
+| Save | ⌘S — renders too, but only with **Automatic Reload and Render** on |
 | Save As… | ⇧⌘S |
 | Export… | STL / OBJ / 3MF — see [Exporting](Exporting) |
 | Quit | ⌘Q — prompts per modified tab |

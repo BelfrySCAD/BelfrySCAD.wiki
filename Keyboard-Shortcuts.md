@@ -11,7 +11,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘N | New |
 | ⌘O | Open |
 | ⌘W | Close tab |
-| ⌘S | Save (also renders) |
+| ⌘S | Save. Renders too, but only with **Design ▸ Automatic Reload and Render** on |
 | ⇧⌘S | Save As |
 | ⌘E | Export… |
 | ⌘Q | Quit |
@@ -23,7 +23,8 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘Z / ⇧⌘Z | Undo / Redo (Ctrl+Y also redoes) |
 | ⌘X / ⌘C / ⌘V | Cut / Copy / Paste — acts on whatever has focus: the editor, the console, the AI pane. With focus somewhere that cannot copy, such as the viewport, they fall back to the editor |
 | ⌘A | Select All |
-| Tab / ⇧Tab | Indent / Undent line or selection, to the next/previous [indent stop](Code-Editor#indentation) |
+| Tab | Indents the selected lines to the next [indent stop](Code-Editor#indentation). With nothing selected it types spaces to the next stop from the cursor |
+| ⇧Tab | Undent the line or selection, selection or not |
 | ⌥↑ / ⌥↓ | Move the current line, or the selected lines, up or down |
 | ⌘/ | Comment |
 | ⇧⌘/ | Uncomment |
