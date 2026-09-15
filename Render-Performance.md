@@ -2,13 +2,15 @@
 
 How BelfrySCAD's renderer compares with OpenSCAD's on five real models.
 
-Every figure below was measured on the same machine in the same sitting: **Apple M1, 16 GB, macOS 26.5.2**. Timings are hardware-specific -- treat the ratios as the result, not the absolute numbers.
+Every figure below was measured on the same machine in the same sitting: **Apple M1, 16 GB, macOS 26.5.2**, with BOSL2 at `c4067293`. Timings are hardware-specific -- treat the ratios as the result, not the absolute numbers.
+
+Four of the five models include BOSL2, and both programs evaluate it, so its version is part of the measurement rather than a detail: a change there moves every column that includes it.
 
 | | Version | Geometry backend |
 |---|---|---|
 | **OpenSCAD (development)** | 2026.02.01 | CGAL or Manifold, selected with `--backend` |
 | **OpenSCAD (released)** | 2022.08.22 | CGAL only |
-| **BelfrySCAD** | 0.58.24 | Manifold |
+| **BelfrySCAD** | 1.25.1 | Manifold |
 
 ---
 
@@ -884,13 +886,13 @@ All four columns come from the same 2026.02.01 binary and the same BelfrySCAD ve
 
 | Model | OpenSCAD preview | OpenSCAD render (CGAL) | OpenSCAD render (Manifold) | BelfrySCAD render |
 |---|---:|---:|---:|---:|
-| **CosBox** | 0.21 s | 0.80 s | 0.21 s | 0.18 s |
-| **MouseTrap** | 0.51 s | 39.7 s | 0.65 s | 0.49 s |
-| **Anklet** | 1.71 s | 3.97 s | 1.71 s | 1.04 s |
-| **Dalek** | 0.16 s | 333 s | 1.15 s | 0.51 s |
-| **ntest4** | 33.4 s | 1,575 s &dagger; | 52.0 s | 25.6 s |
+| **CosBox** | 0.20 s | 0.80 s | 0.21 s | 0.13 s |
+| **MouseTrap** | 0.56 s | 39.8 s | 0.66 s | 0.43 s |
+| **Anklet** | 1.82 s | 3.97 s | 1.77 s | 0.74 s |
+| **Dalek** | 0.14 s | 310 s | 1.14 s | 0.80 s |
+| **ntest4** | 33.3 s | 2,156 s &dagger; | 39.7 s | 18.8 s |
 
-&dagger; CGAL does not produce the same solid here -- it loses about 170,000 facets and a third of the model. See [Do the three agree?](#method) below.
+&dagger; CGAL does not produce the same solid here -- it loses about 165,000 facets and a third of the model. See [Do the three agree?](#method) below.
 
 ### BelfrySCAD against OpenSCAD's Manifold backend
 
@@ -898,11 +900,11 @@ The like-for-like comparison: both use Manifold, so this is the cost of everythi
 
 | Model | OpenSCAD (Manifold) | BelfrySCAD | |
 |---|---:|---:|---|
-| **CosBox** | 0.21 s | 0.18 s | BelfrySCAD 1.1x faster |
-| **MouseTrap** | 0.65 s | 0.49 s | BelfrySCAD 1.3x faster |
-| **Anklet** | 1.71 s | 1.04 s | BelfrySCAD 1.6x faster |
-| **Dalek** | 1.15 s | 0.51 s | BelfrySCAD 2.3x faster |
-| **ntest4** | 52.0 s | 25.6 s | BelfrySCAD 2.0x faster |
+| **CosBox** | 0.21 s | 0.13 s | BelfrySCAD 1.6x faster |
+| **MouseTrap** | 0.66 s | 0.43 s | BelfrySCAD 1.5x faster |
+| **Anklet** | 1.77 s | 0.74 s | BelfrySCAD 2.4x faster |
+| **Dalek** | 1.14 s | 0.80 s | BelfrySCAD 1.4x faster |
+| **ntest4** | 39.7 s | 18.8 s | BelfrySCAD 2.1x faster |
 
 ### The released OpenSCAD, for reference
 
@@ -910,11 +912,11 @@ The like-for-like comparison: both use Manifold, so this is the cost of everythi
 
 | Model | Preview | Render (CGAL) |
 |---|---:|---:|
-| **CosBox** | 0.18 s | 0.65 s |
+| **CosBox** | 0.19 s | 0.61 s |
 | **MouseTrap** | 1.16 s | 36.0 s |
-| **Anklet** | 2.34 s | 3.52 s |
-| **Dalek** | 0.08 s | 254 s |
-| **ntest4** | 29.0 s | 1,287 s |
+| **Anklet** | 2.32 s | 3.51 s |
+| **Dalek** | 0.07 s | 272 s |
+| **ntest4** | 29.1 s | 1,469 s |
 
 ---
 
@@ -927,10 +929,10 @@ Each model was exported to STL from the command line, with no GUI and no warm ca
 | | Startup |
 |---|---:|
 | OpenSCAD 2026, preview | 0.12 s |
-| OpenSCAD 2026, render | 0.05 s |
-| OpenSCAD 2022, preview | 0.11 s |
+| OpenSCAD 2026, render | 0.04 s |
+| OpenSCAD 2022, preview | 0.10 s |
 | OpenSCAD 2022, render | 0.04 s |
-| BelfrySCAD, render | 0.11 s |
+| BelfrySCAD, render | 0.10 s |
 
 **Why not use each tool's own `--summary time`?** Because the two programs do not time the same thing. OpenSCAD's timer excludes parsing and evaluating its includes, which on a BOSL2 model is most of the run: ntest4's preview reports 2.5 s against 29.1 s of actual wall time, and the 26.6 s difference is BOSL2 evaluation the timer never sees. Dalek, which includes no library at all, shows a gap of 0.03 s. Comparing self-reported figures would have credited OpenSCAD with work it did.
 
@@ -941,14 +943,18 @@ Running every model's preview against both backends shows exactly that split, an
 | Model | Backend-invoking operations | Preview, Manifold | Preview, CGAL | Difference |
 |---|---|---:|---:|---:|
 | **CosBox** | none | 0.33 s | 0.33 s | 1% |
-| **MouseTrap** | 4 x `hull()` | 0.64 s | 0.90 s | 30% |
-| **Anklet** | 2 x `render()` | 1.84 s | 2.89 s | 36% |
-| **Dalek** | none | 0.28 s | 0.27 s | 3% |
-| **ntest4** | 1 x `projection()` | 33.5 s | 36.3 s | 8% |
+| **MouseTrap** | 4 x `hull()` | 0.68 s | 1.11 s | 62% |
+| **Anklet** | 2 x `render()` | 1.94 s | 2.95 s | 52% |
+| **Dalek** | none | 0.27 s | 0.27 s | 0% |
+| **ntest4** | 1 x `projection()` | 33.4 s | 33.2 s | -0.5% |
 
-The models that use none of those operations render their preview in the same time either way; the ones that use them do not. The preview column in the tables above is the Manifold figure, matching the render columns beside it.
+The models that use none of those operations -- CosBox and Dalek -- render their preview in the same time either way, to within 1%. MouseTrap and Anklet, which do, pay 62% and 52% for CGAL.
 
-(These preview numbers are raw wall clock, including startup, since they exist to be compared with each other rather than with the render columns.)
+**ntest4 is the exception, and it did not used to be.** An earlier run of this page measured its preview 8% slower under CGAL; interleaved on an idle machine it now comes out level (-0.5%, which is noise). Its one `projection()` is evidently no longer a large enough share of a 33-second preview to show up -- the rest is BOSL2 evaluation, which neither backend touches.
+
+The preview column in the tables above is the Manifold figure, matching the render columns beside it.
+
+(These preview numbers are raw wall clock, including startup, since they exist to be compared with each other rather than with the render columns. The two backends were run alternately rather than one after the other, so that a machine warming up across the pass could not flatter whichever went last.)
 
 **Do the three agree?** A timing comparison is only worth anything if all three produced the same object. Bounding boxes of the exported solids:
 
@@ -962,7 +968,7 @@ The models that use none of those operations render their preview in the same ti
 
 Four of the five match. MouseTrap differs by 0.02 mm in Y, which is tessellation of a `hull()` over curved surfaces and nothing more.
 
-**ntest4 does not match, and that matters for reading its row.** CGAL exports 1,482,909 facets in 14 volumes; both Manifold implementations export about 1,650,000 and agree with each other to within 0.12%. CGAL is losing roughly 170,000 facets and a third of the model's Y extent -- some of the NURBS patches do not survive it. Both CGAL builds, 2022 and 2026, drop exactly the same geometry, so it is the backend and not a regression.
+**ntest4 does not match, and that matters for reading its row.** CGAL exports 1,485,080 facets; both Manifold implementations export 1,650,320 -- an exact facet-for-facet match with each other. CGAL is losing roughly 165,000 facets and a third of the model's Y extent -- some of the NURBS patches do not survive it. Both CGAL builds drop the same geometry -- 2022 exports 1,485,066 facets to 2026's 1,485,080, in an identical bounding box -- so it is the backend and not a regression.
 
 CGAL says why itself, if you let it print to the console. The NURBS patches have nonplanar quad faces, which its Nef polyhedron conversion cannot take:
 
