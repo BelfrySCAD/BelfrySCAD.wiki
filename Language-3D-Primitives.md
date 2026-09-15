@@ -244,8 +244,6 @@ Such a surface is display-only. It is skipped by `union()`, `difference()`, `int
 
 If the vertex *data* is broken rather than the topology — a `nan` coordinate, say — the body is discarded instead, since those coordinates can't be drawn. The console says which.
 
-> Requires evaluator 0.15.0 or newer. Before that, an open `polyhedron()` produced nothing at all, silently.
-
 ---
 
 ## See also

@@ -86,8 +86,6 @@ Warnings raised during evaluation also carry a `TRACE:` chain showing every fram
 
 A warning with nothing above it — raised directly in your own top-level code — stays a single line with no `from` and no trace.
 
-> Requires evaluator 0.17.0 or newer. Before that, a warning from inside a library named only the library's own line. Check `belfryscad --info`.
-
 ---
 
 ## My variable has the wrong value
@@ -130,7 +128,7 @@ Also remember `d` overrides `r` outright, so `cylinder(h=10, r=5, d=8)` is r=4. 
 
 It shouldn't — a numeric function given `undef` returns `undef`, so `cos(widht)` yields `undef` rather than quietly becoming `1`.
 
-If you're seeing otherwise, you're on a build older than evaluator 0.14.0, where these functions coerced `undef` to `0`. Check `belfryscad --info`. Either way, `echo()` the suspect variable directly — `is_undef()` on the *input* always tells the truth.
+So the geometry came from somewhere else. `echo()` the suspect variable directly — `is_undef()` on the *input* always tells the truth.
 
 ---
 

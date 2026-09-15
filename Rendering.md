@@ -101,8 +101,6 @@ Branches attach when you expand them — a modest BOSL2 model produces around 9,
 
 Recursion that goes *through* other calls does unroll, one row per level. It has to: a node's total is the sum of what sits beneath it, so collapsing a cycle onto a row further up would move that work out of every row in between and leave them under-reporting against the flat table.
 
-> Requires evaluator 0.22.0 or newer. Before that, indirect recursion folded too, and a call site on such a chain could show a total far below the one All Call Sites gave it.
-
 ### All Call Sites
 
 Every call site at once, sortable by any column — total time, call count, self time. A module called 4,000 times at 0.4 ms each shows up as the 1.6 second problem it is, rather than hiding behind a single expensive-looking boolean.
