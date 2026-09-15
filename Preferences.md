@@ -16,6 +16,8 @@ The dialog is **non-modal** and has no OK/Cancel — only **Close**. Every contr
 | Show column guide | on | The faint vertical line |
 | Column guide column | `80` | |
 | Down arrow at the last line adds a new line | off | Off stops at the end of the file, as other editors do. ⇧Down stops there either way |
+| A file opened from the desktop goes to the running BelfrySCAD as a new tab | on | Off gives each file its own window. Read once at launch |
+| Coverage overlay also tints covered spans green | on | Off marks only what never ran (red). See [Testing and Coverage](Testing-and-Coverage#the-coverage-overlay) |
 
 Word Wrap lives in the **Edit** menu, not here — it's a per-window toggle.
 
@@ -31,6 +33,7 @@ Export options are not here either: they are asked when you export, for the form
 | Eye separation (IPD) | `65.0` mm | Your interpupillary distance |
 | Screen distance | `600.0` mm | Eye-to-screen distance |
 | Stereo depth scale | `0.75` | Comfort trim |
+| Faces cut by `difference()` keep the colour of the object they were cut from | off | Off paints a cut face with the *cutting* object's colour, or green when it has none, as OpenSCAD does. Toggling it re-renders the current design |
 
 The three stereo settings only matter with **View ▸ Stereo (Cross-eye)** enabled. Eye separation is computed from your actual physical measurements and your monitor's DPI, rather than a fixed percentage — so the depth reads correctly at your real seating position.
 

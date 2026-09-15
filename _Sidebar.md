@@ -22,6 +22,7 @@
 - [Fonts](Fonts)
 - [Exporting](Exporting)
 - [Testing and Coverage](Testing-and-Coverage)
+- [Documentation Generation](Documentation-Generation)
 - [Preferences](Preferences)
 - [Command Line](Command-Line)
 - [Troubleshooting](Troubleshooting)

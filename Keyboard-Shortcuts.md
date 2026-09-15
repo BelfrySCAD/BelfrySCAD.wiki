@@ -63,6 +63,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘2 | Toggle Show Axes |
 | ⌘3 | Toggle Show Crosshairs |
 | ⌘G | Toggle Show Grid |
+| ⇧⌘X | Toggle X-ray Flashlight |
 | ⌃⌘1 | Toggle Spin |
 | ⌃⌘2 | Toggle Perspective |
 | ⌃⌘3 | Toggle Stereo (Cross-eye) |

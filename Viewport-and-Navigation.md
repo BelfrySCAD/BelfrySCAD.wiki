@@ -91,6 +91,7 @@ All in the **View** menu:
 | **Perspective** | ⌃⌘2 | Toggles perspective/orthographic |
 | **Spin** | ⌃⌘1 | Rotates the camera at 6 RPM. Not saved between sessions |
 | **Stereo (Cross-eye)** | ⌃⌘3 | Two side-by-side views for cross-eyed free-viewing |
+| **X-ray Flashlight** | ⇧⌘X | Shines a beam under the pointer that shows what the model hides there |
 
 **Orthographic** is the right choice for judging true proportions and checking alignment — parallel lines stay parallel and nothing is foreshortened. The small button in the viewport's upper-left corner toggles it too, and always shows the current mode.
 
@@ -99,6 +100,30 @@ All in the **View** menu:
 **Scale markers** thin themselves out as an axis swings toward end-on to the camera, and disappear within 5° of it, so labels never pile up illegibly.
 
 **Stereo** arranges the panels for cross-eyed viewing: the left panel is the right eye. Eye separation is computed from your measured IPD and screen distance, set in [Preferences ▸ Viewport](Preferences#viewport-tab). Reduce **Stereo depth scale** if it's uncomfortable.
+
+---
+
+## X-ray Flashlight
+
+**View ▸ X-ray Flashlight** (⇧⌘X) shines a beam wherever the pointer is. Inside
+the beam you see what the model hides there — a sealed cavity, a boss inside a
+housing, a channel that never reaches the surface. Move the pointer and the beam
+follows; everything outside it is drawn exactly as it would be with the torch off.
+
+**The model is never cut.** The beam composites hidden geometry *over* the intact
+model rather than opening a hole in it, which is what keeps it from having a
+visible rim: the only thing that varies across the edge of the beam is how
+strongly the hidden surfaces show, and that fades to nothing.
+
+Where a body has several nested shells — an outside, a cavity inside it,
+something solid inside that — they are drawn in nesting order, with deeper ones
+progressively dimmed so the stack reads as a stack rather than as one muddle.
+
+**It is for solids with cavities.** A perforated lattice — a Menger sponge, a
+gyroid infill — is explicitly out of scope: a view ray crosses it a dozen times,
+and a dozen translucent layers are unreadable however they are ordered. You will
+get a wash, not an insight — cut those open with a `difference()` in the script
+instead.
 
 ---
 

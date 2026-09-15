@@ -188,6 +188,22 @@ Full reference: **[Testing and Coverage](Testing-and-Coverage)**.
 
 ---
 
+## Generating documentation
+
+| Option | |
+|---|---|
+| `--docsgen` | Generate library documentation from doc comment blocks. Takes over the rest of the command line; `belfryscad --docsgen -h` lists its own options |
+| `--mdimggen` | Render the ` ```openscad ` blocks in markdown files to images; `belfryscad --mdimggen -h` for its options |
+
+Drop-in replacements for `openscad-docsgen` and `openscad-mdimggen` — same
+options, same markdown, same exit codes (0 clean, 255 on errors), but the
+Examples render through this evaluator instead of launching the OpenSCAD
+binary once per image.
+
+Full reference: **[Documentation Generation](Documentation-Generation)**.
+
+---
+
 ## Testing the app
 
 | Option | |

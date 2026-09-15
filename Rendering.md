@@ -11,15 +11,16 @@ This is deliberate. Every render is a full CSG evaluation through Manifold, so t
 | Trigger | |
 |---|---|
 | **Design ▸ Render**, or **F6** | The main one |
-| **Saving a file** | ⌘S renders after writing |
+| **Saving a file** | Only with **Design ▸ Automatic Reload and Render** on. A plain ⌘S writes the file and renders nothing |
 | **Opening a file** | Renders once the tab is created |
 | **A gizmo drag committing** | On mouse-up, after the source is rewritten |
 | **Saving an "Edit as…" literal** | The Save button in a [data-viewer editor](Data-Viewers) |
-| **Customizer edits settling** | Two seconds after you stop changing fields |
+| **Customizer edits settling** | Two seconds after you stop changing fields, with the pane's **Automatic update** box ticked |
 | **An animation frame advancing** | Each frame during playback |
 | **Accepting an AI proposal** | Same path as any other source edit |
 | **The AI's `render` tool** | For a script it hasn't changed itself — see [AI Chat](AI-Chat) |
 | **A watched file changing on disk** | Only with **Design ▸ Automatic Reload and Render** on |
+| **Toggling Preferences ▸ Viewport ▸ Cut faces** | The rule is baked into the geometry, so the current design re-renders to show it |
 
 **Design ▸ Render with Profiling** is separate and explicitly opt-in — see below.
 

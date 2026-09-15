@@ -32,8 +32,10 @@ Everything except the viewport is a dock — drag any pane to another edge, floa
 | **Animate** | hidden, right bottom | View ▸ Show Animate, or **F7** |
 | **Customizer** | hidden, right bottom | View ▸ Show Customizer |
 | **AI Chat** | hidden, right bottom | View ▸ Show AI Chat |
+| **Testing** | hidden, right bottom | View ▸ Show Testing, or Design ▸ Run Tests… |
+| **Docs** | hidden, right bottom | View ▸ Show Docs |
 
-Animate, Customizer and AI Chat share one tabbed dock.
+Animate, Customizer, AI Chat, Testing and Docs share one tabbed dock.
 
 ### Viewport
 
@@ -128,8 +130,12 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Render | **F6** |
 | Render with Profiling | per-call-site timing for one render |
 | Show Profile Report… | opens the last profiling result |
+| Run Tests… | pick a directory of `.scadtest` files and open the Testing pane — see [Testing and Coverage](Testing-and-Coverage) |
 | Dump CSG Tree to Console | the resolved CSG tree, as text |
 | Flush Caches | discards the geometry cache — for benchmarking, or if you suspect a stale result |
+| Automatic Reload and Render | re-render when a watched file changes on disk — and make ⌘S render too |
+| Stop on First Warning | halt the render at the first warning instead of carrying on |
+| Measure / Clear Measurements | the viewport measuring tool — see [Viewport and Navigation](Viewport-and-Navigation#measuring) |
 | Insert Primitive ▸ | Cube, Sphere, Cylinder, Cone |
 | Boolean Operation ▸ | Union, Difference, Intersection |
 | Use Library ▸ | inserts the include line for an installed library |
@@ -144,7 +150,8 @@ Pane toggles (above), then:
 | View presets | Top ⌘4, Bottom ⌘5, Left ⌘6, Right ⌘7, Front ⌘8, Back ⌘9, Isometric ⌘0, View All ⇧⌘V |
 | Zoom | Zoom In ⌘], Zoom Out ⌘[ |
 | Modes | Spin ⌃⌘1, Perspective ⌃⌘2, Stereo (Cross-eye) ⌃⌘3 |
-| Display | Show Edges ⌘1, Show Axes ⌘2, Show Scale Markers, Show Crosshairs ⌘3 |
+| Display | Show Edges ⌘1, Show Axes ⌘2, Show Crosshairs ⌘3, Show Grid ⌘G, Show Scale Markers |
+| X-ray | X-ray Flashlight ⇧⌘X — see [Viewport and Navigation](Viewport-and-Navigation#x-ray-flashlight) |
 
 These shortcuts are application-wide: they work while a [data viewer](Data-Viewers) dialog has focus, driving *that* dialog's viewport.
 
