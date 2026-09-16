@@ -14,6 +14,8 @@ This is deliberate. Every render is a full CSG evaluation through Manifold, so t
 | **Saving a file** | Only with **Design ▸ Automatic Reload and Render** on. A plain ⌘S writes the file and renders nothing |
 | **Opening a file** | Renders once the tab is created |
 | **A gizmo drag committing** | On mouse-up, after the source is rewritten |
+| **An arrow-key nudge** | The same rewrite and the same single undo step, with no gizmo armed |
+| **Stepping a value with [Adjust Value…](Code-Editor#adjust-value)** | Debounced — an arrow key repeats faster than any real model renders, so it waits until you stop |
 | **Saving an "Edit as…" literal** | The Save button in a [data-viewer editor](Data-Viewers) |
 | **Customizer edits settling** | Two seconds after you stop changing fields, with the pane's **Automatic update** box ticked |
 | **An animation frame advancing** | Each frame during playback |

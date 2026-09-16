@@ -54,6 +54,7 @@ The complete OpenSCAD language as BelfrySCAD implements it.
 | **[Functions](Language-Functions)** | Math, string, list, type-check and font functions |
 | **[Special Variables](Language-Special-Variables)** | `$fn`/`$fa`/`$fs`, `$t`, `$vp*`, `$children`, `$parent_modules` |
 | **[Modifier Characters](Language-Modifier-Characters)** | `*` `!` `#` `%` |
+| **[Extensions](Language-Extensions)** | What this evaluator adds to the language, and how to detect it from a script |
 
 ---
 
@@ -63,7 +64,9 @@ The complete OpenSCAD language as BelfrySCAD implements it.
 - **Manifold only.** There is no CGAL backend. Manifold is the CSG kernel for everything.
 - **A real debugger.** Breakpoints, stepping, a call stack and per-frame variable inspection, with the viewport showing a live partial model at every pause. See [Debugger](Debugger).
 - **Editable data viewers.** Right-click a numeric literal in the source and edit it as a path, grid, matrix or VNF in a 3D dialog. See [Data Viewers](Data-Viewers).
-- **WYSIWYG gizmos.** Drag geometry in the viewport and the source rewrites itself, preserving your parametric relationships. See [Viewport and Navigation](Viewport-and-Navigation).
+- **WYSIWYG gizmos.** Drag or arrow-key geometry in the viewport and the source rewrites itself. Clicking selects the call *you* wrote rather than the library node that built it, drags land on the same round numbers the arrow keys use, and a `translate([base/2, 0, 0])` grows a delta instead of being wrapped — your parametric relationship survives. See [Viewport and Navigation](Viewport-and-Navigation).
+- **The editor edits values, not just text.** Right-click any number or expression for [Adjust Value…](Code-Editor#adjust-value) and step it with the arrow keys, in units or degrees; right-click a comment to [rewrap it](Code-Editor#reflowing-a-comment) to a column, keeping its prefix.
+- **Language extensions.** `render()` in expression position measures its own geometry; `children(separate=true)` splices forwarded children as real statements. A script can detect them with `supported_feature()` and stay portable. See [Extensions](Language-Extensions).
 - **A built-in AI assistant** that can read your libraries and open scripts, look at the rendered viewport, measure the geometry, and propose edits for review. See [AI Chat](AI-Chat).
 - **2D export.** A model that is entirely 2D can be written as SVG or PDF at 1:1 — cut paths, and printed templates with a millimetre ruler on them. See [Exporting](Exporting#2d-export-svg-and-pdf).
 - **A font picker.** Right-click a `font=` argument for a family/style picker with a preview you type into, rather than guessing at a name the system spells differently. See [Fonts](Fonts).

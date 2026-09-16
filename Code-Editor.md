@@ -241,6 +241,14 @@ These are **lexical** — they read the literal straight out of the source text,
 
 An **Edit as…** dialog edits a copy with a live 3D preview; **Save** writes back to that exact span and triggers a render, **Cancel** discards. While it is open the source is locked read-only so the span can't move underneath it. See [Data Viewers](Data-Viewers).
 
+### On a half-typed assignment
+
+- **Add data literal ▸ Object / Path / Region / Grid / Heightfield / Matrix / Affine Transform / VNF** — opens that editor on an empty starter value and writes the result in.
+
+Offered when the line under the cursor is an assignment with **no value yet** — `foo =`, with or without the `;`. That is the one case *View as…* and *Edit as…* can never cover, since neither finds anything when there is nothing there: `foo =` is a syntax error, so there is no AST to ask, and the match is made on the text of the line the parser rejects.
+
+Draw the path or type the matrix in the dialog rather than working out the literal's punctuation by hand. Save replaces the **whole line**, so the indent, the `=` spacing and the terminating `;` come out consistent however the half-typed line was left — one undo step, and a render.
+
 ### While the debugger is paused
 
 - **`Variable: x`** and **`Value: …`** — greyed-out headers showing the value under the cursor
@@ -252,8 +260,33 @@ Available names come from the innermost stack frame — locals, globals, constan
 ### Selection
 
 - **Reformat Selection** — pretty-prints the selected OpenSCAD source. Only offered when the selection parses.
+- **Reformat Selection As ▸ Compact / Default / Expanded** — the same, with a different profile for this one use.
 
-  Indentation is normalised, and `a,b` becomes `a, b` between arguments and vector elements. Everything else is left as you wrote it: numbers keep their exact spelling (`1.500` and `1e3` are not rewritten), and a list you deliberately wrapped across lines, or one with a comment inside it, is not collapsed onto one line.
+  Indentation and brace placement are normalised (K&R, in every profile), and `a,b` becomes `a, b` between arguments and vector elements. Numbers keep their exact spelling — `1.500` and `1e3` are not rewritten.
+
+  **How much vertical space it may spend is the profile's business**, set in [Preferences ▸ Editor ▸ Reformat style](Preferences#editor-tab):
+
+  | | Compact | Default | Expanded |
+  |---|---|---|---|
+  | `let(a=1) cube(a);` broken across lines | no | yes | yes |
+  | Argument lists wrapped | only when too long | only when too long | always |
+  | …one argument per line | no | no | yes |
+  | Runs of blank lines collapsed | yes | yes | no |
+
+  Wrapping measures against your **rightmost [column guide](#indent-and-column-guides)**, so the formatter and the line you are eyeing agree.
+
+  **Default is BOSL2's own house style** for a function that does not fit: the body on its own indented line, each leading `assert()` on a line, and a ternary chain broken after each `:`.
+
+  ```openscad
+  function substr_match(str, start, pattern) =
+      assert(_is_liststr(str), "str must be a string or list")
+      len(str)-start < len(pattern) ? false :
+      _substr_match_recurse(str, start, pattern, len(pattern));
+  ```
+
+  Any profile can reformat any other's output, so the submenu is not a one-way door — an argument list one profile broke apart is rejoined before the next one decides afresh.
+
+  **Two things are never rearranged**: a `[...]` you laid out by hand, because the rows of a matrix or a path a point per line are your meaning rather than argument layout; and anything around a comment, because moving a comment changes what it is attached to.
 
 ---
 

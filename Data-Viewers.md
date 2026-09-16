@@ -51,6 +51,7 @@ Right-click a variable in the [Debugger](Debugger)'s variable panel, a variable 
 | **ObjectViewer** | An `object()` | yes (all-literal calls) |
 | **PathViewer** | A sequence of 2D or 3D points | yes |
 | **GridViewer** | A list of lists of points | yes |
+| **HeightfieldViewer** | A rectangular array of heights — BOSL2's `heightfield()` data | yes |
 | **RegionViewer** | A list of closed paths | yes |
 | **VNFViewer** | `[vertices, faces]` | yes |
 | **MatrixViewer** | A square matrix | yes |
@@ -190,6 +191,43 @@ coordinate are interchangeable. **Grid Faces** and the wrap mode control how
 the net is closed into a surface.
 
 **GridViewer** handles a list of lists of points — a surface control net, a set of profile rings. **RegionViewer** handles a list of closed paths, the shape `import()` returns for SVG and DXF, and what `polygon(paths=…)` describes. Both use the same selection, dragging, nudging and add/delete conventions as PathViewer, with the table showing one row or path at a time.
+
+---
+
+## HeightfieldViewer
+
+A rectangular array of plain numbers — what you hand BOSL2's `heightfield()` —
+edited as a table of heights beside a 3D surface of the same values.
+
+It fills a real gap between its neighbours: **Grid** wants rows of *points*,
+one nesting level deeper, and **Matrix** wants a square 2×2 to 5×5. A 30×40
+array of heights is neither, and used to have no editor at all.
+
+**Row 0 is the top of the field**, matching the row order of every raster
+format, so an imported picture reads the same way up as its source.
+
+**Editing is constrained to height**, because x and y *are* the cell's position
+in the array:
+
+- **⌘-drag** a vertex moves it up and down and leaves its place alone.
+- **Arrow keys** nudge with ↑/↓ only — sideways is not a height change, so
+  ←/→ fall through to the viewport.
+- Steps are **0.05**, with **⇧** 0.5 and **⌘** 0.005. Sized for a 0..1 field,
+  where the 1-unit step the other viewers use would leap clean past it.
+- Heights show to three decimals — what the finest nudge steps by, so a cell
+  always shows the change a keypress made.
+
+Select several cells and the viewport raises and lowers them together; the
+table and the viewport keep each other's selection in step either way.
+**Right-clicking a row or column header** offers Duplicate and Delete for that
+line.
+
+**Z scale** exaggerates the preview only, never the stored heights. A height
+map's values are often a small fraction of its width and render as a flat
+sheet; 15%–400% are offered as presets and anything positive can be typed.
+
+A 3×3 array of numbers legitimately offers **Heightfield**, **Matrix** *and*
+**Path** at once — each is a true reading of the same literal.
 
 ---
 
