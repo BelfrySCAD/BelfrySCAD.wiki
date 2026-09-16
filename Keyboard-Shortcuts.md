@@ -41,6 +41,33 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⇧Enter | Previous match |
 | Escape | Close and return focus to the editor |
 
+## Selection and gizmos
+
+Act on the selected shape, with the viewport focused. See [Viewport ▸ Selection](Viewport-and-Navigation#selection).
+
+| Key | Action |
+|---|---|
+| ↑ ↓ ← → | Nudge the selection 1 unit, in the plane facing you — or turn it 15° with the Rotate tool armed |
+| ⇧ + arrow | Coarse: 10 units, or 90° |
+| ⌘ + arrow | Fine: 0.1 units, or 1° |
+| ⌃⌘↑ | Step the selection **outwards** along the call chain, toward top level |
+| ⌃⌘↓ | Step it **inwards**, toward the code that built the geometry |
+
+With the Rotate tool armed, ← turns counter-clockwise and → clockwise as you see it; ↑ and ↓ tip the model away from and toward you.
+
+Holding a modifier while **dragging** a gizmo handle changes its step the same way.
+
+## Adjusting a value in the editor
+
+After **Adjust Value…** from the [right-click menu](Code-Editor#adjust-value).
+
+| Key | Action |
+|---|---|
+| ↑ / ↓ | Step the armed value by 1, or 15° for an angle |
+| ⇧↑ / ⇧↓ | By 10, or 90° |
+| ⌘↑ / ⌘↓ | By 0.1, or 1° |
+| Escape | Stop adjusting |
+
 ## Design
 
 | Key | Action |
@@ -124,6 +151,8 @@ See [Viewport ▸ Trackpad](Viewport-and-Navigation#trackpad) and [Viewport ▸ 
 | Click a fold marker | Fold / unfold |
 | Right-click an identifier | Go to Definition, and — while paused — Print / View value |
 | Right-click a numeric literal | View as… / Edit as… (list, path, grid, matrix, VNF, region) |
+| Right-click a number or expression | [Adjust Value…](Code-Editor#adjust-value) — then ↑/↓ to step it |
+| Right-click a comment | [Reflow Comment…](Code-Editor#reflowing-a-comment) — rewraps the block to a column you give |
 
 ### Completion popup
 

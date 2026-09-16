@@ -137,7 +137,34 @@ A click selects one body — the innermost primitive under the cursor. Selecting
 
 Background geometry (`%`) is never selectable, so reference objects don't get in the way.
 
-> **Not yet implemented:** walking the selection *up* the AST (`cube()` → the enclosing `translate()` → the enclosing `difference()`) and back down toward the leaf. `docs/wysiwyg.md` describes this, but it is design intent, not current behaviour.
+### It selects *your* call, not the library's
+
+A library builds your geometry, so the node that literally produced a triangle is usually inside the library. With BOSL2 included that is true even of a plain `cube(10)`, since BOSL2 overrides the built-in primitives:
+
+```openscad
+include <BOSL2/std.scad>
+cuboid(10, rounding=2);      // the geometry is built in BOSL2/vnf.scad
+```
+
+Clicking that selects **the `cuboid(10, rounding=2)` you wrote**, not the library internals — a pick resolves to the innermost frame in the file you are editing. Dragging it therefore edits your line.
+
+Two cases decided deliberately:
+
+- **Your own module** selects the **call site**, not the body. Wrapping a module's body in a `translate()` would move every instance of it, which is not what dragging one of them means.
+- **Geometry with no call in your file at all** — top level of a `use`d file — stays unselectable rather than guessing.
+
+### Walking the call chain
+
+The whole chain is recorded, not just your frame, so you can step through the library layers when you actually want them:
+
+| | |
+|---|---|
+| **⌃⌘↑** | Outwards, toward top level |
+| **⌃⌘↓** | Inwards, toward the code that built the geometry |
+
+Stepping inwards opens the library file in a tab as it goes. You start at the last frame in your own script, which is the level you want nearly always.
+
+> These files open **read-only**, and a read-only tab gets **selection only** — no gizmos, no nudging. There is nothing useful about editing BOSL2 from a drag. Turn read-only off for the tab if you really mean to.
 
 ---
 
@@ -162,7 +189,33 @@ Dragging a handle **edits your source code**.
 | Scale | A handle per axis | Modifies or inserts a `scale([x,y,z])` wrapper |
 | Scale + ⇧ | Any handle | Scales all three axes uniformly |
 
-A readout at the bottom of the viewport shows the current delta while you drag. The source edit and the re-render happen on **mouse-up**, as one undo step.
+**The selection moves as you drag.** The shape follows the handle live; a readout at the bottom of the viewport shows the current delta. The source edit and the full re-render happen on **mouse-up**, as one undo step.
+
+### Drags land on round numbers
+
+A drag snaps to the same steps the arrow keys use, so a shape dragged into place leaves a `4` in your source rather than a `3.7`. Hold a modifier to change the step — read live, so you can change your mind partway through a drag:
+
+| Tool | plain | ⇧ | ⌘ |
+|---|---|---|---|
+| Translate | 1 | 10 | 0.1 |
+| Rotate | 15° | 90° | 1° |
+| Scale | ×0.1 | ×0.1 *(uniform)* | ×0.01 |
+
+Scale has no coarse step because ⇧ is already spent there on uniform scaling.
+
+### Arrow keys move the selection
+
+You do not need a gizmo armed to nudge something — select it and press an arrow. Movement is in the plane facing you, along the two world axes the screen most nearly shows.
+
+| | Translate | With the Rotate tool armed |
+|---|---|---|
+| plain | 1 unit | 15° |
+| **⇧** | 10 units | 90° |
+| **⌘** | 0.1 units | 1° |
+
+With the Rotate tool armed, **←** turns counter-clockwise and **→** clockwise as *you* see it — rotation about the view axis, which is the one a drag cannot use because it is foreshortened to a point. **↑** and **↓** tip the model away from and toward you.
+
+A nudge is the same source rewrite and the same single undo step as a drag commit.
 
 ### How the source is rewritten
 
@@ -177,10 +230,10 @@ The active tool decides which wrapper type is matched, so a Translate drag never
 
 Two consequences worth knowing:
 
-- **Numbers are reformatted.** Merged components are rewritten to 4 significant figures, so `translate([10.0, 0, 0])` becomes `translate([10, 0, 0])`. Spacing and named-vs-positional style are not preserved.
-- **Expressions are never edited — they're wrapped.** Dragging geometry positioned by `translate([base/2, 0, 0])` leaves that call untouched and inserts a second `translate()` inside it. Your parametric relationship survives, but you get nested transforms rather than an adjusted one.
+- **Only the component you moved is rewritten.** The others are copied through verbatim, so a `translate([10.0, 0, 0])` dragged along X keeps its `0, 0` exactly as typed. The moved component is recomputed to 4 significant figures.
+- **An expression grows a delta rather than being replaced.** Dragging geometry positioned by `translate([base/2, 0, 0])` gives `translate([base/2 + 5, 0, 0])` — your parametric relationship survives *and* you keep a single transform instead of nested ones. A scale multiplies instead: `scale([base/2 * 2, 1, 1])`.
 
-> **Not yet implemented:** the intent-preserving rewrites `docs/wysiwyg.md` describes — updating a literal at its *variable declaration site*, or appending a delta to an expression (`x = base/2 + 5`). Only the all-literal merge above exists.
+> **Not yet implemented:** updating a literal at its *variable declaration site*, so that dragging a shape edits `x = 12;` further up the file. `docs/wysiwyg.md` describes it; the rewrite always happens at the call.
 
 ### The value overlay
 
@@ -188,7 +241,7 @@ While dragging, a readout appears at the bottom of the viewport showing the curr
 
 It is **display-only** — read it as you drag, then release to commit.
 
-> **Not yet implemented:** typing an exact value into the overlay instead of dragging, with Enter to commit and Escape to cancel. `docs/wysiwyg.md` describes this; the overlay is currently a plain label.
+> **Not yet implemented:** typing an exact value into the overlay instead of dragging, with Enter to commit and Escape to cancel ([#455](https://github.com/BelfrySCAD/BelfrySCAD/issues/455)); the overlay is currently a plain label. For an exact number today, nudge with the arrow keys, or edit the value in the code editor with [Adjust Value…](Code-Editor#adjust-value).
 
 ---
 

@@ -94,7 +94,7 @@ Whatever follows the damage is judged on its own merits, so one crossing does no
 
 ## Indent and column guides
 
-**Indent guides** are faint vertical lines inside each line's leading whitespace, one per indent level. **The column guide** is a single line marking a chosen column (default 80). Both are configurable in [Preferences](Preferences).
+**Indent guides** are faint vertical lines inside each line's leading whitespace, one per indent level. **Column guides** mark chosen columns — one by default (80), but you can have several: type them comma-separated in [Preferences](Preferences), such as `67, 100` to keep an eye on code width and prose width at once. Both are configurable in [Preferences](Preferences).
 
 Neither ever hides the text cursor — the line breaks around it.
 
@@ -202,6 +202,36 @@ The editor's context menu adapts to what is under the cursor.
 
 - **Choose Font…** — a font picker with a family list, that family's own styles, and a preview you type into. See [Fonts](Fonts#choosing-a-font).
 
+### On a value <a name="adjust-value"></a>
+
+- **Adjust Value…** — arms the number or expression under the cursor for ↑/↓ stepping, right there in the editor.
+
+  This reaches what a gizmo cannot: a `$fn`, a wall thickness, a `left(wall/2)` whose argument is not a literal at all. The status bar says what is armed and how big a step is; **Escape**, or a click anywhere, ends it.
+
+  | | length | angle |
+  |---|---|---|
+  | ↑ / ↓ | 1 | 15° |
+  | **⇧** | 10 | 90° |
+  | **⌘** | 0.1 | 1° |
+
+  It knows an angle from a length by the call it sits in — `rotate`, `rot`, `xrot`, `yrot`, `zrot` — or by the argument's name, which is what makes `rotate_extrude(angle=90)` and `linear_extrude(twist=90)` step in degrees too.
+
+  What counts as "the value" is what you would expect, and each rule is there because the obvious alternative is wrong:
+
+  | In | Click on | Adjusts |
+  |---|---|---|
+  | `translate([1, 2, 3])` | the `2` | just the `2` |
+  | `translate([1, 2, 3])` | a comma or a bracket | the whole vector |
+  | `left(wall/2)` | anywhere in it | `wall/2` → `wall/2 + 1` |
+  | `rotate_extrude(angle=90)` | the name, the `=` or the value | the `90` |
+  | `f(a == b)` | anywhere | `a == b` — a comparison is not an argument |
+
+  **An expression grows a delta rather than being replaced**, so a nudged `left(wall/2 + 1)` still tracks `wall`. Holding the key is a single undo step, and the re-render waits until you stop.
+
+### On a comment
+
+- **Reflow Comment…** — rewraps a comment block to a column you are asked for, repeating each line's own prefix. See [Reflowing a comment](#reflowing-a-comment) below.
+
 ### On a numeric literal
 
 - **View as…** — List, VNF, Grid, Path, Region
@@ -224,6 +254,33 @@ Available names come from the innermost stack frame — locals, globals, constan
 - **Reformat Selection** — pretty-prints the selected OpenSCAD source. Only offered when the selection parses.
 
   Indentation is normalised, and `a,b` becomes `a, b` between arguments and vector elements. Everything else is left as you wrote it: numbers keep their exact spelling (`1.500` and `1e3` are not rewritten), and a list you deliberately wrapped across lines, or one with a comment inside it, is not collapsed onto one line.
+
+---
+
+## Reflowing a comment
+
+Put the cursor anywhere in a comment, right-click, and pick **Reflow Comment…**. It asks which column to wrap to, then rewraps the block with each line's own prefix repeated — `//   ` stays `//   `, and an indented comment keeps its indentation.
+
+The dialog opens on your rightmost [column guide](#indent-and-column-guides) and **remembers your answer for the rest of the session**, so working down a file is right-click-Enter for each block after the first. Cancelling changes nothing, and so does reflowing something already wrapped to that width.
+
+**The block is the run of lines sharing the cursor line's exact prefix.** That is what makes this usable on documentation comments:
+
+```openscad
+// Description:
+//   Makes a widget of the given size, with an optional hole in the middle that goes all the way through.
+//   Second body line.
+// Arguments:
+//   size = The width.
+```
+
+Reflowing from inside the body rewraps the two `//   ` lines and leaves `// Description:` and `// Arguments:` alone — those are `// `, a different prefix. A looser rule would fold your headers into the paragraph.
+
+Select lines first to reflow a range of your own choosing instead. A selection reaching into code is refused, and a trailing comment after code (`cube(1); // why`) is never offered at all — the code before it is not prose.
+
+Two more rules:
+
+- **A long word is never broken.** A URL or a `some_function()` stays on one line even if it overshoots, since splitting either destroys it.
+- **A bare `//` line is a paragraph break.** It survives, and the paragraphs either side wrap separately.
 
 ---
 
