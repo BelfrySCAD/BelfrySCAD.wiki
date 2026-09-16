@@ -231,6 +231,39 @@ sheet; 15%–400% are offered as presets and anything positive can be typed.
 A 3×3 array of numbers legitimately offers **Heightfield**, **Matrix** *and*
 **Path** at once — each is a true reading of the same literal.
 
+### Building a field from an image
+
+**Import Image…** replaces the field with one sampled from a picture's
+brightness — a greyscale terrain map, a logo to emboss, a texture.
+
+![Importing a heightfield from an image](images/heightfield-import.png)
+
+The source is on the left and **the result is on the right** — sampled to the
+chosen grid with the levels applied, not a copy of the original. That is the
+thing being decided, and showing the file instead would hide exactly the
+choices the dialog exists to make.
+
+| | |
+|---|---|
+| **Drag on the source** | Crop to a region. A click without a drag goes back to the whole image |
+| **Sample to** | The output grid, rows × columns. **Uniform** keeps the source's aspect ratio as you change either |
+| **Levels** | Which brightnesses count as the lowest and highest points. The **eyedropper** beside each sets it by clicking that part of the picture, which beats guessing a number |
+| **Heights** | The low and high values the field is written in — 0 and 1 by default |
+| **Invert** | Dark becomes high, for a depth map rather than a height map |
+
+Any image format Qt can read is accepted. The import is **one undo step**, so
+one that comes out wrong is ⌘Z away rather than something to be careful about.
+
+### Normalize…
+
+Rescales every height into a range you give — 0 to 1 by default — **keeping
+the shape of the field**. The dialog shows the field's current range first, so
+you can see what is being replaced.
+
+A heightfield is normally consumed as a 0..1 field, and one built by hand or
+lifted from data rarely arrives that way. Undoable, like every other edit
+here.
+
 ---
 
 ## Matrix viewers
