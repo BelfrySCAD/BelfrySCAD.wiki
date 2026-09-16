@@ -14,7 +14,7 @@ So where a BOSL2 model's number moved, the library is one of the candidates alon
 |---|---|---|
 | **OpenSCAD (development)** | 2026.02.01 | CGAL or Manifold, selected with `--backend` |
 | **OpenSCAD (released)** | 2022.08.22 | CGAL only |
-| **BelfrySCAD** | 1.25.1 | Manifold |
+| **BelfrySCAD** | 1.25.2 | Manifold |
 
 ---
 
@@ -893,8 +893,8 @@ All four columns come from the same 2026.02.01 binary and the same BelfrySCAD ve
 | **CosBox** | 0.20 s | 0.80 s | 0.21 s | 0.13 s |
 | **MouseTrap** | 0.56 s | 39.8 s | 0.66 s | 0.43 s |
 | **Anklet** | 1.82 s | 3.97 s | 1.77 s | 0.74 s |
-| **Dalek** | 0.14 s | 310 s | 1.14 s | 0.80 s |
-| **ntest4** | 33.3 s | 2,156 s &dagger; | 39.7 s | 18.8 s |
+| **Dalek** | 0.14 s | 310 s | 1.14 s | 0.73 s |
+| **ntest4** | 33.3 s | 2,156 s &dagger; | 39.7 s | 17.9 s |
 
 &dagger; CGAL does not produce the same solid here -- it loses about 165,000 facets and a third of the model. See [Do the three agree?](#method) below.
 
@@ -907,8 +907,21 @@ The like-for-like comparison: both use Manifold, so this is the cost of everythi
 | **CosBox** | 0.21 s | 0.13 s | BelfrySCAD 1.6x faster |
 | **MouseTrap** | 0.66 s | 0.43 s | BelfrySCAD 1.5x faster |
 | **Anklet** | 1.77 s | 0.74 s | BelfrySCAD 2.4x faster |
-| **Dalek** | 1.14 s | 0.80 s | BelfrySCAD 1.4x faster |
-| **ntest4** | 39.7 s | 18.8 s | BelfrySCAD 2.1x faster |
+| **Dalek** | 1.14 s | 0.73 s | BelfrySCAD 1.6x faster |
+| **ntest4** | 39.7 s | 17.9 s | BelfrySCAD 2.2x faster |
+
+**Dalek and ntest4 moved in BelfrySCAD 1.25.2**, which picked up an evaluator
+whose export path no longer does work proportional to the square of the body
+count, and whose mesh check no longer allocates per vertex. Dalek is the model
+with many bodies (119) and ntest4 the one with many facets (1.65M), so they are
+the two that had anything to gain. The other three re-measured unchanged.
+
+Worth knowing what this table therefore does *not* show: every figure here
+exports **STL**, which is a single mesh and never takes the multi-object path
+that the larger of those two fixes touched. The same Dalek exported to 3MF went
+from 5.96s to 1.93s -- a third of the time, against the 9% the STL column
+records. If you export coloured multi-part models, the column below understates
+what changed.
 
 ### The released OpenSCAD, for reference
 
