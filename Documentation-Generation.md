@@ -16,6 +16,8 @@ The markdown is byte-identical to what the upstream tools produce, and so are th
 
 ## The Docs pane
 
+![The Docs pane](images/docs-pane.png)
+
 **View ▸ Show Docs** opens it on whatever file you are editing. Rendered documentation on top, everything the parser objects to in a table underneath — **click a complaint to jump the editor to that line**.
 
 It rebuilds when the pane appears, when you switch tabs, and when you press **Refresh**. Not on every keystroke: rendering a large file's examples is real work, and a pane that fought your typing would be useless.

@@ -115,6 +115,8 @@ An optional grid can be drawn across the page as well.
 
 ## Export options
 
+![PDF export options](images/export-options-pdf.png)
+
 Once you have named the file and chosen the format, BelfrySCAD asks for the
 options that apply **to that format** — and shows nothing at all for a format
 with nothing to choose:

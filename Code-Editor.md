@@ -1,8 +1,15 @@
 # Code Editor
 
+![The code editor](images/code-editor.png)
+
+Syntax highlighting, indent guides inside the leading whitespace, a column
+guide, and fold markers in the gutter beside every foldable block.
+
 ---
 
 ## Find and Replace
+
+![Find and Replace](images/find-replace.png)
 
 **⌘F** opens the find bar in the editor's top-right corner; **⇧⌘F** adds the replace row.
 
@@ -185,6 +192,8 @@ This requires a successful render first, since it uses the scope table built dur
 
 ## Right-click menu
 
+![The editor's right-click menu](images/editor-menu.png)
+
 The editor's context menu adapts to what is under the cursor.
 
 ### Always
@@ -205,6 +214,10 @@ The editor's context menu adapts to what is under the cursor.
 ### On a value <a name="adjust-value"></a>
 
 - **Adjust Value…** — arms the number or expression under the cursor for ↑/↓ stepping, right there in the editor.
+
+  ![Adjusting a value](images/adjust-value.png)
+
+  The `2` is armed, and the status bar names the value, the step sizes and the way out.
 
   This reaches what a gizmo cannot: a `$fn`, a wall thickness, a `left(wall/2)` whose argument is not a literal at all. The status bar says what is armed and how big a step is; **Escape**, or a click anywhere, ends it.
 
@@ -261,6 +274,8 @@ Available names come from the innermost stack frame — locals, globals, constan
 
 - **Reformat Selection** — pretty-prints the selected OpenSCAD source. Only offered when the selection parses.
 - **Reformat Selection As ▸ Compact / Default / Expanded** — the same, with a different profile for this one use.
+
+  ![Reformat Selection As](images/reformat-profiles.png)
 
   Indentation and brace placement are normalised (K&R, in every profile), and `a,b` becomes `a, b` between arguments and vector elements. Numbers keep their exact spelling — `1.500` and `1e3` are not rewritten.
 

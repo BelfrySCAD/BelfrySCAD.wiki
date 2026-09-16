@@ -129,6 +129,11 @@ instead.
 
 ## Selection
 
+![A selected shape](images/selection.png)
+
+A ⌘-click tints the shape and highlights the line that made it — here the
+`cuboid()` call in the user's own file, not the BOSL2 node that built the mesh.
+
 **⌘-click** a surface to select it.
 
 The click ray-casts to a triangle, looks up which AST node produced it, and highlights **both** — the geometry in the viewport (tinted green) and the corresponding source span in the editor.
@@ -179,6 +184,10 @@ Deselecting, or clearing the viewport, hides them and disarms whatever was
 running, so a gizmo is never left over an empty selection.
 
 Activating a transform tool draws axis handles on the selection, in local (post-transform) space.
+
+| Translate | Rotate | Scale |
+|---|---|---|
+| ![Translate gizmo](images/gizmo-translate.png) | ![Rotate gizmo](images/gizmo-rotate.png) | ![Scale gizmo](images/gizmo-scale.png) |
 
 Dragging a handle **edits your source code**.
 

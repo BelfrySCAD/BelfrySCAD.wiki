@@ -8,6 +8,8 @@ The dialog is **non-modal** and has no OK/Cancel — only **Close**. Every contr
 
 ## Editor tab
 
+![The Editor tab](images/preferences-editor.png)
+
 | Setting | Default | |
 |---|---|---|
 | Font family | `Menlo` | Any monospaced font |
@@ -62,6 +64,8 @@ Theme changes take effect on the next repaint — no re-render needed.
 A model's own `color()` calls always win over the theme.
 
 ### Managing themes
+
+![The colour theme manager](images/color-theme-manager.png)
 
 The Color theme dropdown ends with **Manage Color Themes…**, which opens a manager: a theme list on the left, a **live 3D preview** on the right, and New / Copy / Edit / Delete / Import / Export below.
 

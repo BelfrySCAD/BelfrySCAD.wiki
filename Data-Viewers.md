@@ -196,6 +196,8 @@ the net is closed into a surface.
 
 ## HeightfieldViewer
 
+![The heightfield editor](images/heightfield-viewer.png)
+
 A rectangular array of plain numbers — what you hand BOSL2's `heightfield()` —
 edited as a table of heights beside a 3D surface of the same values.
 
