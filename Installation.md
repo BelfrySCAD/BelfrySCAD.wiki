@@ -4,6 +4,48 @@ BelfrySCAD requires **Python 3.12 or newer** and a GPU/driver supporting OpenGL 
 
 ---
 
+## Prebuilt downloads
+
+Attached to every [release](https://github.com/BelfrySCAD/BelfrySCAD/releases/latest):
+
+| | |
+|---|---|
+| **Windows** | `BelfrySCAD-<version>.msi` |
+| **Linux** | `BelfrySCAD-<version>-x86_64.AppImage`, or `BelfrySCAD-<version>.flatpak` *(from v1.34.0)* |
+| **macOS** | No installer — build a `.dmg` yourself or run from source, below |
+
+x86_64 only. There is no Linux ARM build: `moderngl` and `glcontext` publish
+no aarch64 wheels, so ARM is a source install needing a C++ toolchain.
+
+### AppImage
+
+```bash
+chmod +x BelfrySCAD-*-x86_64.AppImage
+./BelfrySCAD-*-x86_64.AppImage
+```
+
+No install, no sandbox, and it can be put on `PATH` — which keeps
+`belfryscad --docsgen` and friends usable straight from a Makefile.
+
+### Flatpak
+
+```bash
+flatpak install --user BelfrySCAD-*.flatpak
+flatpak run com.belfrydw.belfryscad
+```
+
+Smaller than the AppImage, brings its own runtime (so it does not care how old
+the distribution's glibc is), and updates cleanly over an older bundle.
+
+**It is sandboxed**, so it asks for what this app actually needs: your home
+directory — a script saying `import("../parts/x.stl")` names a path no file
+dialog ever chose — the GPU, and your OpenSCAD libraries folder. It runs
+natively on Wayland, falling back to X11 where there is no Wayland session.
+
+Not on Flathub; the bundle from the release page is the way to get it.
+
+---
+
 ## From source
 
 ### With `uv` (recommended)
@@ -83,6 +125,12 @@ uv run briefcase package windows app
 uv run briefcase create linux appimage
 uv run briefcase build linux appimage
 uv run briefcase package linux appimage
+
+# Linux (.flatpak) -- needs flatpak and flatpak-builder, plus the runtime:
+#   flatpak install flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+uv run briefcase create linux flatpak
+uv run briefcase build linux flatpak
+uv run briefcase package linux flatpak
 ```
 
 The macOS bundle registers `.scad` as a document type, so double-clicking a `.scad` file in Finder opens it in BelfrySCAD.
