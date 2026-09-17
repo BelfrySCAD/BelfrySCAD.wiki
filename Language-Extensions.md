@@ -16,6 +16,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`simplify()`](#simplify) | Cut a mesh's triangle count | `simplify-op` |
 | [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) | Build a solid straight from mesh data | `polyhedron-vnf` |
 | [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* | `expr-import` |
+| [`import(svg, class=)`](#importsvg-class) | Import every SVG element carrying a class | `svg-class` |
 | [`$export_name`](#export_name) | Let the model name its own export file | `export-name` |
 | [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation | `sphere-styles` |
 | [`linear_solve()`](#linear_solve) | Solve a linear system, and get its determinant | `linear-solve` |
@@ -612,6 +613,39 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 
 **That is completely silent in OpenSCAD** — right branch, no warning. `is_undef()` is the one way to read a variable there without a complaint about it being unknown, and `&&` short-circuits, so the unknown function is never reached either. Written the shorter way (`if ($_SUPPORTED_FEATURE && …)`) it still works, but costs one `Ignoring unknown variable` line.
 
+## `import(svg, class=)`
+
+> Feature name **`svg-class`** — `supported_feature("svg-class")` is `1` here, `0` where it is missing.
+
+**The problem it solves:** one SVG usually holds several jobs — a cut outline,
+score lines, an engraved logo. Upstream OpenSCAD can pick out *one* element by
+`id=`, which means naming every score line separately.
+
+`class=` takes them all at once:
+
+```openscad
+linear_extrude(3)   import("panel.svg", id = "outline");   // one element
+linear_extrude(0.5) import("panel.svg", class = "score");  // every one marked so
+```
+
+A `class` attribute is a **space-separated list**, so `class="cut outline"` is
+found by either name. That is the point: a drawing marks each line with what it
+*is*, and the script asks for the ones it wants.
+
+`id=` is upstream's own parameter and needs no guard. Only `class=` is an
+extension here.
+
+See [Other Modules ▸ Importing part of an SVG](Language-Other-Modules#importing-part-of-an-svg)
+for the full rules — enclosing transforms, and what happens when a filter
+matches nothing.
+
+> **`layer=` is not offered for SVG.** SVG has no layer concept; what a drawing
+> program calls a layer is a `<g>` carrying vendor-specific attributes, so the
+> upstream `layer=` filter only matches files from one particular editor.
+> `class=` works on any SVG.
+
+---
+
 `supported_feature()` returns the **level** at which this build implements a feature, or `0` for one it does not — including a name it has never heard of, so probing for something from a future release is always safe. A level rather than a yes/no, so a feature whose behaviour changes later can be told from its earlier self.
 
 | Name | Feature |
@@ -624,6 +658,7 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 | `export-name` | [`$export_name`](#export_name) |
 | `simplify-op` | [`simplify()`](#simplify) |
 | `expr-import` | [`import()` in expressions](#import-in-expressions) |
+| `svg-class` | [`import(svg, class=)`](#importsvg-class) |
 | `object-function` | `object()` — experimental upstream, always on here |
 | `roof-op` | `roof()` — `method="voronoi"` only |
 | `linear-solve` | [`linear_solve()`](#linear_solve) |

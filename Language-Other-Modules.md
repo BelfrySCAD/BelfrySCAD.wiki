@@ -146,7 +146,7 @@ Two things worth knowing:
 ## `import`
 
 ```openscad
-import(file, convexity = 10, layer = undef, repair = false)
+import(file, convexity = 10, layer = undef, id = undef, class = undef, repair = false)
 ```
 
 Loads an external file. What you get depends on the extension and on whether you call it as a **statement** or as an **expression**.
@@ -156,6 +156,8 @@ Loads an external file. What you get depends on the extension and on whether you
 | `file` | 1st | — | Path, resolved relative to the `.scad` file |
 | `convexity` | named only | `10` | Accepted and ignored (a preview hint) |
 | `layer` | named only | `undef` | DXF layer name filter |
+| `id` | named only | `undef` | SVG only — import one element by its `id` |
+| `class` | named only | `undef` | SVG only — import every element carrying that class. **Not an OpenSCAD parameter** — see below |
 | `repair` | named only | `false` | Try to make a broken 3D mesh manifold. **Not an OpenSCAD parameter** — see below |
 
 ### As a geometry statement
@@ -171,6 +173,38 @@ import("bracket.stl");
 linear_extrude(3) import("logo.svg");
 linear_extrude(3) import("plate.dxf", layer="outline");
 ```
+
+### Importing part of an SVG
+
+A drawing usually holds more than one thing — a cut outline, score lines, an
+engraved logo. **`id=` takes one element; `class=` takes every element marked
+that way.**
+
+```openscad
+linear_extrude(3)  import("panel.svg", id = "outline");   // one element
+linear_extrude(0.5) import("panel.svg", class = "score"); // all of them
+```
+
+- **`id=` matches any element's `id`.** Naming a `<g>` takes everything inside
+  it, so a whole group comes in as one import.
+- **`class=` matches one entry of the space-separated `class` list**, so
+  `class="cut outline"` is found by either `cut` or `outline`. This is how a
+  drawing marks "every cut line" without naming each one — and it is **not an
+  OpenSCAD parameter**, so guard it with
+  `supported_feature("svg-class")` if the script must also run there.
+- Give both and an element matching *either* is imported.
+- **A transform above the selected element still applies.** An element inside
+  `<g transform="translate(10,0)">` arrives at x+10, where it sits in the
+  drawing — so a filtered import lines up with an unfiltered one.
+- **A filter that matches nothing imports nothing, and says so.** It does not
+  fall back to the whole drawing, which would be the wrong geometry delivered
+  in silence.
+
+> `layer=` is for DXF, where layers are part of the file format. It is not
+> offered for SVG here: SVG has no layer concept — what a drawing program calls
+> a layer is a `<g>` with vendor-specific attributes, so `layer=` could only
+> ever match files from one particular editor. Use `id=` or `class=`, which
+> work on any SVG.
 
 Both ASCII and binary STL are supported. STL vertices are welded on load, since STL has no vertex-index concept and an unwelded triangle soup could never close into a solid.
 
@@ -243,6 +277,20 @@ paths = import("outline.svg");        // [ [[x,y], …], … ]
 | `.svg` `.dxf` | A region: a list of closed paths |
 
 Using `import("x.json")` as a geometry statement is an error — JSON returns data, not geometry.
+
+**The SVG filters work here too**, which is how you get a *region* for one part
+of a drawing and then do region algebra on it:
+
+```openscad
+include <BOSL2/std.scad>
+
+cut = import("panel.svg", id = "outline");      // a region
+echo(region_area(cut));
+linear_extrude(3) region(offset(cut, r = -1));  // inset it, then extrude
+```
+
+That is the shortest route from an SVG to path data you can compute with: no
+`render()`, no index resolving — `import()` hands back closed paths directly.
 
 > `.dxf` requires the optional `ezdxf` package: `pip install ezdxf`. A clear error names it if missing.
 
