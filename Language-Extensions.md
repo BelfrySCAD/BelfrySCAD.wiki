@@ -14,6 +14,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`children(separate=true)`](#childrenseparatetrue) | Splice forwarded children in as separate statements | `separate-children` |
 | [`minkowski_difference()`](#minkowski_difference) | Erosion — the inverse of `minkowski()` | `minkowski-diff` |
 | [`simplify()`](#simplify) | Cut a mesh's triangle count | `simplify-op` |
+| [`mesh_repair()`](#mesh_repair) | Make an almost-closed mesh into a solid | `mesh-repair` |
 | [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) | Build a solid straight from mesh data | `polyhedron-vnf` |
 | [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* | `expr-import` |
 | [`import(svg, class=)`](#importsvg-class) | Import every SVG element carrying a class | `svg-class` |
@@ -151,6 +152,30 @@ Moves the surface by no more than `tolerance`. Works on 2D regions as well as
 3D solids.
 
 Full reference: [Other Modules ▸ simplify](Language-Other-Modules#simplify).
+
+---
+
+## `mesh_repair()`
+
+> Feature name **`mesh-repair`** — `supported_feature("mesh-repair")` is `1` here, `0` where it is missing.
+
+**The problem it solves:** a mesh that is *almost* closed is not a solid. It
+draws, but it cannot take part in `union()`, `difference()` or
+`intersection()`, and nothing in the language could repair it.
+
+```openscad
+mesh_repair(0.0001) isosurface(...);
+```
+
+Welds, drops degenerate faces, fixes the winding, fills holes and strips
+slivers. `import(..., repair=true)` has always done this; this applies it to
+any geometry.
+
+**Pass a tolerance.** The default is deliberately tight, because welding
+*discards* vertices — see the full reference for why a repaired mesh can come
+out watertight but ugly.
+
+Full reference: [Other Modules ▸ mesh_repair](Language-Other-Modules#mesh_repair).
 
 ---
 
@@ -657,6 +682,7 @@ matches nothing.
 | `sphere-styles` | [`sphere(style=)`](#spherestyle) |
 | `export-name` | [`$export_name`](#export_name) |
 | `simplify-op` | [`simplify()`](#simplify) |
+| `mesh-repair` | [`mesh_repair()`](#mesh_repair), and `import(..., tolerance=)` |
 | `expr-import` | [`import()` in expressions](#import-in-expressions) |
 | `svg-class` | [`import(svg, class=)`](#importsvg-class) |
 | `object-function` | `object()` — experimental upstream, always on here |
@@ -664,7 +690,7 @@ matches nothing.
 | `linear-solve` | [`linear_solve()`](#linear_solve) |
 | `levelset` | [`levelset()`](#levelset) |
 
-Everything listed is at level `1` today. Twelve names in all — every extension on this page has one.
+Everything listed is at level `1` today. Thirteen names in all — every extension on this page has one.
 
 The useful shape is an assert, which turns a silent wrong render into a clear stop:
 

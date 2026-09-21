@@ -233,14 +233,25 @@ Only a **closed** mesh — every edge shared by exactly two triangles — can be
 An **open** mesh — one with boundary edges, typically because a face is missing — can't. It is still **drawn as a surface** so you can see what you built, alongside a console warning naming how many edges are open:
 
 ```
-WARNING: polyhedron: mesh is not closed -- 4 boundary edge(s); drawing it
-as a surface, but it cannot take part in any CSG operation
+WARNING: polyhedron: mesh is not closed -- 4 boundary edge(s), first at
+[-10, -10, -10] - [-10, 10, -10]; drawing the object as an open surface
+rather than a solid -- nothing is patched. hull() can still use its points,
+but it cannot take part in union/difference/intersection
 in file my_model.scad, line 12, from my_model.scad, line 30
 ```
+
+**It names one of the open edges.** A count alone is enough when you wrote
+the face list yourself; it is useless on generated geometry, where three bad
+edges in a few thousand triangles cannot be found by eye. The coordinates
+give you somewhere to look — and, if you mean to repair it rather than fix
+the generator, the gap to pass to
+[`mesh_repair()`](Language-Other-Modules#mesh_repair).
 
 The `from` clause names the line of your own script that reached it, which matters when the `polyhedron()` is inside a library — see [Troubleshooting](Troubleshooting#a-warning-points-into-a-library-not-my-code).
 
 Such a surface is display-only. It is skipped by `union()`, `difference()`, `intersection()`, `hull()` and `minkowski()` rather than merged into them, and its siblings in those operations are unaffected. It still exports, and ⌘-clicking it still selects it and highlights the source line.
+
+[`mesh_repair()`](Language-Other-Modules#mesh_repair) can turn one into a real solid — welding near-coincident vertices, filling holes and fixing the winding — when the mesh is nearly right and you would rather patch it than fix whatever produced it.
 
 If the vertex *data* is broken rather than the topology — a `nan` coordinate, say — the body is discarded instead, since those coordinates can't be drawn. The console says which.
 
@@ -250,4 +261,5 @@ If the vertex *data* is broken rather than the topology — a `nan` coordinate, 
 
 - [`surface()`](Language-Other-Modules#surface) — build a solid from a heightmap
 - [`import()`](Language-Other-Modules#import) — load STL / OBJ / OFF / 3MF
+- [`mesh_repair()`](Language-Other-Modules#mesh_repair) — make an almost-closed mesh into a solid
 - [2D to 3D](Language-2D-to-3D) — `linear_extrude`, `rotate_extrude`, `roof`

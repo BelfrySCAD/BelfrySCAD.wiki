@@ -143,6 +143,68 @@ Two things worth knowing:
 
 ---
 
+## `mesh_repair`
+
+> **BelfrySCAD extension** — feature name `mesh-repair`. OpenSCAD has no equivalent. Detect it with [`supported_feature("mesh-repair")`](Language-Extensions#feature-detection), which is `0` where it is missing. See [Language Extensions](Language-Extensions).
+
+```openscad
+mesh_repair(tolerance) { ... }
+```
+
+Turns a mesh that is *almost* closed into a real solid, so it can take part in `union()`, `difference()` and `intersection()`. Until it does, an open mesh draws but is display-only — see [`polyhedron`](Language-3D-Primitives#polyhedron) and the "mesh is not closed" warning.
+
+Six steps, in the only order that works:
+
+1. **Weld** vertices closer together than `tolerance`
+2. **Drop** degenerate and duplicate faces
+3. **Orient** every face consistently with its neighbours
+4. **Fill** each remaining boundary loop with a triangle fan
+5. **Flip** outward, by signed volume
+6. **Strip** zero-area faces, splitting neighbours to close the T-joints that leaves
+
+Welding comes first because it decides which edges are shared: unwelded duplicates split one shared edge into two boundary edges, which is the usual reason a mesh that looks closed isn't.
+
+It reports what it changed:
+
+```
+WARNING: mesh_repair: 12 vertices welded, 1 hole filled (7 triangles)
+```
+
+### Choosing a tolerance
+
+**With no argument the tolerance is `GRID_FINE`** — 2⁻²⁰, about `9.5e-7`, the same constant OpenSCAD uses to decide two points are one. That is deliberately tight, and unlike [`simplify()`](#simplify) it is *not* scale-relative: welding **discards** vertices, and a default that quietly merged real detail would be worse than one that leaves a mesh open.
+
+**Watertight is not the same as clean.** A gap whose rim is two vertices that should be one — the usual result of a generator computing the same point twice and drifting — closes either way, but not identically:
+
+- **Welded**, when the tolerance covers the drift: the duplicate disappears and the surrounding faces meet exactly. No new geometry.
+- **Filled**, when it doesn't: the pair survives and step 4 stitches a triangle across the gap. The mesh is watertight, but that triangle is a **needle** — two corners a hair apart, one far away.
+
+Step 6 will *not* remove the needle. It strips faces that are genuinely zero-area, and a needle across a `2e-5` gap with its third corner `0.25` away has an area around `2.5e-6`. That is thin, not degenerate.
+
+So **if a repaired mesh is closed but full of slivers, the tolerance was too small.** Measure the real gap and pass a little more than it — the `polyhedron()` warning names one boundary edge's endpoints, so the number is there to read:
+
+```
+WARNING: polyhedron: mesh is not closed -- 3 boundary edge(s), first at
+[0, 2, 0.249988] - [-0.0000111048, 2, 0.25]; ...
+```
+
+Those two points are `2e-5` apart, so `mesh_repair(0.0001)` welds them and `mesh_repair()` does not.
+
+### One shape it cannot fill
+
+A boundary loop of fewer than three edges has no fan to build, and is reported as a hole left open. That is the shape you get when exactly two near-coincident vertices split a single shared edge: a **crack**, not a hole. Only welding closes it, so raise the tolerance.
+
+```
+WARNING: mesh_repair: 1 hole(s) left open -- a crack too narrow to fill needs
+a larger tolerance to weld shut instead
+```
+
+### It is not a substitute for a correct generator
+
+`mesh_repair()` patches a mesh that is already wrong, and costs a full pass over the geometry on **every render**. Where the mesh comes from your own code, fixing the code that emits the duplicate vertices gives a better model than repairing it afterwards.
+
+---
+
 ## `import`
 
 ```openscad
@@ -213,9 +275,10 @@ A mesh file that isn't a closed solid — one with holes — still loads and is 
 The warning names what is actually wrong, rather than just "not manifold":
 
 ```
-WARNING: import: mesh is not a closed solid (4 boundary edges); drawing it
-as a surface, but it cannot take part in any CSG operation.
-Try import(..., repair=true)
+WARNING: import: mesh is not a closed solid (4 boundary edges); drawing the
+object as an open surface rather than a solid -- nothing is patched.
+hull() can still use its points, but it cannot take part in
+union/difference/intersection. Try import(..., repair=true)
 ```
 
 ### Repairing a broken mesh
@@ -252,6 +315,17 @@ pair of points and the faces either side meet as soon as it is gone.
 
 If it improves the mesh without closing it, you get both messages: what it
 did, and what remains.
+
+`tolerance=` sets how far apart two vertices may be and still be welded
+into one, exactly as it does for [`mesh_repair`](#mesh_repair) — the same
+question answered the same way in both places. It defaults to `GRID_FINE`
+(2⁻²⁰, about `9.5e-7`); raise it when a scan's vertices have drifted further
+apart than that, and read [Choosing a tolerance](#choosing-a-tolerance)
+first, because the same watertight-but-ugly trade applies here.
+
+```openscad
+import("scanned-part.stl", repair=true, tolerance=0.001);
+```
 
 > **`repair` is not an OpenSCAD parameter.** A script that uses it won't run
 > in OpenSCAD, which is why it's off by default. Repair is also

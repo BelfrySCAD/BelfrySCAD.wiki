@@ -42,8 +42,10 @@ In roughly descending order of likelihood:
 Its faces don't close the solid. The console names how many edges are open, and — when the `polyhedron()` is inside a library — which line of *your* script reached it:
 
 ```
-WARNING: polyhedron: mesh is not closed -- 31 boundary edge(s); drawing it
-as a surface, but it cannot take part in any CSG operation
+WARNING: polyhedron: mesh is not closed -- 31 boundary edge(s), first at
+[0, 2, 0.249988] - [-0.0000111048, 2, 0.25]; drawing the object as an open
+surface rather than a solid -- nothing is patched. hull() can still use its
+points, but it cannot take part in union/difference/intersection
 in file BOSL2/vnf.scad, line 1624, from my_model.scad, line 4
 ```
 
@@ -53,7 +55,16 @@ Usually one face is missing or a face list has a wrong index. Three things that 
 
 - **The `from` clause** is your own line — the call that reached the broken mesh, even when the `polyhedron()` itself lives deep in a library.
 - The edge count tells you roughly how much is missing — 4 is one absent quad, 3 one absent triangle.
+- **The coordinates name one of the open edges**, which is the only way to find the hole in generated geometry: three bad edges in a few thousand triangles are invisible by eye.
 - Right-click the point list in the editor → **View as VNF…** to inspect vertices and faces in 3D, with backfaces in magenta.
+
+**If the two coordinates are almost identical**, as in the example above — 2×10⁻⁵ apart — nothing is missing at all. Two vertices that should be one have drifted apart, so triangles that ought to share an index don't, and their shared edge reads as two boundary edges. Generated meshes do this when the same point is computed independently by each cell that owns it. [`mesh_repair()`](Language-Other-Modules#mesh_repair) with a tolerance a little larger than the gap welds them back together:
+
+```openscad
+mesh_repair(0.0001) isosurface(...);
+```
+
+Fixing whatever emitted the duplicate vertices is better still — repair costs a full pass over the geometry on every render.
 
 Note that a **closed** mesh always builds, no matter how badly wound or self-intersecting. If your polyhedron renders as a solid but looks inside-out, that's reversed winding, not this problem — OpenSCAD wants faces listed clockwise seen from outside.
 
