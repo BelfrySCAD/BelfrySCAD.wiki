@@ -57,6 +57,10 @@ The result grows by the size of the sweeping shape — subtract it from your nom
 
 ## `minkowski_difference`
 
+<img src="images/lang/minkowski-difference.png" width="240">
+
+*An L-bracket eroded by `sphere(5)`. Erosion keeps the convex edges sharp and fillets the concave one: the sphere's centre can never sit within 5 mm of both walls of the notch at once, so a 5 mm radius is left behind.*
+
 > **BelfrySCAD extension** — feature name `minkowski-diff`. OpenSCAD has no equivalent. Detect it with [`supported_feature("minkowski-diff")`](Language-Extensions#feature-detection), which is `0` where it is missing. See [Language Extensions](Language-Extensions).
 
 ```openscad
