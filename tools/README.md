@@ -18,9 +18,9 @@ how the app renders shows up in the docs the next time these are rebuilt.
 
 Append **`,edges`** to draw the wireframe. The `sphere-style-*` strip, the
 `simplify-*` pair and the `mesh-repair-*` pair use it: in all three, how the
-surface is triangulated *is* the subject. Append **`,tt`** for ThrownTogether,
-which paints face backsides magenta — only `mesh-repair-open` uses it, and it
-turns off the repaint described below, since there the magenta is the point. Everywhere else the shape is the subject and the diagonals are
+surface is triangulated *is* the subject. Append **`,bf`** to paint face backsides
+magenta (`--view backfaces`) — only `mesh-repair-open` uses it, and it turns
+off the repaint described below, since there the magenta is the point. Everywhere else the shape is the subject and the diagonals are
 clutter — a `cube` should look like a box, not like two triangles per face.
 
 Every image is rendered at **3× and downsampled**, which is both better

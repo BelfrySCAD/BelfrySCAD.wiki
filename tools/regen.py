@@ -26,9 +26,9 @@ SPEC = {
        for k in ("dense", "coarse")},
     # Same again for mesh_repair: the filled fan is only visible as wireframe,
     # and the hole has to be seen to be in the same place as what covers it.
-    # ,tt on the open one only: the magenta backsides are what say "this is
+    # ,bf on the open one only: the magenta backsides are what say "this is
     # a surface, not a solid". On the repaired one there are none to show.
-    "mesh-repair-open":   (f"fixed:{REPAIR_CAM},edges,tt", None),
+    "mesh-repair-open":   (f"fixed:{REPAIR_CAM},edges,bf", None),
     "mesh-repair-closed": (f"fixed:{REPAIR_CAM},edges", None),
     "cube": ("3d", None), "sphere": ("3d", None), "polyhedron": ("3d", None),
     "cylinder": ("3d", None), "cylinder-cone": ("3d", None),

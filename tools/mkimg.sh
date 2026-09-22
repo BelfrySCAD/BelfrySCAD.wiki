@@ -4,9 +4,9 @@
 #                    fits only distance) -- for a standalone illustration
 #   append ",edges"  draw the wireframe. Only style=, simplify and mesh_repair
 #                    want it; elsewhere the triangulation is clutter.
-#   append ",tt"     ThrownTogether: paint face backsides magenta. For a mesh
-#                    that is MEANT to be open -- it is the only way the
-#                    picture says so. Disables the repaint below.
+#   append ",bf"     paint face backsides magenta. For a mesh that is MEANT to
+#                    be open -- it is the only way the picture says so.
+#                    Disables the repaint below.
 #   3do / 2do        fixed distance + axes, so the ORIGIN stays visible --
 #                    the only way a center= comparison means anything
 #   fixed:<spec>     one explicit camera, for a comparison SET where sizes
@@ -21,10 +21,10 @@ SPEC="$3"
 VIEW=""
 # Flags always trail the mode, and a fixed: camera is full of commas, so peel
 # them off the end rather than splitting on ",".
-while [[ "$SPEC" == *,edges || "$SPEC" == *,tt ]]; do
+while [[ "$SPEC" == *,edges || "$SPEC" == *,bf ]]; do
   case "$SPEC" in
     *,edges) VIEW="${VIEW:+$VIEW,}edges";          SPEC="${SPEC%,edges}" ;;
-    *,tt)    VIEW="${VIEW:+$VIEW,}throwntogether"; SPEC="${SPEC%,tt}" ;;
+    *,bf)    VIEW="${VIEW:+$VIEW,}backfaces";      SPEC="${SPEC%,bf}" ;;
   esac
 done
 MODE="$SPEC"
@@ -42,7 +42,7 @@ python3 - "$2" "$VIEW" <<'PY'
 import sys
 from PIL import Image
 out = sys.argv[1]; src = out[:-4] + "_ss.png"
-tt = "throwntogether" in (sys.argv[2] if len(sys.argv) > 2 else "")
+bf = "backfaces" in (sys.argv[2] if len(sys.argv) > 2 else "")
 im = Image.open(src).convert("RGB"); w, h = im.size; px = im.load()
 # The viewport paints backfaces a hardcoded (255,0,255) as its inverted-normal
 # cue. Drawn WITH edges, a few silhouette pixels of a CLOSED solid lose the
@@ -53,9 +53,9 @@ im = Image.open(src).convert("RGB"); w, h = im.size; px = im.load()
 # checking with render()'s volume sign before blaming this.
 def bad(c): return c[0] > 90 and c[2] > 90 and c[1] < c[0] * 0.6
 hits = [(x, y) for y in range(h) for x in range(w) if bad(px[x, y])]
-# Under ThrownTogether the magenta is the picture, not an artifact: repainting
-# it would erase the one thing the image is there to show.
-for x, y in ([] if tt else hits):
+# With backfaces asked for, the magenta is the picture, not an artifact:
+# repainting it would erase the one thing the image is there to show.
+for x, y in ([] if bf else hits):
     for dx, dy in ((0,1),(0,-1),(1,0),(-1,0),(0,2),(0,-2),(2,0),(-2,0),(0,3),(0,-3)):
         nx, ny = x+dx, y+dy
         if 0 <= nx < w and 0 <= ny < h and not bad(px[nx, ny]):
@@ -63,8 +63,8 @@ for x, y in ([] if tt else hits):
 n = w // 3
 im.resize((n, n), Image.LANCZOS).save(out)
 frac = 100.0 * len(hits) / (w*h)
-flag = "   <-- CHECK WINDING" if frac > 5 and not tt else ""
-note = " backface, expected" if tt else ""
+flag = "   <-- CHECK WINDING" if frac > 5 and not bf else ""
+note = " backface, expected" if bf else ""
 print(f"  {out.split('/')[-1]:28s} {len(hits):6d} px ({frac:4.1f}%){note}{flag}")
 PY
 rm -f "${2%.png}_ss.png"
