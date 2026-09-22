@@ -345,7 +345,9 @@ For a conditional stop, put [`breakpoint(cond)`](Language-Other-Modules#breakpoi
 
 ## Undo and Redo
 
-Everything routes through one undo stack per window: typing, gizmo drags in the viewport, **Edit as…** saves, AI-proposed edits, and Customizer writes. So ⌘Z takes back a gizmo drag exactly as it takes back a keystroke.
+**Each tab has its own undo history**, and ⌘Z applies to the tab you are looking at. Undoing past the beginning of one tab's history does nothing; it never reaches into another tab.
+
+Within a tab, everything routes through that one history: typing, gizmo drags in the viewport, **Edit as…** saves, AI-proposed edits, and Customizer writes. So ⌘Z takes back a gizmo drag exactly as it takes back a keystroke.
 
 Editable data-viewer dialogs keep their **own** undo stack while open, scoped to that dialog. A continuous gesture — dragging a vertex, or a keyboard nudge — collapses into one undo step rather than one per frame.
 
