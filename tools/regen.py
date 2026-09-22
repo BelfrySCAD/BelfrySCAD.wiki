@@ -40,6 +40,9 @@ SPEC = {
     "rotate-extrude": ("3d", None),
     "roof": ("3d", None), "roof-complex": ("3d", None), "roof-letter": ("3d", None),
     "square": ("2d", None), "circle": ("2d", None), "polygon": ("2d", None),
+    # Needs Geeza Pro and Devanagari MT -- macOS system fonts. Elsewhere,
+    # substitute faces that have the glyphs.
+    "text": ("2d", None),
     "offset": ("2d", None), "fill": ("2d", None),
     # Reads g_surface.dat beside it -- surface() resolves the path against the
     # script, not the cwd, so mkimg.sh cd-ing elsewhere does not matter.

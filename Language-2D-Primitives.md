@@ -90,6 +90,10 @@ polygon(
 
 ## `text`
 
+<img src="images/lang/text.png" width="240">
+
+*Three `text()` calls. The Arabic is joined and runs right to left, and the Devanagari carries its conjunct and matras — both are HarfBuzz shaping the string, not glyphs placed one after another.*
+
 ```openscad
 text(text = "", size = 10, font = "", halign = "left", valign = "baseline", spacing = 1,
      direction = "", language = "", script = "")
