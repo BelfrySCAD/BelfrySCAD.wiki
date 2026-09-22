@@ -50,6 +50,12 @@ If several statements are marked `!`, all of them show.
 
 ## `#` — highlight
 
+<img src="images/lang/highlight.png" width="240">
+
+*The example below. The cylinder cuts the cube — the hole is there — and is
+drawn again in pink over the top, including the part of it that sticks out
+into thin air.*
+
 ```openscad
 difference() {
     cube(20, center=true);
@@ -64,6 +70,11 @@ This is the everyday tool for debugging a `difference()` that isn't removing wha
 ---
 
 ## `%` — background
+
+<img src="images/lang/background.png" width="240">
+
+*The example below. The plate is ghosted and is not part of the model: it does
+not union with the part, and it will not appear in an export.*
 
 ```openscad
 %cube([100, 100, 1], center=true);        // a reference plate

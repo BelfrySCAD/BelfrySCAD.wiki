@@ -39,6 +39,7 @@ SPEC = {
     "linear-extrude": ("3d", None), "linear-extrude-twist": ("3d", None),
     "rotate-extrude": ("3d", None),
     "roof": ("3d", None), "roof-complex": ("3d", None), "roof-letter": ("3d", None),
+    "highlight": ("3d", None), "background": ("3d", None),
     "square": ("2d", None), "circle": ("2d", None), "polygon": ("2d", None),
     # Needs Geeza Pro and Devanagari MT -- macOS system fonts. Elsewhere,
     # substitute faces that have the glyphs.

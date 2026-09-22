@@ -32,7 +32,7 @@ looking and how the silhouette artifact below gets averaged away.
 python3 regen.py
 ```
 
-Rebuilds all 44 from the sources here, with the mode and distance each one
+Rebuilds all 46 from the sources here, with the mode and distance each one
 needs recorded in the script rather than typed on the day.
 
 ## The backface count
@@ -55,10 +55,16 @@ wrong way round. `-560` before, `+560` after.
 
 Before BelfrySCAD **0.81.1** a few silhouette pixels also leaked here with
 edges on, and these images were repainted to hide it. That is fixed at source
-now: the edge pass biases its lines toward the viewer instead of shoving
+now -- the edge pass biases its lines toward the viewer instead of shoving
 surfaces back with a slope-scaled polygon offset, which at a near-edge-on
-silhouette used to push a face behind its own backface. So the count is a
-pure winding check again.
+silhouette used to push a face behind its own backface -- so the repaint is
+gone and the count is a pure winding check again.
+
+The cue shades to `(k,0,k)`: green exactly 0, red equal to blue. `#` highlight
+pink is `(177,111,111)` -- red well above green, green equal to blue -- so the
+two are told apart on that, not on a brightness threshold. The looser test
+this replaced counted the highlight overlay as backfaces and, while the
+repaint still existed, erased it from `g_highlight.scad`'s image.
 
 ## Screenshots of the dialogs
 

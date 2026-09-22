@@ -44,27 +44,22 @@ from PIL import Image
 out = sys.argv[1]; src = out[:-4] + "_ss.png"
 bf = "backfaces" in (sys.argv[2] if len(sys.argv) > 2 else "")
 im = Image.open(src).convert("RGB"); w, h = im.size; px = im.load()
-# The viewport paints backfaces a hardcoded (255,0,255) as its inverted-normal
-# cue. Drawn WITH edges, a few silhouette pixels of a CLOSED solid lose the
-# depth tie and show it -- an artifact the shader already half-mitigates with
-# a depth nudge. Repaint from a non-magenta neighbour so the documentation
-# shows geometry rather than a rendering bug. A large count here means the
-# winding is genuinely inverted, not that the artifact is bad -- worth
-# checking with render()'s volume sign before blaming this.
-def bad(c): return c[0] > 90 and c[2] > 90 and c[1] < c[0] * 0.6
-hits = [(x, y) for y in range(h) for x in range(w) if bad(px[x, y])]
-# With backfaces asked for, the magenta is the picture, not an artifact:
-# repainting it would erase the one thing the image is there to show.
-for x, y in ([] if bf else hits):
-    for dx, dy in ((0,1),(0,-1),(1,0),(-1,0),(0,2),(0,-2),(2,0),(-2,0),(0,3),(0,-3)):
-        nx, ny = x+dx, y+dy
-        if 0 <= nx < w and 0 <= ny < h and not bad(px[nx, ny]):
-            px[x, y] = px[nx, ny]; break
+# The viewport's inverted-normal cue: a hardcoded (255,0,255) that shades to
+# (k,0,k). Count it and report it -- on a closed solid it should be 0, so a
+# nonzero count means the winding is inverted and the solid is being drawn
+# from inside. Check with render()'s volume sign, not by eye.
+#
+# The green channel is exactly 0 and r == b, which is what separates the cue
+# from `#` highlight pink -- (177,111,111), r >> g == b. A looser test used
+# to catch the highlight overlay and, back when this repainted what it found,
+# erased it.
+def bad(c): return c[1] == 0 and c[0] > 40 and abs(c[0] - c[2]) <= 2
+hits = sum(1 for y in range(h) for x in range(w) if bad(px[x, y]))
 n = w // 3
 im.resize((n, n), Image.LANCZOS).save(out)
-frac = 100.0 * len(hits) / (w*h)
-flag = "   <-- CHECK WINDING" if frac > 5 and not bf else ""
+frac = 100.0 * hits / (w*h)
+flag = "   <-- CHECK WINDING" if frac > 1 and not bf else ""
 note = " backface, expected" if bf else ""
-print(f"  {out.split('/')[-1]:28s} {len(hits):6d} px ({frac:4.1f}%){note}{flag}")
+print(f"  {out.split('/')[-1]:28s} {hits:6d} px ({frac:4.1f}%){note}{flag}")
 PY
 rm -f "${2%.png}_ss.png"
