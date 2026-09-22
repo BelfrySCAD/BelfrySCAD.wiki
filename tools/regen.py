@@ -10,6 +10,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 STYLE_CAM = "0,0,0,55,0,25,70"   # sphere-style strip, and the simplify pair
+REPAIR_CAM = "0,0,0,55,0,25,95"  # the mesh_repair pair -- a 20mm cube needs
+                                 # more back-off than a 20mm sphere
 
 # name -> (mode, distance)
 SPEC = {
@@ -22,6 +24,10 @@ SPEC = {
     # Edges on, because the triangle count is the whole subject.
     **{f"simplify-{k}": (f"fixed:{STYLE_CAM},edges", None)
        for k in ("dense", "coarse")},
+    # Same again for mesh_repair: the filled fan is only visible as wireframe,
+    # and the hole has to be seen to be in the same place as what covers it.
+    **{f"mesh-repair-{k}": (f"fixed:{REPAIR_CAM},edges", None)
+       for k in ("open", "closed")},
     "cube": ("3d", None), "sphere": ("3d", None), "polyhedron": ("3d", None),
     "cylinder": ("3d", None), "cylinder-cone": ("3d", None),
     "union": ("3d", None), "difference": ("3d", None), "intersection": ("3d", None),
