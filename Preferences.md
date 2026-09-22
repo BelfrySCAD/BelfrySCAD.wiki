@@ -17,7 +17,6 @@ The dialog is **non-modal** and has no OK/Cancel — only **Close**. Every contr
 | Indent size | `4` | Applies to Tab, auto-indent and indent guides |
 | Show column guides | on | The faint vertical lines |
 | Column guide column(s) | `80` | One column, or several separated by commas — `67, 100` draws both |
-| Reformat style | `Default` | Which profile plain **Reformat Selection** uses — Compact, Default or Expanded. See [Code Editor](Code-Editor#selection) |
 | Down arrow at the last line adds a new line | off | Off stops at the end of the file, as other editors do. ⇧Down stops there either way |
 | A file opened from the desktop goes to the running BelfrySCAD as a new tab | on | Off gives each file its own window. Read once at launch |
 | Coverage overlay also tints covered spans green | on | Off marks only what never ran (red). See [Testing and Coverage](Testing-and-Coverage#the-coverage-overlay) |

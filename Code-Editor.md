@@ -272,14 +272,13 @@ Available names come from the innermost stack frame — locals, globals, constan
 
 ### Selection
 
-- **Reformat Selection** — pretty-prints the selected OpenSCAD source. Only offered when the selection parses.
-- **Reformat Selection As ▸ Compact / Default / Expanded** — the same, with a different profile for this one use.
+- **Reformat Selection ▸ Compact / Default / Expanded** — pretty-prints the selected OpenSCAD source with the profile you pick. Only offered when the selection parses.
 
-  ![Reformat Selection As](images/reformat-profiles.png)
+  ![Reformat Selection](images/reformat-profiles.png)
 
   Indentation and brace placement are normalised (K&R, in every profile), and `a,b` becomes `a, b` between arguments and vector elements. Numbers keep their exact spelling — `1.500` and `1e3` are not rewritten.
 
-  **How much vertical space it may spend is the profile's business**, set in [Preferences ▸ Editor ▸ Reformat style](Preferences#editor-tab):
+  **How much vertical space it may spend is the profile's business**, picked from the submenu for that one reformat:
 
   | | Compact | Default | Expanded |
   |---|---|---|---|
@@ -307,11 +306,11 @@ Available names come from the innermost stack frame — locals, globals, constan
 
 ## Reflowing a comment
 
-Put the cursor anywhere in a comment, right-click, and pick **Reflow Comment…**. It asks which column to wrap to, then rewraps the block with each line's own prefix repeated — `//   ` stays `//   `, and an indented comment keeps its indentation.
+Select the comment lines, right-click, and pick **Reflow Comment…**. It asks which column to wrap to, then rewraps them with each line's own prefix repeated — `//   ` stays `//   `, and an indented comment keeps its indentation.
 
-The dialog opens on your rightmost [column guide](#indent-and-column-guides) and **remembers your answer for the rest of the session**, so working down a file is right-click-Enter for each block after the first. Cancelling changes nothing, and so does reflowing something already wrapped to that width.
+The dialog opens on your rightmost [column guide](#indent-and-column-guides) and **remembers your answer for the rest of the session**, so working down a file is select-right-click-Enter for each block after the first. Cancelling changes nothing, and so does reflowing something already wrapped to that width.
 
-**The block is the run of lines sharing the cursor line's exact prefix.** That is what makes this usable on documentation comments:
+**The selection is the whole input** — what gets rewrapped is exactly what you highlighted, no more. That is what makes this usable on documentation comments:
 
 ```openscad
 // Description:
@@ -321,14 +320,18 @@ The dialog opens on your rightmost [column guide](#indent-and-column-guides) and
 //   size = The width.
 ```
 
-Reflowing from inside the body rewraps the two `//   ` lines and leaves `// Description:` and `// Arguments:` alone — those are `// `, a different prefix. A looser rule would fold your headers into the paragraph.
+Selecting the two `//   ` body lines rewraps those and leaves `// Description:` and `// Arguments:` alone. Nothing is guessed from the prefix: a docsgen `//   .` spacer or a markdown table indented into a body is prose only if you say it is, and saying so is selecting it.
 
-Select lines first to reflow a range of your own choosing instead. A selection reaching into code is refused, and a trailing comment after code (`cube(1); // why`) is never offered at all — the code before it is not prose.
+Every selected line has to be a whole-line comment. A selection reaching into code is refused, and a trailing comment after code (`cube(1); // why`) is never offered at all — the code before it is not prose.
 
 Two more rules:
 
 - **A long word is never broken.** A URL or a `some_function()` stays on one line even if it overshoots, since splitting either destroys it.
 - **A bare `//` line is a paragraph break.** It survives, and the paragraphs either side wrap separately.
+
+**Neither reflowing nor reformatting renders.** Both only move whitespace and
+comment text, so the geometry cannot have changed — and a render mid-edit
+would report syntax errors in the lines you have not finished writing.
 
 ---
 

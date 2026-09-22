@@ -26,6 +26,11 @@ This is deliberate. Every render is a full CSG evaluation through Manifold, so t
 
 **Design ▸ Render with Profiling** is separate and explicitly opt-in — see below.
 
+**Editing the source is never a trigger**, however the edit is made. That
+includes **Reformat Selection** and **Reflow Comment…**, which rewrite the
+text but only move whitespace and comment text — see
+[Code Editor](Code-Editor#selection).
+
 ## When the viewport empties
 
 The viewport normally keeps the last render, including while your code is
