@@ -93,6 +93,10 @@ Eroding by a `cube()` is exact. Eroding by a `sphere()` leaves the result very s
 
 ## `fill`
 
+<img src="images/lang/fill.png" width="240">
+
+*`text("BOP")` above, `fill()` of the same text below. Each counter is an enclosed hole, so each one goes; the glyph outlines themselves are untouched.*
+
 ```openscad
 fill() { ... }
 ```

@@ -31,7 +31,7 @@ looking and how the silhouette artifact below gets averaged away.
 python3 regen.py
 ```
 
-Rebuilds all 36 from the sources here, with the mode and distance each one
+Rebuilds all 37 from the sources here, with the mode and distance each one
 needs recorded in the script rather than typed on the day.
 
 ## The backface count
