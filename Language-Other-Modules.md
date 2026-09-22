@@ -119,6 +119,12 @@ Two outlines that overlap once the holes between them are gone come back as **on
 
 > **BelfrySCAD extension** — feature name `simplify-op`. OpenSCAD has no equivalent. Detect it with [`supported_feature("simplify-op")`](Language-Extensions#feature-detection), which is `0` where it is missing. See [Language Extensions](Language-Extensions).
 
+| 1984 triangles | `simplify(0.25)` — 848 |
+|---|---|
+| <img src="images/lang/simplify-dense.png" width="250"> | <img src="images/lang/simplify-coarse.png" width="250"> |
+
+*A Ø20 sphere with an 8 mm bore at `$fn=48`. Same camera, same silhouette, same hole — only the triangulation changed.*
+
 ```openscad
 simplify(tolerance) { ... }
 ```

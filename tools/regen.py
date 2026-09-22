@@ -9,14 +9,19 @@ import subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-STYLE_CAM = "0,0,0,55,0,25,70"   # one camera for the whole sphere-style strip
+STYLE_CAM = "0,0,0,55,0,25,70"   # sphere-style strip, and the simplify pair
 
 # name -> (mode, distance)
 SPEC = {
-    # The only images drawn WITH the wireframe: the whole point of style= is
-    # how the surface is triangulated, so the triangulation is the subject.
+    # Drawn WITH the wireframe: the whole point of style= is how the surface
+    # is triangulated, so the triangulation is the subject.
     **{f"sphere-style-{s}": (f"fixed:{STYLE_CAM},edges", None)
        for s in ("orig", "aligned", "stagger", "octa", "icosa")},
+    # The simplify pair shares that camera for the same reason: the two are
+    # read against each other, so they cannot be framed independently.
+    # Edges on, because the triangle count is the whole subject.
+    **{f"simplify-{k}": (f"fixed:{STYLE_CAM},edges", None)
+       for k in ("dense", "coarse")},
     "cube": ("3d", None), "sphere": ("3d", None), "polyhedron": ("3d", None),
     "cylinder": ("3d", None), "cylinder-cone": ("3d", None),
     "union": ("3d", None), "difference": ("3d", None), "intersection": ("3d", None),

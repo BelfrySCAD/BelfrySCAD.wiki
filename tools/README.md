@@ -16,11 +16,10 @@ how the app renders shows up in the docs the next time these are rebuilt.
 | `3do` / `2do` | fixed distance, axes drawn | anything about `center=` — auto-framing hides the very difference being shown |
 | `fixed:<spec>` | one explicit camera | a comparison **set**, where sizes must stay comparable across images (the `sphere-style-*` strip) |
 
-Append **`,edges`** to draw the wireframe. Only the `sphere-style-*` images
-use it: how the surface is triangulated *is* the difference between the
-styles, so there the triangulation is the subject. Everywhere else the shape
-is the subject and the diagonals are clutter — a `cube` should look like a
-box, not like two triangles per face.
+Append **`,edges`** to draw the wireframe. Only the `sphere-style-*` strip and
+the `simplify-*` pair use it: in both, how the surface is triangulated *is*
+the subject. Everywhere else the shape is the subject and the diagonals are
+clutter — a `cube` should look like a box, not like two triangles per face.
 
 Every image is rendered at **3× and downsampled**, which is both better
 looking and how the silhouette artifact below gets averaged away.
@@ -31,7 +30,7 @@ looking and how the silhouette artifact below gets averaged away.
 python3 regen.py
 ```
 
-Rebuilds all 37 from the sources here, with the mode and distance each one
+Rebuilds all 39 from the sources here, with the mode and distance each one
 needs recorded in the script rather than typed on the day.
 
 ## The backface count
