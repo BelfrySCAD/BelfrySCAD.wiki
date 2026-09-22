@@ -392,6 +392,10 @@ That is the shortest route from an SVG to path data you can compute with: no
 
 ## `surface`
 
+<img src="images/lang/surface.png" width="240">
+
+*`sin(r)/r` as a 25×25 `.dat`, at `scale([1,1,1.5])`. The resolution is the file's, not `$fn`'s — and the skirt down to `z = 0` is why this is a solid rather than a sheet.*
+
 ```openscad
 surface(file, center = false, invert = false)
 ```
