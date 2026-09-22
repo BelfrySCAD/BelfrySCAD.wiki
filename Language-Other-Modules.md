@@ -440,6 +440,10 @@ $children             // how many child statements were given
 
 ## `intersection_for`
 
+<img src="images/lang/intersection-for.png" width="240">
+
+*The example further down: four bars at 0°, 45°, 90° and 135°, ghosted with `%` for the picture. The solid core is the only volume all four share.*
+
 ```openscad
 intersection_for (var = range) { ... }
 ```
