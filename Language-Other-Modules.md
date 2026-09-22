@@ -165,7 +165,7 @@ Two things worth knowing:
 |---|---|
 | <img src="images/lang/mesh-repair-open.png" width="250"> | <img src="images/lang/mesh-repair-closed.png" width="250"> |
 
-*Left, you are looking at the inside of the far walls through the opening: the `polyhedron()` draws, but it is a surface, not a solid. Right, step 4 has spanned the one boundary loop with a triangle fan — `mesh_repair: 1 hole filled (2 triangles)` — and the result can take part in a boolean.*
+*Left, the magenta is the viewport's inverted-normal cue: you are seeing the **backs** of the far walls through the opening, which is what an open surface looks like. The `polyhedron()` draws, but it is not a solid. Right, step 4 has spanned the one boundary loop with a triangle fan — `mesh_repair: 1 hole filled (2 triangles)` — no backfaces are reachable any more, and the result can take part in a boolean.*
 
 ```openscad
 mesh_repair(tolerance) { ... }
