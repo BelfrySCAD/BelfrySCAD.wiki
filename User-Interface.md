@@ -112,6 +112,7 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Indent / Undent | Tab / ⇧Tab |
 | Comment / Uncomment | ⌘/ and ⇧⌘/ |
 | Find… / Find & Replace… | ⌘F / ⇧⌘F |
+| Jump to Next Error | ⌘' — puts the cursor on the syntax error the editor has marked |
 | Word Wrap | checkable, persisted |
 | Read Only | checkable — reflects and overrides the current tab's state |
 | Preferences… | ⌘, (in the application menu on macOS) |
