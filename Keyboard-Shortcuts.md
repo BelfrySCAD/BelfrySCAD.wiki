@@ -13,6 +13,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘W | Close tab |
 | ⌘S | Save. Renders too, but only with **Design ▸ Automatic Reload and Render** on |
 | ⇧⌘S | Save As |
+| ⌥⌘S | Save All |
 | ⌘E | Export… |
 | ⌘Q | Quit |
 

@@ -98,6 +98,7 @@ Right-click any of the four camera fields for **Copy $vp\*** (that one) or **Cop
 | Close | ⌘W |
 | Save | ⌘S — renders too, but only with **Automatic Reload and Render** on |
 | Save As… | ⇧⌘S |
+| Save All | ⌥⌘S — every modified tab in the window; an untitled one asks for a name, and cancelling stops the rest |
 | Export… | STL / OBJ / 3MF — see [Exporting](Exporting) |
 | Quit | ⌘Q — prompts per modified tab |
 
