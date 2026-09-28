@@ -121,7 +121,11 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 |---|---|
 | About BelfrySCAD | version, licence, and the versions of the libraries under it (in the application menu on macOS) |
 | Documentation | opens this wiki in your browser |
+| Report an Issue… | opens the issue tracker in your browser |
+| Check for Updates… | asks whether a newer release is out |
 | Font List… | every font `text()` can use, with the `font=` spec to copy — see [Fonts](Fonts) |
+| Color List… | every colour name `color()` accepts, sortable and filterable, with the name to copy |
+| Show Library Folder | opens the folder installed libraries live in (`~/Documents/OpenSCAD/libraries`, or `~/.local/share/OpenSCAD/libraries` on Linux), creating it if needed |
 
 ### Design
 
