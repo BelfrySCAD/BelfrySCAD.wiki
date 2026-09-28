@@ -113,6 +113,8 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Comment / Uncomment | ⌘/ and ⇧⌘/ |
 | Find… / Find & Replace… | ⌘F / ⇧⌘F |
 | Jump to Next Error | ⌘' — puts the cursor on the syntax error the editor has marked |
+| Toggle Bookmark | ⌘F2 — marks the cursor's line; its number gets a blue pill in the gutter |
+| Next / Previous Bookmark | F2 / ⇧F2 — jump between marked lines, wrapping round the file (on a Mac keyboard, add fn unless the F-keys are set to act as standard function keys) |
 | Word Wrap | checkable, persisted |
 | Read Only | checkable — reflects and overrides the current tab's state |
 | Preferences… | ⌘, (in the application menu on macOS) |

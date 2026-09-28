@@ -32,6 +32,8 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘F | Find |
 | ⇧⌘F | Find & Replace |
 | ⌘' | Jump to Next Error |
+| ⌘F2 | Toggle Bookmark |
+| F2 / ⇧F2 | Next / Previous Bookmark |
 | ⌘, | Preferences |
 | ⌘+ / ⌘− | Increase / decrease editor font size |
 
