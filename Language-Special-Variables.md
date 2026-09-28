@@ -13,24 +13,28 @@ Any `$`-prefixed named argument to any call — built-in or user-defined — mer
 
 ---
 
-## Resolution: `$fn`, `$fa`, `$fs`
+## Resolution: `$fn`, `$fe`, `$fa`, `$fs`
 
-These decide how finely circles, spheres, cylinders and revolves are faceted.
+These decide how finely circles, spheres, cylinders, revolves, `offset(r=)`, twisted extrusions and text are faceted.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `$fn` | `0` | Fixed number of fragments. When > 0 it overrides the other two |
+| `$fn` | `0` | Fixed number of fragments. When > 0 it overrides the other three |
+| `$fe` | unset | Most a curve may stray from the true circle, measured along a radius. When set it overrides `$fa`/`$fs` |
 | `$fa` | `12` | Minimum angle per fragment, in degrees |
 | `$fs` | `2` | Minimum length per fragment, in model units |
 
 The exact rule for a curve of radius `r`:
 
 ```
-if $fn > 0:  segments = max(3, $fn)
-otherwise:   segments = ceil( max( 5, min( 360/$fa, 2·π·r/$fs ) ) )
+if $fn > 0:        segments = ceil(max(3, $fn))
+else if $fe set:   segments = ceil( π / acos(1 - $fe/r) )      (5 once $fe/r ≥ 0.191)
+otherwise:         segments = ceil( max( 5, min( 360/$fa, 2·π·r/$fs ) ) )
 ```
 
-So there are never fewer than 5 fragments in automatic mode, or 3 with an explicit `$fn`. Non-positive `$fa` or `$fs` fall back to `12` and `2`.
+So there are never fewer than 5 fragments in automatic mode, or 3 with an explicit `$fn`. A fractional `$fn` rounds up. Non-positive `$fa` or `$fs` fall back to `12` and `2`. An arc — `rotate_extrude(angle=)` — gets its share of the full circle's count.
+
+**`$fe`** sizes facets by how far they may cut inside the true curve, so small and large curves come out equally smooth *to the eye* rather than equally many-sided: `$fe = 0.01` keeps every chord within 0.01 mm of its circle. It also sets how finely `linear_extrude(twist=)` is sliced. `$fe` is upstream OpenSCAD's too, but there it is experimental (`--enable=discretization-by-error`) and ignored without the flag; here it always applies. It is not predefined: read it with `is_undef($fe)`, which is silent, not bare. Feature name `discretization-by-error`.
 
 ```openscad
 sphere(10);                     // default: 30 fragments
@@ -38,6 +42,7 @@ sphere(10, $fn = 6);            // a low-poly gem
 sphere(10, $fn = 128);          // smooth, slow
 
 $fa = 1; $fs = 0.4;             // global high quality
+$fe = 0.01;                     // or: no facet more than 0.01 inside the curve
 ```
 
 **Practical advice.** Set `$fa`/`$fs` globally for the whole model and leave `$fn` unset. `$fn` gives every curve the same fragment count regardless of size, so a 1 mm fillet gets as many facets as a 100 mm barrel — wasteful on one and coarse on the other. Reach for `$fn` only when you want a specific polygon (`circle(5, $fn=6)` for a hexagon) or to keep a `minkowski()` operand cheap.

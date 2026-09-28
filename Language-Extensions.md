@@ -687,10 +687,11 @@ matches nothing.
 | `svg-class` | [`import(svg, class=)`](#importsvg-class) |
 | `object-function` | `object()` — experimental upstream, always on here |
 | `roof-op` | `roof()` — `method="voronoi"` only |
+| `discretization-by-error` | [`$fe`](Language-Special-Variables#resolution-fn-fe-fa-fs) — experimental upstream, always on here |
 | `linear-solve` | [`linear_solve()`](#linear_solve) |
 | `levelset` | [`levelset()`](#levelset) |
 
-Everything listed is at level `1` today. Thirteen names in all — every extension on this page has one.
+Everything listed is at level `1` today. Fifteen names in all — every extension on this page has one.
 
 The useful shape is an assert, which turns a silent wrong render into a clear stop:
 
