@@ -151,7 +151,20 @@ So the geometry came from somewhere else. `echo()` the suspect variable directly
 4. **Seed `rands()`.** Without a seed nothing depending on it can ever be cached.
 5. **Group before subtracting.** One `union()` then one `difference()` usually beats subtracting from each part.
 
-Press **Escape** to cancel a render that's taking too long.
+Press **Escape** to cancel a render that's taking too long. It works even when the script is looping silently; only a single CSG operation already running, such as one large `minkowski()`, has to finish first.
+
+---
+
+## `ERROR: Recursion detected calling module '…'`
+
+A module called itself, directly or through other modules, more than 16,384 levels deep. It is almost always recursion that never reaches its stopping case: check that every path through the module either stops calling itself or moves its argument toward the case that does.
+
+```openscad
+module steps(n) { if (n > 0) { cube(1); translate([1,0,1]) steps(n - 1); } }
+steps(10);          // stops: n reaches 0
+```
+
+OpenSCAD stops the same kind of script at around 14,000 levels. Recursive functions have a far higher limit.
 
 ---
 

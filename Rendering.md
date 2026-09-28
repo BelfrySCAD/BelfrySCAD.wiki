@@ -59,7 +59,7 @@ Parsing and evaluation run on a background thread, so the UI never freezes.
 
 - An overlay in the viewport shows elapsed seconds with cycling dots.
 - The cursor becomes a wait cursor.
-- **Escape cancels.** The console logs `Render cancelled.`
+- **Escape cancels.** The console logs `Render cancelled.` It stops the script wherever it is, including one that loops without printing anything. The one thing it cannot interrupt is a single CSG operation already under way, such as one large `minkowski()`; the render stops as soon as that finishes.
 - Starting a new render supersedes an in-flight one.
 
 Every outcome logs its wall-clock time to the console — `(482ms)`, or `(3.117s)` past a second. Successful renders also log the bounding box and camera position.

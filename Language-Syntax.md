@@ -252,6 +252,8 @@ washer(30, 12, 3);          // positional
 
 Parameters may have defaults; arguments may be positional, named, or both (positional first).
 
+Modules may be recursive, up to **16,384** nested module calls; past that the render stops with `Recursion detected calling module '…'`. OpenSCAD's own limit is about 14,000.
+
 ### Children
 
 A module can accept a block of child geometry:
