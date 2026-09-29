@@ -138,6 +138,8 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Render | **F6** |
 | Render with Profiling | per-call-site timing for one render |
 | Show Profile Report… | opens the last profiling result |
+| Send to Slicer | **F8** — opens the current render in your slicer as a 3MF, colours and parts intact — see [Exporting](Exporting#send-to-slicer) |
+| Choose Slicer… | which slicer Send to Slicer uses |
 | Run Tests… | pick a directory of `.scadtest` files and open the Testing pane — see [Testing and Coverage](Testing-and-Coverage) |
 | Dump CSG Tree to Console | the resolved CSG tree, as text |
 | Flush Caches | discards the geometry cache — for benchmarking, or if you suspect a stale result |

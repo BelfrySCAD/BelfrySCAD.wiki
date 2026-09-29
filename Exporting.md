@@ -180,6 +180,16 @@ STL and OFF merge everything into one mesh, because neither format can say other
 
 ---
 
+## Send to Slicer
+
+**Design ▸ Send to Slicer** (**F8**) opens the current render straight in your slicer — no save dialog, no file to find. It's BelfrySCAD's take on OpenSCAD's 3D Print: a printer prints G-code, not models, so the slicer is the step every print goes through, and PrusaSlicer, OrcaSlicer and Bambu Studio already send jobs on to your printer.
+
+- The model goes over as **3MF**, with the options your last 3MF export used, so colours and separate parts arrive intact. **PrusaSlicer, OrcaSlicer and Bambu Studio** read a multi-coloured 3MF as multi-material, one filament per object, which is why they're listed first. Cura and others import the parts; assign filaments there by hand.
+- The first time, it asks which slicer to use. BelfrySCAD looks for PrusaSlicer, OrcaSlicer, Bambu Studio, UltiMaker Cura, SuperSlicer and Creality's slicers where they normally install; you can also pick **System Default App** (whatever opens `.3mf` files) or any other application. **Design ▸ Choose Slicer…** changes it later.
+- The file is named like an export would be (`$export_name`, else the script's name) and written to a temporary folder the slicer reads from. Save the project from the slicer if you want to keep it.
+- A 2D model is refused: extrude it first.
+- In the **Flatpak** build only *System Default App* is offered — a sandboxed app can't see or start the slicers installed on the host.
+
 ## Preparing a model for printing
 
 - **Render at final resolution.** Set `$fa`/`$fs` low (`$fa = 1; $fs = 0.3;`) before exporting — a coarse preview mesh exports exactly as coarse as it looks.

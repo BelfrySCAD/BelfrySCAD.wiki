@@ -78,6 +78,7 @@ After **Adjust Value…** from the [right-click menu](Code-Editor#adjust-value).
 |---|---|
 | **F6** | Render |
 | **⇧F6** | Debug |
+| **F8** | Send to Slicer |
 | **F7** | Animate |
 | Escape | Cancel an in-progress render |
 
