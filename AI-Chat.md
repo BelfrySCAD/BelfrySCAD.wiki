@@ -20,6 +20,64 @@ re-rendered, reporting what it changed and how long the render took.
 
 ---
 
+## Quick start: step by step
+
+You need **one** way to reach an AI model. A subscription to a chat *website* (claude.ai, chatgpt.com) is **not** an API key: the website and the API are billed separately. The one exception is Claude, whose command-line tool can use a Claude Pro or Max subscription.
+
+Open **Edit ▸ Preferences** (on macOS, in the **BelfrySCAD** menu, or ⌘,) and choose the **AI** tab. The steps for whichever service you pick are shown right there, with links; **Help ▸ AI Chat Setup Guide** opens this page.
+
+### Claude, with a Pro or Max subscription (no API key)
+
+1. Install the [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code/setup).
+2. In a terminal, run `claude` once and sign in with your Claude account.
+3. In **Preferences ▸ AI**, choose **Service: Claude (Anthropic)**. The line under the fields should say *Will connect through the Claude CLI*. Leave **Model** empty to use the CLI's default.
+4. Press **Test**. You should see *✓ Connected through the Claude CLI*.
+
+### Claude, with an API key
+
+1. Create a key at [console.anthropic.com](https://console.anthropic.com/settings/keys). API use is billed pay-as-you-go, separately from any claude.ai subscription, so the account needs credit.
+2. In **Preferences ▸ AI**, choose **Service: Claude (Anthropic)** and paste the key into **API key**.
+3. Press **Fetch** and pick a model from the list.
+4. Press **Test**. You should see *✓ Connected: … answered, and can use tools*.
+
+If the Claude CLI is also installed, it is used first; the line under the fields says which way BelfrySCAD will connect.
+
+### ChatGPT (OpenAI), Gemini (Google AI) or Kimi (Moonshot)
+
+1. Create an API key: [OpenAI](https://platform.openai.com/api-keys) (billed separately from a ChatGPT subscription), [Google AI Studio](https://aistudio.google.com/apikey) (free tier available), or [Moonshot](https://platform.moonshot.ai/console/api-keys).
+2. Choose the matching **Service** and paste the key into **API key**. Leave **Base URL** as it is.
+3. Press **Fetch** and pick a model.
+4. Press **Test**.
+
+### Ollama: free, on your own computer
+
+1. Install [Ollama](https://ollama.com/download) and start it.
+2. Download a model that can use tools, e.g. `ollama pull qwen3`.
+3. Choose **Service: Ollama (local)**, press **Fetch**, pick the model, then **Test**.
+
+Nothing leaves your computer, but a local model is much slower than a hosted one.
+
+### GitHub Copilot
+
+1. Install GitHub's CLI: `npm install -g @github/copilot` (or `brew install copilot-cli`).
+2. In a terminal, run `copilot login` once.
+3. Choose **Service: GitHub Copilot (CLI)** and press **Test**.
+
+### When Test fails
+
+| Message | What to do |
+|---|---|
+| *refused the API key (401)* | Paste the key again in full; check the account has API access and credit. |
+| *Not found (404)* | The model name is wrong: press **Fetch** and pick one from the list. |
+| *too many requests or no credit left (429)* | Add credit to the account, or wait a minute. |
+| *can't use tools* | Pick another model; the chat needs one that can call tools. |
+| *Couldn't reach …* | Check the Base URL, and for Ollama that it is running. |
+| *The Claude CLI failed* | Run `claude` in a terminal and sign in. |
+
+Then open the chat with **View ▸ Show AI Chat**.
+
+---
+
 ## Setting up a provider
 
 **Preferences ▸ AI** has a **Service** dropdown of known providers — Claude, ChatGPT, Gemma/Gemini, Kimi, Ollama, GitHub Copilot and Custom.
