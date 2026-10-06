@@ -22,6 +22,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation | `sphere-styles` |
 | [`linear_solve()`](#linear_solve) | Solve a linear system, and get its determinant | `linear-solve` |
 | [`levelset()`](#levelset) | Build a shape or solid from a field of values, or a function | `levelset` |
+| [`profile_time()`](#profile_time) | Time a block of geometry, or an expression | `profile-time` |
 | [Feature detection](#feature-detection) | Ask, from a script, whether any of the above exist | — |
 
 
@@ -612,6 +613,72 @@ surface runs out of the box. A surface that leaves the box, like a gyroid
 filling it, therefore ends on a flat face rather than a torn one.
 
 > Feature name **`levelset`** — `supported_feature("levelset")` is `1` here, `0` where it is missing.
+
+---
+
+## `profile_time()`
+
+> Feature name **`profile-time`** — `supported_feature("profile-time")` is `1` here, `0` where it is missing. The expression form changes what *parses*, so guard a script that uses it.
+
+**The problem it solves:** finding out which part of a slow model is slow,
+without commenting things out and re-rendering.
+
+Wrap any block, with a label to tell several apart:
+
+```openscad
+profile_time("gears") {
+    for (i = [0:5]) rotate(i * 60) translate([20, 0, 0]) gear();
+}
+```
+
+The console then shows how long the block took, split into the time its
+script code ran and the time its geometry took to build:
+
+```
+PROFILE: gears: 412.37 ms (script 12.40 ms, geometry 399.97 ms)
+```
+
+Or time an expression; the assignment still gets the expression's value:
+
+```openscad
+pts = profile_time("path") bezier_curve(ctrl, 400);
+```
+```
+PROFILE: path: 3.12 ms
+```
+
+Put it at the front of a function's body to time every call, and the function
+still returns what it did. That works for a named function and for a function
+literal alike:
+
+```openscad
+function smooth(pts, n) = profile_time("smooth") [for (i = [0 : n - 1]) pts[i % len(pts)]];
+area = function (r) profile_time("area") PI * r * r;
+
+p = smooth(path, 3000);   // PROFILE: smooth: 2.90 ms
+a = area(10);             // PROFILE: area: 0.4 µs
+```
+
+Each call prints its own line, so a function called inside a loop reports
+once per call.
+
+Good to know:
+
+- **The label is optional.** Without one the line names where it is, as in
+  `PROFILE: line 12 of part.scad: ...`.
+- **Geometry is reported once it is built.** Script code runs first and
+  geometry is built afterwards, so a block's line comes after the script's
+  own `ECHO` output.
+- **A re-render reuses unchanged geometry.** When the block's geometry came
+  from the cache, the line says `geometry cached` instead of a time. Change
+  something inside the block to measure a real rebuild.
+- **Short times are in microseconds.** Anything under a millisecond prints
+  as `µs` (`script 351.8 µs`), so a fast part never reads `0.00 ms`.
+- **Blocks nest.** Each `profile_time()` reports its own line, and an outer
+  block's time includes the blocks inside it.
+
+> **Costs a keyword.** `profile_time` is a reserved word here, so it cannot be
+> a variable, module, function, argument or member name.
 
 ---
 
