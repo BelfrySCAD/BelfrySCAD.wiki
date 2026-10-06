@@ -30,7 +30,7 @@ BelfrySCAD reads and writes plain `.scad` files and implements the full OpenSCAD
 | **[Data Viewers](Data-Viewers)** | Inspecting and editing lists, paths, grids, matrices, VNFs |
 | **[AI Chat](AI-Chat)** | Providers, tools, permission modes, review-before-apply |
 | **[Libraries](Libraries)** | Installing BOSL2 and friends, `include` vs `use` |
-| **[Exporting](Exporting)** | 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, plus SVG/PDF for 2D and PNG images |
+| **[Exporting](Exporting)** | 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, POV-Ray, plus SVG/PDF/DXF for 2D and PNG images |
 | **[Testing and Coverage](Testing-and-Coverage)** | `.scadtest` suites, the Testing pane, coverage reports |
 | **[Documentation Generation](Documentation-Generation)** | Doc comment blocks, the Docs pane, `--docsgen`, `--mdimggen` |
 | **[Preferences](Preferences)** | Editor, viewport, color themes, AI settings |
@@ -68,9 +68,9 @@ The complete OpenSCAD language as BelfrySCAD implements it.
 - **The editor edits values, not just text.** Right-click any number or expression for [Adjust Value…](Code-Editor#adjust-value) and step it with the arrow keys, in units or degrees; right-click a comment to [rewrap it](Code-Editor#reflowing-a-comment) to a column, keeping its prefix.
 - **Language extensions.** `render()` in expression position measures its own geometry; `children(separate=true)` splices forwarded children as real statements. A script can detect them with `supported_feature()` and stay portable. See [Extensions](Language-Extensions).
 - **A built-in AI assistant** that can read your libraries and open scripts, look at the rendered viewport, measure the geometry, and propose edits for review. See [AI Chat](AI-Chat).
-- **2D export.** A model that is entirely 2D can be written as SVG or PDF at 1:1 — cut paths, and printed templates with a millimetre ruler on them. See [Exporting](Exporting#2d-export-svg-and-pdf).
+- **2D export.** A model that is entirely 2D can be written as SVG, PDF or DXF at 1:1 — cut paths, and printed templates with a millimetre ruler on them. See [Exporting](Exporting#2d-export-svg-pdf-and-dxf).
 - **A font picker.** Right-click a `font=` argument for a family/style picker with a preview you type into, rather than guessing at a name the system spells differently. See [Fonts](Fonts).
-- **`roof()` uses the voronoi method only.** `method="straight"` is accepted but falls back to voronoi with a warning.
+- **`roof()` uses the voronoi method only.** `method="straight"` is accepted but builds the same voronoi roof, without a warning.
 
 ## License
 

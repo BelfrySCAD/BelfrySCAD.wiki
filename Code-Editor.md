@@ -169,12 +169,16 @@ If you would rather Down keep going and add a line — the old behaviour — tur
 
 The completion popup appears after two identifier characters and lists:
 
-- 95 built-in names — keywords, modules, functions, constants and `$` variables
+- the built-in names — keywords, modules, functions, constants and `$` variables
 - every user-defined variable, function and module from the last successful render
 
 So completion of your own names becomes available once the file has rendered at least once.
 
-Enter or Tab accepts, Escape dismisses. Tab only indents while the popup is closed.
+Enter or Tab accepts, Escape dismisses. Tab only indents while the popup is closed. Accepting a module or function name also types its `(`.
+
+### Argument hints
+
+Typing `(` after a module or function name shows its argument list in a tooltip, such as `cube(size=1, center=false)`; `)` hides it. Built-ins (including `profile_time`) have their signatures written in; for your own modules and functions, and those reached through `include`/`use`, the declaration is read from its file, so you see exactly what the author wrote, defaults included. Those need a successful render first, as completion does. An unknown name shows nothing.
 
 ---
 
@@ -199,7 +203,11 @@ The editor's context menu adapts to what is under the cursor.
 ### Always
 
 - **Use Library…** — opens the [library picker](Libraries#using-an-installed-library) to insert an `include`/`use` line. Not offered on a read-only library file, which there is nothing to insert into.
-- **Go to Definition of 'name'** (for any identifier, including `$`-prefixed ones)
+- **Insert Template…** — a list of named snippets to insert at the cursor. See [Templates](#templates). Not offered on a read-only file.
+- **Go to Definition of 'name'** (for any identifier, including `$`-prefixed ones). For a built-in such as `cube` or `$fn`, which has no definition to jump to, this is **OpenSCAD Manual for module 'cube'…** instead, opening that entry of the OpenSCAD manual in your browser.
+- **Edit Parameter 'name'…** — when the name is a [Customizer](Customizer) parameter, opens its definition for editing.
+
+On a read-only file a greyed **Read Only Buffer** line marks where the editing items would have been.
 
 ### In a script that includes BOSL2
 
@@ -266,7 +274,7 @@ Draw the path or type the matrix in the dialog rather than working out the liter
 
 - **`Variable: x`** and **`Value: …`** — greyed-out headers showing the value under the cursor
 - **Print 'x' to Console**
-- **View 'x'…** — opens a data viewer, for values whose type supports one
+- **View 'x' as…** — opens a data viewer, for values whose type supports one
 
 Available names come from the innermost stack frame — locals, globals, constants and `$` specials. `$`-prefixed names are matched correctly even though the platform's word selection would exclude the `$`.
 
@@ -335,6 +343,14 @@ would report syntax errors in the lines you have not finished writing.
 
 ---
 
+## Templates
+
+**Edit ▸ Insert Template…** (Alt+Insert, or the right-click menu) lists named snippets and inserts the one you pick at the cursor. **Edit ▸ Manage Templates…** adds, edits and deletes them.
+
+The format and folder are OpenSCAD's, so templates written for either work in both: one JSON file per template, `{"key": "for", "content": "for (i = [^~^ : ]) {\n\t\n}"}`, where `key` is the name listed, `^~^` is where the cursor is left, and a tab is one indent level. Yours live in OpenSCAD's user folder (`~/Library/Application Support/OpenSCAD/templates` on macOS, `%LOCALAPPDATA%\OpenSCAD\templates` on Windows, `~/.config/OpenSCAD/templates` on Linux). A few built-ins ship with the app; editing one saves your own copy under the same name, which replaces it.
+
+---
+
 ## Breakpoints
 
 Click the line-number gutter to toggle a breakpoint. They can be added or removed **while a debug session is paused** and take effect immediately — useful for catching the next iteration of a loop you have already entered.
@@ -366,6 +382,12 @@ The parser is strict: a file either parses completely or not at all. While the s
 ## Syntax highlighting
 
 Keywords, types, numbers, strings and comments are coloured. Multi-line `/* */` comments highlight correctly across lines.
+
+---
+
+## Exact text
+
+The editor keeps every character exactly as it was loaded or typed. A non-breaking space (U+00A0) or a U+2028 line separator in a file stays what it is when you save, rather than being turned into a plain space or a newline.
 
 ---
 

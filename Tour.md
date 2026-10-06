@@ -144,6 +144,6 @@ One deliberate difference: **there is no preview mode.** F6 renders, ⇧F6 debug
 
 ## Try it
 
-**[Installation](Installation)** has the steps. **[Getting Started](Getting-Started)** builds your first model in five minutes, and **File ▸ Examples** ships 23 worked scripts covering everything from `linear_extrude` to `surface()`.
+**[Installation](Installation)** has the steps. **[Getting Started](Getting-Started)** builds your first model in five minutes, and **File ▸ Examples** ships 25 worked scripts covering everything from `linear_extrude` to `surface()`.
 
 BelfrySCAD is in active development: the pipeline, renderer, editor, debugger and the features shown above are implemented and in daily use, and work continues on the WYSIWYG drag-to-edit side. Bug reports and feedback are welcome.

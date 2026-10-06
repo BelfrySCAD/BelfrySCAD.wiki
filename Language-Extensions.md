@@ -1,6 +1,6 @@
 # Language Extensions
 
-Eleven things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
+Thirteen things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
 else on the [language pages](Language-Reference) behaves as OpenSCAD does;
 where it falls short instead, that is a
 [difference](Language-Reference#differences-from-openscad) rather than an
@@ -682,29 +682,6 @@ Good to know:
 
 ---
 
-## Feature detection
-
-**The problem it solves:** the extensions above fail differently in OpenSCAD, and the quiet failures are the dangerous ones. An unknown module is an error you will see. An unknown *argument* is silently dropped — `children(separate=true)` renders the wrong shape there with no warning at all.
-
-Three things to ask with, all readable from OpenSCAD as well, so the same file works in both:
-
-```openscad
-$_SUPPORTED_FEATURE                      // true here, undef in OpenSCAD
-supported_feature("separate-children")   // 1 here, undef in OpenSCAD
-$_BELFRYSCAD                             // [0, 44, 0] here, undef in OpenSCAD
-```
-
-`$_SUPPORTED_FEATURE` says only *"`supported_feature()` is callable here"* — it names the capability, not the vendor. Any implementation that adds the function is meant to set it, so if OpenSCAD ever does, a script guarding on it starts working there with no edit.
-
-It also solves the bootstrapping problem: you cannot safely *call* `supported_feature()` without first knowing it exists. Check the marker first, wrapped in `is_undef()`:
-
-```openscad
-if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
-    // the extension is available
-```
-
-**That is completely silent in OpenSCAD** — right branch, no warning. `is_undef()` is the one way to read a variable there without a complaint about it being unknown, and `&&` short-circuits, so the unknown function is never reached either. Written the shorter way (`if ($_SUPPORTED_FEATURE && …)`) it still works, but costs one `Ignoring unknown variable` line.
-
 ## `import(svg, class=)`
 
 > Feature name **`svg-class`** — `supported_feature("svg-class")` is `1` here, `0` where it is missing.
@@ -738,6 +715,29 @@ matches nothing.
 
 ---
 
+## Feature detection
+
+**The problem it solves:** the extensions above fail differently in OpenSCAD, and the quiet failures are the dangerous ones. An unknown module is an error you will see. An unknown *argument* is silently dropped — `children(separate=true)` renders the wrong shape there with no warning at all.
+
+Three things to ask with, all readable from OpenSCAD as well, so the same file works in both:
+
+```openscad
+$_SUPPORTED_FEATURE                      // true here, undef in OpenSCAD
+supported_feature("separate-children")   // 1 here, undef in OpenSCAD
+$_BELFRYSCAD                             // [1, 38, 0] here, undef in OpenSCAD
+```
+
+`$_SUPPORTED_FEATURE` says only *"`supported_feature()` is callable here"* — it names the capability, not the vendor. Any implementation that adds the function is meant to set it, so if OpenSCAD ever does, a script guarding on it starts working there with no edit.
+
+It also solves the bootstrapping problem: you cannot safely *call* `supported_feature()` without first knowing it exists. Check the marker first, wrapped in `is_undef()`:
+
+```openscad
+if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
+    // the extension is available
+```
+
+**That is completely silent in OpenSCAD** — right branch, no warning. `is_undef()` is the one way to read a variable there without a complaint about it being unknown, and `&&` short-circuits, so the unknown function is never reached either. Written the shorter way (`if ($_SUPPORTED_FEATURE && …)`) it still works, but costs one `Ignoring unknown variable` line.
+
 `supported_feature()` returns the **level** at which this build implements a feature, or `0` for one it does not — including a name it has never heard of, so probing for something from a future release is always safe. A level rather than a yes/no, so a feature whose behaviour changes later can be told from its earlier self.
 
 | Name | Feature |
@@ -757,8 +757,9 @@ matches nothing.
 | `discretization-by-error` | [`$fe`](Language-Special-Variables#resolution-fn-fe-fa-fs) — experimental upstream, always on here |
 | `linear-solve` | [`linear_solve()`](#linear_solve) |
 | `levelset` | [`levelset()`](#levelset) |
+| `profile-time` | [`profile_time()`](#profile_time) |
 
-Everything listed is at level `1` today. Fifteen names in all — every extension on this page has one.
+Everything listed is at level `1` today. Sixteen names in all — every extension on this page has one.
 
 The useful shape is an assert, which turns a silent wrong render into a clear stop:
 

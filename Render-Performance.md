@@ -1021,3 +1021,5 @@ openscad   -o out.stl --summary all --summary-file os.json   Dalek.scad
 ```
 
 See **[Command Line](Command-Line)** for the full set of headless options, and **[Rendering](Rendering)** for what triggers a render in the GUI.
+
+To find where your own model's time goes, rather than how long it takes in total, use **Design ▸ Render with Profiling** (see [Rendering ▸ Profiling](Rendering#profiling)), or wrap a suspect block in [`profile_time()`](Language-Extensions#profile_time), which prints its script and geometry time to the console.

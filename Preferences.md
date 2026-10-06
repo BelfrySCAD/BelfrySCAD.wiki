@@ -4,6 +4,8 @@
 
 The dialog is **non-modal** and has no OK/Cancel — only **Close**. Every control saves and applies **immediately**, to every open tab and viewport, so you can leave it open and adjust things while looking at the result.
 
+It has four tabs: **Viewport** (selected when it opens), **Editor**, **Render** and **AI**.
+
 ---
 
 ## Editor tab
@@ -18,7 +20,10 @@ The dialog is **non-modal** and has no OK/Cancel — only **Close**. Every contr
 | Show column guides | on | The faint vertical lines |
 | Column guide column(s) | `80` | One column, or several separated by commas — `67, 100` draws both |
 | Down arrow at the last line adds a new line | off | Off stops at the end of the file, as other editors do. ⇧Down stops there either way |
+| Highlight the current line | on | |
 | A file opened from the desktop goes to the running BelfrySCAD as a new tab | on | Off gives each file its own window. Read once at launch |
+| Check for a new release when BelfrySCAD starts | on | **Help ▸ Check for Updates…** works either way |
+| Show the Welcome window when BelfrySCAD starts without a file | on | **Help ▸ Welcome Screen…** reopens it |
 | Coverage overlay also tints covered spans green | on | Off marks only what never ran (red). See [Testing and Coverage](Testing-and-Coverage#the-coverage-overlay) |
 
 Word Wrap lives in the **Edit** menu, not here — it's a per-window toggle.
@@ -31,15 +36,25 @@ Export options are not here either: they are asked when you export, for the form
 
 | Setting | Default | |
 |---|---|---|
-| Color theme | `Cornfield` | See below |
+| Stereo mode | Cross-eyed Stereo | What **View ▸ Stereo** turns on: Cross-eyed Stereo, Wall-eyed Stereo, Grayscale Anaglyph or Color Anaglyph |
 | Eye separation (IPD) | `65.0` mm | Your interpupillary distance |
 | Screen distance | `600.0` mm | Eye-to-screen distance |
 | Stereo depth scale | `0.75` | Comfort trim |
+| Color theme | `Cornfield` | See below |
 | Faces cut by `difference()` keep the colour of the object they were cut from | off | Off paints a cut face with the *cutting* object's colour, or green when it has none, as OpenSCAD does. Toggling it re-renders the current design |
 
-The three stereo settings only matter with **View ▸ Stereo (Cross-eye)** enabled. Eye separation is computed from your actual physical measurements and your monitor's DPI, rather than a fixed percentage — so the depth reads correctly at your real seating position.
+The stereo settings only matter with **View ▸ Stereo** enabled. Eye separation is computed from your actual physical measurements and your monitor's DPI, rather than a fixed percentage — so the depth reads correctly at your real seating position.
 
 **Stereo depth scale** trims the geometrically exact separation, which can exceed comfortable disparity for objects near the camera. Lower it if stereo makes your eyes work.
+
+---
+
+## Render tab
+
+| Setting | Default | |
+|---|---|---|
+| Render a file when it is opened | on | Off opens a file without rendering it, so a file that hangs the renderer, or floods the Console, can still be opened and fixed. Press **F6** to render |
+| Stop rendering after | Never | Stop a render once it has produced this many warnings; nothing is drawn for a render stopped this way |
 
 ---
 
@@ -98,6 +113,9 @@ See [AI Chat](AI-Chat#setting-up-a-provider) for the full picture. In brief:
 | Model | Editable combo with a **Fetch** button |
 | API key | Per service — stored in the **OS keychain**, never in the settings file. Absent for Ollama and Copilot, which never use one |
 | Claude CLI / Copilot CLI | Where to find that CLI, when it isn't on `PATH`. Shown only for those two services |
+| Test | Sends one tiny request with these settings and says how it went |
+
+Under **Service**, each service shows step-by-step instructions for getting it working. The tab scrolls when they push the fields past the bottom of the dialog.
 
 Everything is stored per service, so several can be configured at once and switching keeps each one's key. The rows shown follow the service — a field that could not do anything for the selected one is hidden rather than left inert.
 

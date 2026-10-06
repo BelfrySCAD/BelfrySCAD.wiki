@@ -386,8 +386,6 @@ linear_extrude(3) region(offset(cut, r = -1));  // inset it, then extrude
 That is the shortest route from an SVG to path data you can compute with: no
 `render()`, no index resolving — `import()` hands back closed paths directly.
 
-> `.dxf` requires the optional `ezdxf` package: `pip install ezdxf`. A clear error names it if missing.
-
 ---
 
 ## `surface`
@@ -415,7 +413,7 @@ scale([1,1,0.2]) surface("heightmap.png", center=true, invert=true);
 
 **`.dat` format** — whitespace-separated numbers, one row per line. Blank lines and lines beginning with `#` are ignored. The **first row is the highest Y**, matching OpenSCAD.
 
-**Images** — luminance is computed as `Y = 0.2126R + 0.7152G + 0.0722B` and scaled to 0–100. Requires Pillow.
+**Images** — luminance is computed as `Y = 0.2126R + 0.7152G + 0.0722B` and scaled to 0–100.
 
 The bottom face is always at `z = 0`.
 

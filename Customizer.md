@@ -137,9 +137,9 @@ Parameters are found by parsing the file, so an assignment is recognised whereve
 
 You don't have to write the comment syntax by hand.
 
-- **The `+` button** at the top of the pane opens the **Parameter Editor** to create a new parameter.
+- **The `+` button** in the bottom-left corner of the pane opens the **Parameter Editor** to create a new parameter.
 - **Right-click any parameter row** for **Edit Parameter…** and **Delete Parameter…**.
-- The editor is also reachable from the code editor's right-click menu.
+- In the code editor, right-click a parameter's name (anywhere it is used) for **Edit Parameter 'name'…**.
 
 The Parameter Editor covers the name, type, default, description, tab group, and the constraint — including a table for building dropdown option/label pairs. Saving writes the assignment and its comments into the source in the right place; deleting removes them.
 
@@ -147,12 +147,12 @@ The Parameter Editor covers the name, type, default, description, tab group, and
 
 ## Presets
 
-A combo box with **`+`**, **`−`** and **Update** buttons sits above the tabs.
+A **Presets** combo box with **`+`**, **`−`** and **Update** (disk icon) buttons sits above the tabs.
 
 | Button | |
 |---|---|
 | **`+`** | Save the current values as a new named preset |
-| **Update** | Overwrite the selected preset with the current values |
+| **Update** (disk icon) | Overwrite the selected preset with the current values |
 | **`−`** | Delete the selected preset, after confirmation |
 
 Selecting a preset re-applies its values through the same write-back path as a manual edit — so it changes the source and triggers the same debounced render, if Automatic update is on.

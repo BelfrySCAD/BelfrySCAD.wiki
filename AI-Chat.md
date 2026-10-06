@@ -63,6 +63,10 @@ Nothing leaves your computer, but a local model is much slower than a hosted one
 2. In a terminal, run `copilot login` once.
 3. Choose **Service: GitHub Copilot (CLI)** and press **Test**.
 
+### Any other OpenAI-protocol server
+
+Choose **Service: Custom (OpenAI-protocol)**, set its **Base URL** (usually ending in `/v1`) and **API key**, press **Fetch**, pick a model, then **Test**.
+
 ### When Test fails
 
 | Message | What to do |

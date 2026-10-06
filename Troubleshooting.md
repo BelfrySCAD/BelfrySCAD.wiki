@@ -171,7 +171,7 @@ OpenSCAD stops the same kind of script at around 14,000 levels. Recursive functi
 ## `text()` renders nothing, or the wrong font
 
 - The font name must match what the platform reports. Try `fontmetrics(font="…").font` to see what actually resolved.
-- `direction`, `language` and `script` are **not implemented**, so right-to-left and complex scripts won't shape correctly.
+- Right-to-left or complex scripts shaping wrongly: set `direction`, `script` and `language` explicitly (for example `direction="rtl", script="arab"`). They are passed to the text shaper; left unset, it guesses from the text.
 
 ---
 
@@ -179,18 +179,10 @@ OpenSCAD stops the same kind of script at around 14,000 levels. Recursive functi
 
 | Message | Fix |
 |---|---|
-| Missing `ezdxf` | `pip install ezdxf` — required for `.dxf` |
-| Missing Pillow | `pip install Pillow` — required for PNG heightmaps |
 | `.json returns data, not geometry` | Use it as an expression: `data = import("f.json");` |
 | An STL warns "not a closed solid" | The file is open (has holes). It's drawn as a surface so you can inspect it, but can't be used in a boolean — repair it upstream |
 
 Paths resolve relative to the `.scad` file, not the working directory.
-
----
-
-## 3MF export isn't offered
-
-`lib3mf` has no ARM64 wheel, so 3MF is unavailable on Apple Silicon and ARM Linux. STL and OBJ are unaffected.
 
 ---
 
@@ -215,7 +207,7 @@ If it errors instead:
 | Symptom | Cause |
 |---|---|
 | `does not support tools`, or a Jinja template traceback | The model lacks the `tools` capability. Pick another — the pane always sends tools |
-| 404 naming the URL | Wrong base URL. For Ollama use `http://localhost:11434` |
+| 404 naming the URL | Wrong base URL. For Ollama use `http://localhost:11434/v1` |
 | 401 / 403 | API key problem |
 | It answers in prose instead of acting | Some small tool-capable models do this. Try a larger one |
 
@@ -229,7 +221,7 @@ It shouldn't — only a script that **assigns** `$vpt`/`$vpr`/`$vpd`/`$vpf` move
 
 ## My layout is broken
 
-Drag docks back where you want them; the layout saves on quit. Panes can also be re-shown from the **View** menu if one has been closed.
+**View ▸ Reset Panel Layout** puts every pane back where it started, immediately. Or drag docks back where you want them; the layout saves on quit. Panes can also be re-shown from the **View** menu if one has been closed.
 
 ---
 

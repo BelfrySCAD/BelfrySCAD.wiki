@@ -22,7 +22,7 @@ The option set deliberately mirrors OpenSCAD's, so existing build scripts and Ma
 
 | Option | |
 |---|---|
-| `-o`, `--output FILE` | Render headlessly and export to FILE (`.3mf` `.stl` `.obj` `.amf` `.off` `.ply` `.wrl` `.x3d` `.png`) |
+| `-o`, `--output FILE` | Render headlessly and export to FILE (`.3mf` `.stl` `.obj` `.amf` `.off` `.ply` `.wrl` `.x3d` `.pov` `.svg` `.pdf` `.dxf` `.png`) |
 | `--export-format FORMAT` | `asciistl` or `binstl` — overrides `.stl` format (default `binstl`) *(export only)* |
 | `-q`, `--quiet` | Print nothing but errors *(export only)* |
 | `--split-components` | Give every disjoint piece its own object in `.3mf` `.amf` `.obj` `.ply` `.wrl` `.x3d` *(export only)* |
@@ -85,7 +85,7 @@ Used when `-o`'s extension is `.png`.
 | `--autocenter` | | Centre the camera on the object |
 | `--viewall` | | Fit the camera to the whole object |
 | `--projection o\|p` | | `(o)rtho` or `(p)erspective` |
-| `--view OPTS` | | Comma-separated: `axes` `crosshairs` `edges` `scales` `wireframe` |
+| `--view OPTS` | | Comma-separated: `axes` `backfaces` `crosshairs` `edges` `scales` `wireframe`. `backfaces` paints the back of every face magenta, which shows up an open surface or a non-manifold mesh |
 | `--colorscheme NAME` | | A [colour theme](Preferences#color-themes) name |
 
 ```bash
@@ -96,13 +96,15 @@ belfryscad -o preview.png --view axes,scales --colorscheme Nature model.scad
 
 To reproduce a camera you like: set it up in the GUI, then right-click the status bar's camera fields for **Copy all $vp\* values**.
 
+`--camera` also sets the camera of a `.pov` scene, so it frames what `-o x.png` with the same `--camera` would. Without it, a `.pov` scene is framed to fit the model.
+
 ---
 
 ## 2D output
 
-`.svg` and `.pdf` write the drawing itself rather than a mesh, and need a model
-that is [entirely 2D](Exporting#2d-export-svg-and-pdf). Both are 1:1 in
-millimetres.
+`.svg`, `.pdf` and `.dxf` write the drawing itself rather than a mesh, and need a model
+that is [entirely 2D](Exporting#2d-export-svg-pdf-and-dxf). All three are 1:1 in
+millimetres. Only `.pdf` has options.
 
 | Option | Default | |
 |---|---|---|
@@ -113,6 +115,7 @@ millimetres.
 
 ```bash
 belfryscad -o outline.svg plate.scad
+belfryscad -o outline.dxf plate.scad
 belfryscad -o scale.pdf --pdf-paper-size letter --pdf-grid scale.scad
 ```
 
@@ -181,8 +184,9 @@ belfryscad --test --coverage --coverage-min 80 tests/*.scadtest
 
 Exit code is 0 if every test passed, 1 otherwise. The format, the output and
 the exit code are `openscad-test`'s, so an existing runner script needs no
-change. The last three only apply alongside `--test`; `--coverage` on its own
-exits 2 and says so.
+change. The last three only apply alongside `--test`; `--coverage-json` and
+`--coverage-min` turn on `--coverage` by themselves. `--coverage` without
+`--test` exits 2 and says so.
 
 Full reference: **[Testing and Coverage](Testing-and-Coverage)**.
 

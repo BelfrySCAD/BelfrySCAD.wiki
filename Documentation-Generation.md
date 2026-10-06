@@ -10,7 +10,7 @@ It replaces two upstream tools, option for option:
 | `belfryscad --mdimggen` | `openscad-mdimggen` | Renders the ` ```openscad ` blocks in markdown files to images |
 | **View ▸ Show Docs** | *(nothing upstream)* | The same output, live, over the buffer you are editing |
 
-The markdown is byte-identical to what the upstream tools produce, and so are the validation errors — the parser is vendored unchanged for exactly that reason. What differs is speed: upstream launches the OpenSCAD binary once per image, and on a library the size of BOSL2 that is thousands of process launches. BelfrySCAD runs the same scripts in its own evaluator, in-process.
+The markdown is the same as the upstream tools produce, and so are the validation errors — the parser is vendored very nearly unchanged for exactly that reason; the few deliberate differences are listed [below](#where-it-differs-from-upstream). What differs is speed: upstream launches the OpenSCAD binary once per image, and on a library the size of BOSL2 that is thousands of process launches. BelfrySCAD runs the same scripts in its own evaluator, in-process.
 
 ---
 
@@ -26,7 +26,11 @@ It rebuilds when the pane appears, when you switch tabs, and when you press **Re
 
 Rendered images are cached on disk, so they accumulate across refreshes *and* across sessions. Rendering one re-anchors the view where you were reading rather than snapping you back to the top.
 
-**Render examples** can be unchecked for a fast, text-only validation pass — the right mode when you are fixing comment syntax rather than looking at pictures.
+Since a refresh renders no images, it is already a fast, text-only validation pass — the right mode when you are fixing comment syntax rather than looking at pictures.
+
+**A−** / **A+** change the pane's text size, and it is remembered.
+
+**Folder ▸ Preview As If In Folder…** previews the file as though it already lived in another folder — the `.openscad_docsgen_rc` above it, the folder its examples run in and its sibling files for cross-links all come from where a file sits, so a file written elsewhere, or not yet saved, would otherwise preview wrongly. The status line says *As if in …* while it is set, and the choice is remembered per file. **Use the File's Own Folder** turns it off.
 
 Three things the pane does that a browser would do for you, and Qt will not:
 
@@ -170,11 +174,19 @@ Commenting a chunk of a library out with a block comment used to leave every `//
 
 Upstream `openscad_docsgen` still has this gap, which is worth knowing if you compare output.
 
+### Where it differs from upstream
+
+Besides block comments above, a handful of deliberate changes, each fixing something upstream gets wrong:
+
+- **Examples see the file they document.** Upstream builds an example's script from the `Includes:` lines alone, so in a library outside BOSL2's own arrangement every example failed with `Ignoring unknown function` for the functions it documents. BelfrySCAD adds `include <the file>` after the `Includes:` lines when they don't already reach it. The Docs pane includes a copy of your live buffer instead, so examples see unsaved edits. A BOSL2 docs build is unchanged by this.
+- **Code spans are left alone.** `` `{{r}}` `` keeps its braces instead of being read as a link and reported as an invalid one, so a library can document its own inline syntax.
+- **Errors name the line at fault.** An error inside a block's body points at that line; upstream crashed trying to report some of them at all. A `SynTags:` tag the rc file never defines is reported at its line by name, where upstream stops with a bare `KeyError`.
+
 ---
 
 ## Tips
 
 - Start with `-n` (no images) while you are getting the comment syntax right. It is seconds instead of minutes, and the validation is identical.
 - `-S` (strict) is the flag to gate CI on: it requires the File/LibFile and Section headers that make a library's docs navigable, and the 255 exit code does the rest.
-- The Docs pane and `--docsgen` share one implementation, so a file that previews clean generates clean. That is the whole point of vendoring the parser unchanged.
+- The Docs pane and `--docsgen` share one implementation, so a file that previews clean generates clean. That is the whole point of vendoring the parser nearly unchanged.
 - Working on a library outside your libraries folder is supported and needs no configuration — but do check the status line says it redirected, if the examples look suspiciously unchanged.

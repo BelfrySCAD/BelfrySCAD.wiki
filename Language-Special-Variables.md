@@ -230,7 +230,7 @@ Wrap it in `is_undef()` and that guard is **silent in OpenSCAD**: `is_undef()` i
 The evaluator's own version, as `[major, minor, patch]` — the same shape [`version()`](Language-Functions#other) uses:
 
 ```openscad
-echo($_BELFRYSCAD);        // [0, 44, 0]
+echo($_BELFRYSCAD);        // [1, 38, 0]
 ```
 
 OpenSCAD leaves it undefined, which is the point — it is how a script tells where it is running:

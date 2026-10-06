@@ -16,7 +16,7 @@ cube(20, center=true);
 
 Press **F6** (or **Design ▸ Render**). The cube appears in the viewport, and the [Console](User-Interface#console) reports its bounding box and the camera position.
 
-Drag with the left mouse button to orbit, right-drag to pan, scroll to zoom toward the cursor. **⌘0** returns to the isometric view, **⇧⌘V** fits the model to the window.
+Drag with the left mouse button to orbit, right-drag to pan, turn the mouse wheel to zoom toward the cursor (a trackpad swipe pans — see [Viewport and Navigation](Viewport-and-Navigation#trackpad)). **⌘0** returns to the isometric view, **⇧⌘V** fits the model to the window.
 
 ---
 
@@ -117,7 +117,7 @@ For a conditional stop, put `breakpoint(i == 2);` in the source instead. It does
 
 ## 6. Use a library
 
-**Design ▸ Manage Libraries…** lists 27 curated OpenSCAD libraries. Install [BOSL2](https://github.com/BelfrySCAD/BOSL2), then **Design ▸ Use Library ▸ BOSL2** inserts the right include line:
+**Design ▸ Manage Libraries…** lists 27 curated OpenSCAD libraries. Install [BOSL2](https://github.com/BelfrySCAD/BOSL2), then **Design ▸ Use Library…**, pick BOSL2 and `std.scad`, and it inserts the right include line:
 
 ```openscad
 include <BOSL2/std.scad>
@@ -133,7 +133,7 @@ Library files open read-only, so **Go to Definition** into BOSL2 can't accidenta
 
 ## 7. Export
 
-**File ▸ Export…** writes 3MF, STL, OBJ, AMF, OFF, PLY, VRML or X3D. 3MF is the default because it keeps your model's colours — which is what a multimaterial slicer needs; STL and OFF store geometry only. See [Exporting](Exporting). If nothing has been rendered yet, render first — export uses the last render's result.
+**File ▸ Export…** writes 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D or POV-Ray (and SVG, PDF or DXF for a 2D model). 3MF is the default because it keeps your model's colours — which is what a multimaterial slicer needs; STL and OFF store geometry only. See [Exporting](Exporting). If nothing has been rendered yet, render first — export uses the last render's result.
 
 For batch or scripted work, use the [command line](Command-Line):
 

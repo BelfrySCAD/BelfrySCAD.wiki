@@ -12,7 +12,7 @@ This is deliberate. Every render is a full CSG evaluation through Manifold, so t
 |---|---|
 | **Design ▸ Render**, or **F6** | The main one |
 | **Saving a file** | Only with **Design ▸ Automatic Reload and Render** on. A plain ⌘S writes the file and renders nothing |
-| **Opening a file** | Renders once the tab is created |
+| **Opening a file** | Renders once the tab is created, unless **Preferences ▸ Render ▸ Render a file when it is opened** is off — so a file that hangs the renderer can still be opened and fixed |
 | **A gizmo drag committing** | On mouse-up, after the source is rewritten |
 | **An arrow-key nudge** | The same rewrite and the same single undo step, with no gizmo armed |
 | **Stepping a value with [Adjust Value…](Code-Editor#adjust-value)** | Debounced — an arrow key repeats faster than any real model renders, so it waits until you stop |
@@ -59,8 +59,10 @@ Parsing and evaluation run on a background thread, so the UI never freezes.
 
 - An overlay in the viewport shows elapsed seconds with cycling dots.
 - The cursor becomes a wait cursor.
-- **Escape cancels.** The console logs `Render cancelled.` It stops the script wherever it is, including one that loops without printing anything. The one thing it cannot interrupt is a single CSG operation already under way, such as one large `minkowski()`; the render stops as soon as that finishes.
+- **Escape cancels**, as does the overlay's close box. The console logs `Render cancelled.` It stops the script wherever it is, including one that loops without printing anything. The one thing it cannot interrupt is a single CSG operation already under way, such as one large `minkowski()`; the render stops as soon as that finishes.
 - Starting a new render supersedes an in-flight one.
+- **Preferences ▸ Render ▸ Stop rendering after N warnings** (default *Never*) stops a render once it has produced that many warnings; a render stopped this way draws nothing.
+- The console shows at most 1,000 messages per render, then a count of the rest; an `ERROR` always gets through. A message repeated word for word prints its first 10 copies, then one "(Message repeats N more times)" line.
 
 Every outcome logs its wall-clock time to the console — `(482ms)`, or `(3.117s)` past a second. Successful renders also log the bounding box and camera position.
 
@@ -144,6 +146,8 @@ Double-click any row to jump to that call site; right-click also offers the decl
 Profiling adds overhead, so the absolute numbers are inflated; compare call sites against each other, not against an unprofiled render's total.
 
 Ordinary F6 renders are never instrumented.
+
+To time one block without the full profiler, wrap it in [`profile_time()`](Language-Extensions#profile_time): each time it runs, the console prints a `PROFILE` line with how long it took — for a block of geometry, split into script time and geometry time.
 
 ---
 

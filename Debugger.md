@@ -2,7 +2,7 @@
 
 A real debugger for OpenSCAD code: breakpoints, stepping, a call stack, per-frame variable inspection — and a live partial model in the viewport that grows as you step.
 
-Start with **⇧F6** (Design ▸ Debug, or the toolbar Debug button).
+Start with **⇧F6** or the toolbar's **Debug** button. (There is no Debug item in the menus.) While paused, ⇧F6 acts as Continue.
 
 ![The debugger paused at a breakpoint](images/debugger.png)
 

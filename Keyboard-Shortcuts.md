@@ -14,6 +14,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘S | Save. Renders too, but only with **Design ▸ Automatic Reload and Render** on |
 | ⇧⌘S | Save As |
 | ⌥⌘S | Save All |
+| ⌘R | Reload from disk |
 | ⌘E | Export… |
 | ⌘Q | Quit |
 
@@ -30,12 +31,14 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘/ | Comment |
 | ⇧⌘/ | Uncomment |
 | ⌘F | Find |
-| ⇧⌘F | Find & Replace |
+| ⇧⌘F | Find & Replace (Ctrl+H also works on Windows and Linux) |
 | ⌘' | Jump to Next Error |
 | ⌘F2 | Toggle Bookmark |
 | F2 / ⇧F2 | Next / Previous Bookmark |
 | ⌘, | Preferences |
 | ⌘+ / ⌘− | Increase / decrease editor font size |
+| ⌥Ins | [Insert Template…](Code-Editor#templates) (no Insert key on a Mac: use the Edit menu or the editor's right-click menu) |
+| ⇧⌘C | Copy Viewport Image |
 
 ### Inside the Find bar
 
@@ -91,6 +94,7 @@ After **Adjust Value…** from the [right-click menu](Code-Editor#adjust-value).
 | ⌘6 / ⌘7 | Left / Right |
 | ⌘8 / ⌘9 | Front / Back |
 | ⇧⌘V | View All (fit to window) |
+| ⇧⌘0 | Center (put the origin back in the middle) |
 | ⌘] / ⌘[ | Zoom In / Out |
 | ⌘1 | Toggle Show Edges |
 | ⌘2 | Toggle Show Axes |
@@ -99,7 +103,7 @@ After **Adjust Value…** from the [right-click menu](Code-Editor#adjust-value).
 | ⇧⌘X | Toggle X-ray Flashlight |
 | ⌃⌘1 | Toggle Spin |
 | ⌃⌘2 | Toggle Perspective |
-| ⌃⌘3 | Toggle Stereo (Cross-eye) |
+| ⌃⌘3 | Toggle Stereo (which kind is set in [Preferences](Preferences#viewport-tab)) |
 
 All View shortcuts are **application-wide** — they act on whichever viewport has focus, including one embedded in a [data viewer](Data-Viewers) dialog.
 
@@ -121,6 +125,7 @@ All View shortcuts are **application-wide** — they act on whichever viewport h
 |---|---|
 | ⌘M | Minimize |
 | ⇧⌘N | New Window |
+| ⇧⌘] / ⇧⌘[ | Show Next / Previous Tab (also ⌃Tab / ⌃⇧Tab) |
 
 ---
 
@@ -134,17 +139,18 @@ All View shortcuts are **application-wide** — they act on whichever viewport h
 | ⇧ + left drag | Orbit (trackball — free tumble; grab the outer 20% to roll) |
 | ⌥ + left drag | Rotate the lighting |
 | Right drag | Pan |
-| Scroll | Zoom toward the cursor |
+| Mouse wheel | Zoom toward the cursor |
 | ⇧ + scroll | Adjust field of view (1°–120°) |
 | ⌘ + click | Select the geometry under the cursor |
 | Click the view cube | Turn that face, edge or corner to the viewer |
 | Drag the view cube | Orbit (turntable) |
 | Trackpad click+drag | Orbit |
-| Two-finger scroll | Pan |
+| Two-finger swipe (trackpad) | Pan |
+| Swipe (Magic Mouse, macOS) | Zoom; ⌘ + swipe pans |
 | Pinch | Zoom |
 | Two-finger twist | Roll |
 | Two-finger double-tap | View All |
-| ⌘ + two-finger scroll | Zoom |
+| ⌘ + two-finger swipe (trackpad) | Zoom |
 
 See [Viewport ▸ Trackpad](Viewport-and-Navigation#trackpad) and [Viewport ▸ The view cube](Viewport-and-Navigation#the-view-cube).
 

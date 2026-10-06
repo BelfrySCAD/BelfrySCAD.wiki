@@ -2,9 +2,9 @@
 
 **File ▸ Export…** writes the last render's geometry to a file.
 
-If nothing has been rendered yet, export tells you so — render first (**F6**).
+If nothing has been rendered yet, Export starts a render and tells you so; export again once it has finished.
 
-The dialog opens on the model's own name: the source file's basename, in the source file's directory. A script can override it by setting [`$export_name`](Language-Special-Variables#export-name-export_name), so a parametric part can name itself after the parameters it was built with.
+The dialog opens on the model's own name: the source file's basename, in the source file's directory. An untitled tab has no directory of its own, so its export starts in the folder a `.scad` file was last opened from or saved to (Documents if none). A script can override it by setting [`$export_name`](Language-Special-Variables#export-name-export_name), so a parametric part can name itself after the parameters it was built with.
 
 ---
 
@@ -20,8 +20,10 @@ The dialog opens on the model's own name: the source file's basename, in the sou
 | **PLY** | `.ply` | **yes** | Per-vertex colour |
 | **VRML** | `.wrl` | **yes** | |
 | **X3D** | `.x3d` | **yes** | |
+| **POV-Ray** | `.pov` | **yes** | A scene for POV-Ray to render, framed by the viewport's camera — see below |
 | **SVG** | `.svg` | stroke/fill | **2D only.** Millimetres at 1:1 — see below |
 | **PDF** | `.pdf` | stroke/fill | **2D only.** Centred on a paper size, with a ruler |
+| **DXF** | `.dxf` | no | **2D only.** Closed polylines for CAD and cutters |
 
 ### Colour survives in the more capable formats
 
@@ -45,6 +47,11 @@ two.
 OBJ, PLY, VRML and X3D carry colour too, so any of them round-trips a coloured
 model into a renderer or DCC tool.
 
+**POV-Ray** is a scene rather than a mesh for a machine: one solid `mesh2` per
+object, in its colours, with a camera matching the viewport **at the moment you
+chose Export** — so a POV-Ray render shows what was on screen. From the command
+line, `--camera` sets it; without one the scene is framed to fit the model.
+
 **STL and OFF store geometry only.** They are the right choice for a
 single-material print and nothing else — export one and every colour in your
 model is gone.
@@ -58,13 +65,13 @@ An extension is appended automatically if you leave it off.
 
 ---
 
-## 2D export: SVG and PDF
+## 2D export: SVG, PDF and DXF
 
 A model that is **entirely 2D** — `square()`, `circle()`, `text()`, `offset()`,
-`projection()`, anything that never gets extruded — can be written as SVG or
-PDF instead of a mesh.
+`projection()`, anything that never gets extruded — can be written as SVG,
+PDF or DXF instead of a mesh.
 
-Both are drawn at **1:1 in millimetres**, so a print measures what the script
+All three are drawn at **1:1 in millimetres**, so a print measures what the script
 says. That is the point of them: cut paths for a laser or vinyl cutter, and
 printed templates and scales you check with a ruler.
 
@@ -111,6 +118,13 @@ drawn anyway and warns.
 
 An optional grid can be drawn across the page as well.
 
+### DXF
+
+The same layout OpenSCAD writes: every contour, holes included, is a closed
+`LWPOLYLINE` on layer 0, in millimetres. Coordinates are written at full
+precision rather than OpenSCAD's 6 significant digits, since a DXF usually
+feeds a cutter. There are no options.
+
 ---
 
 ## Export options
@@ -127,7 +141,7 @@ with nothing to choose:
 | SVG | Stroke width, fill |
 | STL | ASCII instead of binary |
 | 3MF, AMF, OBJ, PLY, VRML, X3D | What the print is for; separate pieces |
-| OFF | *nothing — no dialog appears* |
+| OFF, DXF, POV-Ray | *nothing — no dialog appears* |
 
 Your answers become the next export's defaults, so the second export of a
 session opens on what the first one used. Cancelling the options cancels the
@@ -323,4 +337,3 @@ See [Command Line](Command-Line) for every option, and [Animation](Animation) fo
 
 **STEP and other B-rep formats.** Manifold produces triangle meshes; STEP is a boundary representation of exact surfaces. Exporting a faceted mesh as STEP is possible but produces a solid made of thousands of tiny planar faces — of very limited use to any downstream CAD tool. It remains under investigation rather than promised.
 
-**DXF.** BelfrySCAD imports DXF but does not export it. SVG and PDF cover the same ground for cutting and printing — see [2D export](#2d-export-svg-and-pdf) above — so a DXF writer has not been needed. Ask if your toolchain requires one.

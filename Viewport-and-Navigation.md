@@ -23,16 +23,19 @@ One viewport is shared by every tab. It always shows the last render's result an
 | Gesture | Action |
 |---|---|
 | Click and drag | Orbit |
-| **Two-finger scroll** | Pan |
+| **Two-finger swipe** on a trackpad | Pan |
+| **Swipe** on a Magic Mouse (macOS) | Zoom, toward the cursor |
 | **Pinch** | Zoom, centred on the cursor |
 | **Two-finger twist** | Roll the view |
 | **Two-finger double-tap** | View All |
-| **⌘ + two-finger scroll** | Zoom |
-| ⇧ + two-finger scroll | Field of view |
+| **⌘ + swipe** | Swaps pan and zoom: a trackpad zooms, a Magic Mouse pans |
+| ⇧ + swipe | Field of view |
 
-Two-finger scroll pans rather than zooms, matching the platform convention — use ⌘+scroll or a pinch to zoom.
+A trackpad swipe pans rather than zooms, matching the platform convention — use ⌘+swipe or a pinch to zoom. A Magic Mouse swipe zooms, like a wheel. BelfrySCAD tells the two apart because only the trackpad sends touch points as your fingers rest on it.
 
-Unlike the mouse wheel's fixed step per notch, pinch zoom and two-finger pan are continuous and track your fingers 1:1.
+On Windows and Linux a swipe always pans, and **Ctrl + swipe** zooms.
+
+The mouse wheel zooms by OpenSCAD's own step, a factor of 0.9 per notch; a high-resolution wheel gives the same zoom over the same travel. Pinch zoom and two-finger pan are continuous and track your fingers 1:1.
 
 ### Turntable vs trackball
 
@@ -56,10 +59,11 @@ Scrolling zooms **toward the cursor**, not toward the view centre — so you can
 |---|---|---|---|
 | ⌘4 Top | ⌘5 Bottom | ⌘6 Left | ⌘7 Right |
 | ⌘8 Front | ⌘9 Back | ⌘0 Isometric | ⇧⌘V View All |
+| ⇧⌘0 Center | | | |
 
 Changing view **swings** the camera round over about a third of a second rather than cutting, so you can see how the new orientation relates to the old one. Azimuth always takes the shorter way round, and a rolled camera levels out on the way. Any drag, zoom or second view change during the swing takes over immediately.
 
-**View All** fits the whole model to the window — that is framing rather than a turn, so it applies at once. Zoom with ⌘] / ⌘[.
+**View All** fits the whole model to the window — that is framing rather than a turn, so it applies at once. **Center** moves the origin back to the middle of the view, leaving rotation and zoom alone. Zoom with ⌘] / ⌘[.
 
 ### The view cube
 
@@ -90,7 +94,7 @@ All in the **View** menu:
 | **Show Crosshairs** | ⌘3 | Four diagonals meeting at the camera target |
 | **Perspective** | ⌃⌘2 | Toggles perspective/orthographic |
 | **Spin** | ⌃⌘1 | Rotates the camera at 6 RPM. Not saved between sessions |
-| **Stereo (Cross-eye)** | ⌃⌘3 | Two side-by-side views for cross-eyed free-viewing |
+| **Stereo** | ⌃⌘3 | Stereo 3D, in the mode chosen in Preferences |
 | **X-ray Flashlight** | ⇧⌘X | Shines a beam under the pointer that shows what the model hides there |
 
 **Orthographic** is the right choice for judging true proportions and checking alignment — parallel lines stay parallel and nothing is foreshortened. The small button in the viewport's upper-left corner toggles it too, and always shows the current mode.
@@ -99,7 +103,7 @@ All in the **View** menu:
 
 **Scale markers** thin themselves out as an axis swings toward end-on to the camera, and disappear within 5° of it, so labels never pile up illegibly.
 
-**Stereo** arranges the panels for cross-eyed viewing: the left panel is the right eye. Eye separation is computed from your measured IPD and screen distance, set in [Preferences ▸ Viewport](Preferences#viewport-tab). Reduce **Stereo depth scale** if it's uncomfortable.
+**Stereo** has four modes, chosen with **Stereo mode** in [Preferences ▸ Viewport](Preferences#viewport-tab): **Cross-eyed** (the default; side-by-side panels, the left panel is the right eye), **Wall-eyed** (side by side, eyes not swapped), and **Grayscale** or **Color Anaglyph** (red/cyan, full width). Eye separation is computed from your measured IPD and screen distance, set in [Preferences ▸ Viewport](Preferences#viewport-tab). Reduce **Stereo depth scale** if it's uncomfortable.
 
 ---
 
@@ -175,8 +179,10 @@ Stepping inwards opens the library file in a tab as it goes. You start at the la
 
 ## Transform gizmos
 
-Three buttons sit down the left edge of the viewport, under the
-perspective toggle: **translate**, **rotate** and **scale**.
+Buttons sit down the left edge of the viewport, under the
+perspective toggle: **translate**, **rotate** and **scale**, plus
+**extrude** and **extrude centered** when the selection is a 2D shape or is
+already inside a `linear_extrude()`.
 
 They appear **only while a shape is selected** — a gizmo needs something to
 act on. Only one runs at a time, and clicking the running one puts it away.
@@ -197,6 +203,8 @@ Dragging a handle **edits your source code**.
 | Rotate | An arc per axis | Modifies or inserts a `rotate(...)` wrapper |
 | Scale | A handle per axis | Modifies or inserts a `scale([x,y,z])` wrapper |
 | Scale + ⇧ | Any handle | Scales all three axes uniformly |
+| Extrude | One +Z arrow | Modifies or inserts a `linear_extrude(height=…)` wrapper |
+| Extrude Centered | One +Z arrow | The same, with `center=true` |
 
 **The selection moves as you drag.** The shape follows the handle live; a readout at the bottom of the viewport shows the current delta. The source edit and the full re-render happen on **mouse-up**, as one undo step.
 
@@ -210,7 +218,11 @@ A drag snaps to the same steps the arrow keys use, so a shape dragged into place
 | Rotate | 15° | 90° | 1° |
 | Scale | ×0.1 | ×0.1 *(uniform)* | ×0.01 |
 
-Scale has no coarse step because ⇧ is already spent there on uniform scaling.
+Scale has no coarse step because ⇧ is already spent there on uniform scaling. The extrude tools step like Translate.
+
+### Extruding
+
+Dragging the extrude arrow previews the extrusion live, with the new height shown beside the arrow. A new extrusion wraps the shape outside its transforms — `translate([10,0]) circle(4)` becomes `linear_extrude(height=10) translate([10,0]) circle(4)` — and needs an upward drag. An existing one has its height adjusted the way a translate component is (a number recomputed, an expression appended to), keeping every other argument; a missing height is taken as OpenSCAD's default of 100. **Extrude** writes `center=false` into a `center` that is already there and adds none otherwise; **Extrude Centered** sets `center=true`.
 
 ### Arrow keys move the selection
 

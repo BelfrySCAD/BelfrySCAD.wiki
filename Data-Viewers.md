@@ -28,8 +28,8 @@ There are two independent routes.
 
 Right-click a **numeric literal** in the editor:
 
-- **View as…** — List, VNF, Grid, Path, Region, Object
-- **Edit as…** — Path, Grid, Matrix, Affine, VNF, Region, Object
+- **View as…** — Object, List, VNF, VNF Tile, Grid, Heightfield, Path, Region
+- **Edit as…** — Object, Path, Grid, Heightfield, Matrix, Affine Transform, VNF, VNF Tile, Region
 
 This is purely lexical: it reads the bracketed literal straight out of the text, so it works with no render and no debug session. Anything containing an identifier, a call or a range is skipped.
 
@@ -54,6 +54,7 @@ Right-click a variable in the [Debugger](Debugger)'s variable panel, a variable 
 | **HeightfieldViewer** | A rectangular array of heights — BOSL2's `heightfield()` data | yes |
 | **RegionViewer** | A list of closed paths | yes |
 | **VNFViewer** | `[vertices, faces]` | yes |
+| **VNFTileViewer** | A VNF lying within the unit square — a BOSL2 tile texture | yes |
 | **MatrixViewer** | A square matrix | yes |
 | **AffineMatrixViewer** | A 4×4 / 4×3 transform | yes |
 | **ProfileViewer** | Profiling results: call tree, call sites, CSV export — see [Rendering](Rendering#profiling) | no |
@@ -178,6 +179,14 @@ A splitter with the mesh on the left and **Vertices** / **Faces** tabs on the ri
 - **Faces tab**: **Add Face** is enabled with exactly three vertices selected and appends them in ascending order. Right-click a face — in the table or in the viewport — for **Delete Face** and **Reverse Face**.
 
 Winding isn't inferred from geometry, so a new face may come out backwards. Reverse it if the magenta backface is showing.
+
+### VNF Tile
+
+A VNF whose X and Y all lie in the unit square is also offered as a **VNF Tile** — the shape of a BOSL2 `texture=` tile. It is the VNFViewer plus three things a lone mesh cannot show:
+
+- **Show tiling** draws the tile's eight neighbours around it in grey, so the seams between copies are visible. The neighbours can't be picked.
+- A live **seam check** reads *Tiles cleanly*, or *Won't tile* with what BOSL2 would reject: vertices outside the unit square, or edge vertices with no twin at the same height on the opposite edge.
+- Dragging or typing an **edge vertex moves its twin** on the opposite edge with it, so a seam that matched keeps matching.
 
 ---
 

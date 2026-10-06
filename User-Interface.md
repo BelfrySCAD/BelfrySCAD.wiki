@@ -2,7 +2,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ [New][Open][Export] │ [Undo][Redo] │ [Render][Debug][Animate] │ [T][R][S] │  toolbar
+│ [New][Open][Save][Export] │ [Undo][Redo] │ [Render][Debug] │ views │tools │  toolbars
 ├──────────────────────────────────────────────────────────────────────────┤
 │ [file1 ×][file2 ×][file3 ×]                                              │  tab bar
 ├──────────────────────┬─────────────────────────────┬─────────────────────┤
@@ -92,14 +92,16 @@ Right-click any of the four camera fields for **Copy $vp\*** (that one) or **Cop
 | Item | |
 |---|---|
 | New | ⌘N |
-| Open… | ⌘O |
+| Open… | ⌘O — starts in the folder a `.scad` was last opened from or saved to (exports don't count); the first time, `Documents/BelfrySCAD`, else `Documents/OpenSCAD`, else `Documents` (your home folder on Linux). Save As… on an untitled tab, and Window ▸ Open in New Window…, start in the same place |
 | Open Recent ▸ | stale entries are pruned automatically; **Clear Menu** at the bottom |
 | Examples ▸ | scripts that ship with BelfrySCAD, grouped as Basics, Functions and Advanced |
 | Close | ⌘W |
 | Save | ⌘S — renders too, but only with **Automatic Reload and Render** on |
 | Save As… | ⇧⌘S |
 | Save All | ⌥⌘S — every modified tab in the window; an untitled one asks for a name, and cancelling stops the rest |
-| Export… | STL / OBJ / 3MF — see [Exporting](Exporting) |
+| Reload | ⌘R — re-reads the current file from disk (asks first if that would discard edits); does not render |
+| Export… | ⌘E — 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, POV-Ray, and SVG / PDF / DXF for 2D — see [Exporting](Exporting) |
+| Export as Image… | saves the viewport as a PNG |
 | Quit | ⌘Q — prompts per modified tab |
 
 ### Edit
@@ -111,6 +113,11 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Expand / Contract Selection | grow or shrink the selection by syntactic unit |
 | Indent / Undent | Tab / ⇧Tab |
 | Comment / Uncomment | ⌘/ and ⇧⌘/ |
+| Move Line Up / Down | ⌥↑ / ⌥↓ |
+| Convert Tabs to Spaces | |
+| Insert Template… / Manage Templates… | Alt+Ins (Macs have no Insert key, so there it is menu-only) — see [Code Editor](Code-Editor#templates) |
+| Increase / Decrease Font Size | ⌘+ / ⌘- |
+| Copy Viewport Image | ⇧⌘C |
 | Find… / Find & Replace… | ⌘F / ⇧⌘F |
 | Jump to Next Error | ⌘' — puts the cursor on the syntax error the editor has marked |
 | Toggle Bookmark | ⌘F2 — marks the cursor's line; its number gets a blue pill in the gutter |
@@ -125,10 +132,12 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 |---|---|
 | About BelfrySCAD | version, licence, and the versions of the libraries under it (in the application menu on macOS) |
 | Documentation | opens this wiki in your browser |
+| AI Chat Setup Guide | how to connect a provider — see [AI Chat](AI-Chat) |
 | Report an Issue… | opens the issue tracker in your browser |
 | Check for Updates… | asks whether a newer release is out |
 | Font List… | every font `text()` can use, with the `font=` spec to copy — see [Fonts](Fonts) |
 | Color List… | every colour name `color()` accepts, sortable and filterable, with the name to copy |
+| Welcome Screen… | reopens the welcome window |
 | Show Library Folder | opens the folder installed libraries live in (`~/Documents/OpenSCAD/libraries`, or `~/.local/share/OpenSCAD/libraries` on Linux), creating it if needed |
 
 ### Design
@@ -141,23 +150,24 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Send to Slicer | **F8** — opens the current render in your slicer as a 3MF, colours and parts intact — see [Exporting](Exporting#send-to-slicer) |
 | Choose Slicer… | which slicer Send to Slicer uses |
 | Run Tests… | pick a directory of `.scadtest` files and open the Testing pane — see [Testing and Coverage](Testing-and-Coverage) |
+| Check Validity | checks the last render's mesh — each part, and the merged mesh an export would write — and reports problems to the Console |
 | Dump CSG Tree to Console | the resolved CSG tree, as text |
 | Flush Caches | discards the geometry cache — for benchmarking, or if you suspect a stale result |
 | Automatic Reload and Render | re-render when a watched file changes on disk — and make ⌘S render too |
-| Stop on First Warning | halt the render at the first warning instead of carrying on |
 | Measure / Clear Measurements | the viewport measuring tool — see [Viewport and Navigation](Viewport-and-Navigation#measuring) |
 | Insert Primitive ▸ | Cube, Sphere, Cylinder, Cone |
 | Boolean Operation ▸ | Union, Difference, Intersection |
-| Use Library ▸ | inserts the include line for an installed library |
+| Use Library… | pick an installed library and one of its files; inserts the `include` or `use` line |
 | Manage Libraries… | see [Libraries](Libraries) |
 
 ### View
 
-Pane toggles (above), then:
+Show Editor Toolbar / Show 3D View Toolbar / Show Tools Toolbar, Show Tab Bar, Show Status Bar and the pane toggles (above), then:
 
 | Group | Items |
 |---|---|
-| View presets | Top ⌘4, Bottom ⌘5, Left ⌘6, Right ⌘7, Front ⌘8, Back ⌘9, Isometric ⌘0, View All ⇧⌘V |
+| View presets | Top ⌘4, Bottom ⌘5, Left ⌘6, Right ⌘7, Front ⌘8, Back ⌘9, Isometric ⌘0, View All ⇧⌘V, Center ⇧⌘0 |
+| Layout | Reset Panel Layout |
 | Zoom | Zoom In ⌘], Zoom Out ⌘[ |
 | Modes | Spin ⌃⌘1, Perspective ⌃⌘2, Stereo (Cross-eye) ⌃⌘3 |
 | Display | Show Edges ⌘1, Show Axes ⌘2, Show Crosshairs ⌘3, Show Grid ⌘G, Show Scale Markers |
@@ -167,7 +177,7 @@ These shortcuts are application-wide: they work while a [data viewer](Data-Viewe
 
 ### Window
 
-Minimize ⌘M, Zoom, New Window ⇧⌘N, Open in New Window…, Move Tab to New Window, Bring All to Front.
+Minimize ⌘M, Zoom, New Window ⇧⌘N, Open in New Window…, Move Tab to New Window, Show Next Tab / Show Previous Tab (⇧⌘] / ⇧⌘[, or ⌃Tab / ⌃⇧Tab), Bring All to Front.
 
 Multiple windows stay in sync: the same file open in two windows shares its text as you type, including unsaved changes.
 
@@ -178,7 +188,7 @@ Multiple windows stay in sync: the same file open in two windows shares its text
 
 - **Basics** — `csg`, `transforms`, `mirror`, `resize`, `color`, `polygon`, `text`, `linear_extrude`, `rotate_extrude`, `modules`
 - **Functions** — `functions`, `list_comprehensions`, `recursion`
-- **Advanced** — `hull`, `minkowski`, `offset`, `projection`, `polyhedron`, `multmatrix`, `intersection_for`, `import`, `surface`, `children`
+- **Advanced** — `hull`, `minkowski`, `offset`, `projection`, `polyhedron`, `multmatrix`, `intersection_for`, `import`, `surface`, `children`, `gyroid`, `profiling`
 
 One feature per file, named for it, so the menu doubles as a lookup: to see what `offset()` does, open **offset**.
 
@@ -188,11 +198,15 @@ They open **read-only**, because they live inside the application itself — edi
 
 ## Toolbar
 
-New · Open · Export | Undo · Redo | Render · Debug · Animate | **T** · **R** · **S**
+Three toolbars, each movable and each hidden on its own from the View menu:
 
-The last three are the [transform gizmo](Viewport-and-Navigation#transform-gizmos) tools — Translate, Rotate, Scale — enabled once geometry is selected.
+- **Editor** — New · Open · Save · Export | Undo · Redo | Render · Debug
+- **3D View** — Top, Bottom, Left, Right, Front, Back, Isometric, View All, Center
+- **Tools** — Perspective · Spin · Stereo · Animate | Measure Distance · Measure Angle
 
-Hide the toolbar or the tab bar independently from the View menu.
+The [transform gizmo](Viewport-and-Navigation#transform-gizmos) tools — Translate, Rotate, Scale — are not on a toolbar: they appear in the viewport, down its left edge, once geometry is selected.
+
+The tab bar can be hidden the same way.
 
 ---
 

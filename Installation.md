@@ -10,12 +10,14 @@ Attached to every [release](https://github.com/BelfrySCAD/BelfrySCAD/releases/la
 
 | | |
 |---|---|
-| **Windows** | `BelfrySCAD-<version>.msi` |
-| **Linux** | `BelfrySCAD-<version>-x86_64.AppImage`, or `BelfrySCAD-<version>.flatpak` *(from v1.34.0)* |
+| **Windows** | `BelfrySCAD-<version>-x86_64.msi` or `BelfrySCAD-<version>-arm64.msi` |
+| **Linux** | `BelfrySCAD-<version>-x86_64.AppImage`, or `BelfrySCAD-<version>-x86_64.flatpak` / `BelfrySCAD-<version>-aarch64.flatpak` |
 | **macOS** | No installer — build a `.dmg` yourself or run from source, below |
 
-x86_64 only. There is no Linux ARM build: `moderngl` and `glcontext` publish
-no aarch64 wheels, so ARM is a source install needing a C++ toolchain.
+The AppImage is x86_64 only: on Linux ARM, use the aarch64 Flatpak.
+
+BelfrySCAD is also published to [PyPI](https://pypi.org/project/belfryscad/), so
+`pip install belfryscad` (Python 3.12+) installs it without a clone.
 
 ### AppImage
 
@@ -90,19 +92,9 @@ Everything installs automatically. For reference:
 | `numpy` | Mesh arrays |
 | `keyring` | OS keychain storage for AI API keys |
 | `setproctitle`, `certifi` | Process naming, TLS roots |
+| `PyYAML` | Reading `.openscad_mdimggen_rc` for `--mdimggen` |
 
-### Optional
-
-| Package | Enables |
-|---|---|
-| `Pillow` | `surface()` from PNG heightmaps |
-| `ezdxf` | `import()` of `.dxf` files |
-
-```bash
-pip install Pillow ezdxf
-```
-
-Neither is bundled. Without them, the corresponding feature reports a clear error naming the missing package.
+PNG heightmaps for `surface()` and `.dxf` files for `import()` are read by the evaluator itself; nothing extra needs installing.
 
 ---
 

@@ -25,21 +25,21 @@ This reference documents the language *as BelfrySCAD implements it* — where be
 
 | | |
 |---|---|
-| **3D** | `cube` `sphere` `cylinder` `polyhedron` `surface` `import` |
+| **3D** | `cube` `sphere` `cylinder` `polyhedron` `surface` `import` `levelset`† |
 | **2D** | `circle` `square` `polygon` `text` `import` |
 | **2D → 3D** | `linear_extrude` `rotate_extrude` `roof` |
 | **3D → 2D** | `projection` |
 | **Transform** | `translate` `rotate` `scale` `mirror` `multmatrix` `resize` `color` `offset` |
 | **Boolean** | `union` `difference` `intersection` |
-| **Topology** | `hull` `minkowski` `minkowski_difference`† `fill` `simplify`† |
+| **Topology** | `hull` `minkowski` `minkowski_difference`† `fill` `simplify`† `mesh_repair`† |
 | **Control** | `for` `intersection_for` `if` / `else` `let` `children` |
-| **Other** | `echo` `assert` `render`† `breakpoint` |
+| **Other** | `echo` `assert` `render`† `profile_time`† `breakpoint` |
 
 ### Functions
 
 | | |
 |---|---|
-| **Math** | `abs` `sign` `ceil` `floor` `round` `sqrt` `ln` `log` `exp` `pow` `min` `max` `norm` `cross` `rands` `lookup` |
+| **Math** | `abs` `sign` `ceil` `floor` `round` `sqrt` `ln` `log` `exp` `pow` `min` `max` `norm` `cross` `rands` `lookup` `linear_solve`† |
 | **Trig** | `sin` `cos` `tan` `asin` `acos` `atan` `atan2` |
 | **String/list** | `str` `chr` `ord` `concat` `len` `search` |
 | **Type checks** | `is_undef` `is_bool` `is_num` `is_string` `is_list` `is_function` `is_object` |
@@ -63,7 +63,7 @@ Calling them without BOSL2 included warns `Ignoring unknown function '...'` and 
 
 ## Extensions beyond OpenSCAD
 
-Eleven things this language can do that OpenSCAD's cannot — measuring your own
+Thirteen things this language can do that OpenSCAD's cannot — measuring your own
 geometry, erosion, mesh decimation, and more. Each with an example and why it
 exists, plus how a script can **detect** which of them are available:
 
@@ -81,10 +81,7 @@ is a gap rather than an addition:
 | CSG backend | Manifold only; no CGAL. `--backend` on the CLI must be `Manifold`. |
 | Preview mode | None. Every render is a full CSG render (see [Rendering](Rendering)). |
 | `roof(method=)` | Only `"voronoi"` is implemented. `"straight"` warns and falls back to voronoi. |
-| `text()` | `direction`, `language` and `script` arguments are not implemented. |
-| `import()` DXF | Requires the optional `ezdxf` package (`pip install ezdxf`). |
-| `surface()` PNG | Requires Pillow. `.dat` heightmaps need nothing extra. |
-| `render` | A **reserved word**, so it cannot be a variable, module, function, argument or member name. Needed to make the expression form above unambiguous. |
+| `render`, `profile_time` | **Reserved words**, so neither can be a variable, module, function, argument or member name. Needed to make their [expression forms](Language-Extensions) unambiguous. |
 | `polyhedron()` | Coincident vertices are welded and degenerate triangles dropped before building the solid, so library-generated VNFs with seam/pole duplicates don't fail as non-manifold. An **open** mesh renders as a surface with a warning rather than producing nothing. |
 | `$children` | Counts child *statements*, identically to OpenSCAD — **except** for a block using [`children(separate=true)`](Language-Extensions#childrenseparatetrue), which splices its forward in as one statement per child, so they are counted. OpenSCAD does not reject that argument, it silently ignores it, so such a script runs there and quietly produces different geometry. |
 | Backwards ranges | Warned about only when the step was **not** written. `[3:1]` warns; `[3:1:1]` and `[0:-1:3]` stay quiet, where OpenSCAD warns for those too — an explicit step is taken as deliberate. See [Syntax](Language-Syntax#backwards-ranges). |
