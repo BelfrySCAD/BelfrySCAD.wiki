@@ -262,15 +262,14 @@ to boolean against it or print it, and upstream offers only one.
 sphere(r = 10, style = "icosa");
 ```
 
-`"orig"` (the default) is what OpenSCAD builds; `"aligned"`, `"stagger"`,
-`"octa"` and `"icosa"` match BOSL2's `spheroid()`.
+`"orig"` (the default) and `"octa"` are what OpenSCAD builds; `"aligned"`,
+`"stagger"` and `"icosa"` match BOSL2's `spheroid()`.
 
 Full reference: [3D Primitives ▸ style=](Language-3D-Primitives#style).
 
-> Only `"orig"` renders the same elsewhere. OpenSCAD is adding `style=` with
-> `"orig"` and `"octa"` (2026.10 test builds), but its `"octa"` places the
-> interior vertices differently, so even that one is a slightly different mesh
-> there; the other three styles fall back to `"orig"` in OpenSCAD. See
+> OpenSCAD is adding `style=` with `"orig"` and `"octa"` (2026.10 test builds);
+> both render the same there as here. The other three styles exist only here,
+> and fall back to `"orig"` in OpenSCAD. See
 > [3D Primitives ▸ style=](Language-3D-Primitives#style).
 
 ---

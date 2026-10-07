@@ -66,10 +66,10 @@ By default the sphere is a stack of `max(2, ceil($fn_segments / 2))` latitude ri
 > **OpenSCAD is gaining `style=` too**, with just `"orig"` and `"octa"` (added upstream 2026-09-29; in the 2026.10 test builds, not yet in a release). Where the styles stand against it:
 >
 > - `"orig"` is the same sphere in both.
-> - `"octa"` has the same vertex count in both (`4n² + 2`, with `n = ⌈$fn / 4⌉`) and the same vertices on the six poles and the three great circles, but **not the same interior vertices**: OpenSCAD places them by averaging great-circle arc intersections, BelfrySCAD as BOSL2 does. At `$fn=24`, 72 of the 146 vertices differ, by up to 2% of the radius — close, but a different mesh.
+> - `"octa"` is built the same way in both (since BelfrySCAD 1.67.1), so the mesh matches OpenSCAD's to rounding. Earlier BelfrySCAD placed the interior vertices differently, up to 2% of the radius away.
 > - `"aligned"`, `"stagger"` and `"icosa"` exist only here. OpenSCAD warns about them and falls back to `"orig"`; releases before `style=` existed warn that `style` is not a parameter and ignore it.
 
-The same five styles, and the same constructions, as BOSL2's [`spheroid()`](https://github.com/BelfrySCAD/BOSL2/wiki/shapes3d.scad#functionmodule-spheroid).
+The same five styles as BOSL2's [`spheroid()`](https://github.com/BelfrySCAD/BOSL2/wiki/shapes3d.scad#functionmodule-spheroid). `"aligned"`, `"stagger"` and `"icosa"` are BOSL2's constructions exactly; `"octa"` is OpenSCAD's (see above), which has the same vertex count as BOSL2's but places the interior vertices differently.
 
 All five at **`$fn=12`**, where the constructions are easiest to tell apart — the same sphere, the same viewpoint, the same scale:
 
@@ -85,7 +85,7 @@ Raise `$fn` and they converge on the same ball; the differences that matter — 
 | `"orig"` | Latitude rings offset half a step from the poles, so there is **no vertex at the pole**. What OpenSCAD builds. | 288 verts, 572 tris |
 | `"aligned"` | A vertex at each pole, rings on the latitudes between | 266 / 528 |
 | `"stagger"` | `"aligned"`, with alternate rings rotated half a face | 266 / 528 |
-| `"octa"` | A subdivided octahedron pushed out to the sphere | 146 / 288 |
+| `"octa"` | A subdivided octahedron on the sphere, interior vertices where great-circle arcs meet. Exactly symmetric — see below | 146 / 288 |
 | `"icosa"` | A subdivided icosahedron — the most even triangle sizes of the five | 252 / 500 |
 
 For `"octa"` and `"icosa"` those counts are not specific to 24 — see [what `$fn` means](#what-fn-means-per-style) below. `$fn` 21 through 24 all give the same 146-vertex `"octa"`.
@@ -117,6 +117,15 @@ Measured across `$fn` 4–24, `sphere(r=10)`, asking whether the bounding box re
 | `"icosa"` | at even frequency only | at even frequency only | at even frequency only |
 
 **`"octa"` is the reliable one.** An octahedron already has a vertex on each of ±X, ±Y and ±Z, and subdividing keeps them there — so it hits the nominal radius on every axis at *every* `$fn`, with the fewest triangles of any style. If a sphere has to meet a stated dimension, or is being subtracted to make a socket a real ball must sit in, that is the one to reach for.
+
+**`"octa"` is also exactly symmetric.** Its mesh is identical under every
+90° rotation about an axis and every mirror through a coordinate plane, to
+the last bit, not merely to rounding. So a copy turned by `rotate([90, 0, 0])`
+coincides with the original exactly, and booleans between such copies come
+out clean: `difference() { A; rotate([90, 0, 0]) A; }` leaves nothing at all,
+where an almost-coincident surface would leave a mass of thin shards. No
+other style has this; the latitude-ring styles are not symmetric under those
+turns even in principle.
 
 `"aligned"` gets there too, but only when `$fn` is a multiple of 4; `"stagger"` only at multiples of 8; and `"orig"` never reaches the nominal radius on Y or Z at all, so it always measures slightly *under* its stated size.
 
