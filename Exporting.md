@@ -65,6 +65,27 @@ An extension is appended automatically if you leave it off.
 
 ---
 
+## Models that mix 2D and 3D
+
+The viewport draws a 2D shape beside 3D ones — handy for an annotation — just
+as OpenSCAD's preview does. A file holds what OpenSCAD's *render* holds: the
+**first** top-level object decides whether the model is 2D or 3D, and objects of
+the other kind are left out, with OpenSCAD's two warnings:
+
+```
+WARNING: export: Mixing 2D and 3D objects is not supported
+WARNING: export: Ignoring 2D child object for 3D operation
+```
+
+So `cube(2); square(1);` exports the cube, and `square(1); cube(2);` exports
+only as SVG, PDF or DXF. A model whose first object is 2D — or that is only 2D —
+can't be written to a mesh format at all:
+
+> Current top level object is not a 3D object.
+
+(BelfrySCAD 1.67 and earlier wrote a 2D-only model to STL and the other mesh
+formats as a 1-unit slab, and gave no warning for a mix.)
+
 ## 2D export: SVG, PDF and DXF
 
 A model that is **entirely 2D** — `square()`, `circle()`, `text()`, `offset()`,
@@ -82,7 +103,7 @@ difference() {
 }
 ```
 
-**Anything 3D in the model is refused**, with
+**A model whose first object is 3D is refused**, with
 
 > Current top level object is not a 2D object
 

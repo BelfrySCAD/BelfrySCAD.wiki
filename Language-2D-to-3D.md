@@ -19,7 +19,7 @@ linear_extrude(height = 100, v = [0, 0, 1], scale = 1, center = false, twist = 0
 |---|---|---|---|
 | `height` | 1st | `100` | Length of the extrusion. `h` is accepted as an alias |
 | `v` | 2nd | `[0, 0, 1]` | Direction to extrude along — see below |
-| `scale` | 3rd | `1` | Top-face scale — a number or `[x, y]` |
+| `scale` | 3rd | `1` | Top-face scale — a number or exactly `[x, y]`; anything else warns and is 1 |
 | `center` | 4th | `false` | `true` centres the extrusion on its own midpoint. Only a real boolean counts |
 | `twist` | 5th | `0` | Total rotation in degrees from bottom to top |
 | `slices` | 6th | auto | Number of layers; raise for smoother twists |
@@ -73,7 +73,13 @@ rotate_extrude(angle = 360, start, convexity)
 | `start` | 2nd | `0`, or `180` with no `angle` | Angle the sweep starts from, measured from +X |
 | `convexity` | | | Preview hint; accepted for compatibility and has no effect |
 
-The 2D child is swept around the Z axis. **The child must lie entirely at `x ≥ 0`** — geometry crossing the Y axis cannot be revolved.
+The 2D child is swept around the Z axis. **It must lie entirely on one side of the Y axis.** A profile at `x ≤ 0` is swept where it lies, like one at `x ≥ 0`. One that crosses the axis cannot be revolved: OpenSCAD's error is printed, that `rotate_extrude()` draws nothing, and the rest of the model still renders.
+
+```
+ERROR: Children of rotate_extrude() may not lie across the Y axis (Range of X coords for all children [-1.00 : 2.00])
+```
+
+(BelfrySCAD 1.67 and earlier drew nothing for a profile left of the axis, and silently kept only the right-hand part of one that crossed it.)
 
 ```openscad
 // A torus
@@ -88,7 +94,9 @@ rotate_extrude(angle=180) polygon([[5,0],[10,0],[10,20],[5,15]]);
 ### Where the sweep starts: `start`
 
 The sweep runs from `start` to `start + angle`. A negative `angle` sweeps
-clockwise; one outside −360…360 becomes a full turn.
+clockwise; one outside −360…360 becomes a full turn; `angle=0` draws nothing,
+and an `angle` that is not a number is a full turn. (Before BelfrySCAD 1.68 a
+negative sweep came out inside out, so subtracting it *added* material.)
 
 ```openscad
 // A quarter turn from 45° to 135°

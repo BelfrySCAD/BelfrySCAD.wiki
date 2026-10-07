@@ -32,7 +32,7 @@ else if $fe set:   segments = ceil( π / acos(1 - $fe/r) )      (5 once $fe/r �
 otherwise:         segments = ceil( max( 5, min( 360/$fa, 2·π·r/$fs ) ) )
 ```
 
-So there are never fewer than 5 fragments in automatic mode, or 3 with an explicit `$fn`. A fractional `$fn` rounds up. Non-positive `$fa` or `$fs` fall back to `12` and `2`. An arc — `rotate_extrude(angle=)` — gets its share of the full circle's count.
+So there are never fewer than 5 fragments in automatic mode, or 3 with an explicit `$fn`. A fractional `$fn` rounds up. `$fa` or `$fs` below `0.01` — zero, negative, or not a number at all — is clamped to `0.01` with OpenSCAD's warning (`$fa too small - clamping to 0.010000`), and a negative `$fn` is `0` with one too. (BelfrySCAD 1.67 and earlier reset them to `12` and `2` instead, so `cylinder(r=10, $fa=0)` had 30 segments where OpenSCAD has 32.) An arc — `rotate_extrude(angle=)` — gets its share of the full circle's count.
 
 **`$fe`** sizes facets by how far they may cut inside the true curve, so small and large curves come out equally smooth *to the eye* rather than equally many-sided: `$fe = 0.01` keeps every chord within 0.01 mm of its circle. It also sets how finely `linear_extrude(twist=)` is sliced. `$fe` is upstream OpenSCAD's too, but there it is experimental (`--enable=discretization-by-error`) and ignored without the flag; here it always applies. It is not predefined: read it with `is_undef($fe)`, which is silent, not bare. Feature name `discretization-by-error`.
 

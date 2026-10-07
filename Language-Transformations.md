@@ -2,6 +2,10 @@
 
 Every transformation applies to all of its children, which are implicitly unioned. They work on both 2D shapes and 3D solids unless noted.
 
+Arguments follow OpenSCAD's rules exactly. One a transform can't use (`translate(5)`, `scale([2])`, a NaN offset) is **ignored**, with OpenSCAD's warning, rather than half-applied. A transform whose final matrix holds NaN or infinity **removes** its children (`Transformation matrix contains Not-a-Number and/or Infinity - removing object.`).
+
+**2D shapes and 3D transforms.** A 2D shape moved out of the XY plane — `translate([0,0,5])`, `rotate([30,0,0])` — is *drawn* where the transform puts it. Every 2D operation (`union`, `offset`, `hull`, `linear_extrude`, …) sees it projected back onto the plane, as OpenSCAD's render does: rows and columns x, y and translation of the matrix, z dropped. A transform whose projection is singular — a quarter turn about X, `scale([0, 1])` — removes the shape with OpenSCAD's warning, `Scaling a 2D object with 0 - removing object`. (BelfrySCAD 1.67 and earlier ignored such transforms inside 2D operations altogether.)
+
 ```openscad
 translate([10,0,0]) cube(5);            // one child, no braces needed
 
@@ -21,7 +25,7 @@ translate(v)
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
-| `v` | 1st | `[0,0,0]` | Offset vector `[x, y, z]` (or `[x, y]` for 2D) |
+| `v` | 1st | `[0,0,0]` | Offset vector `[x, y, z]` or `[x, y]`; anything else is ignored with a warning |
 
 ```openscad
 translate([10, 0, 5]) cube(5);
@@ -61,7 +65,7 @@ scale(v)
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
-| `v` | 1st | `1` | A number (uniform) or `[x, y, z]` factors |
+| `v` | 1st | `1` | A number (uniform), or `[x, y, z]` / `[x, y]` factors; anything else is ignored with a warning |
 
 ```openscad
 scale(2)            cube(5);
@@ -80,7 +84,7 @@ mirror(v)
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
-| `v` | 1st | — | Normal of the mirror plane, which passes through the origin |
+| `v` | 1st | `[1, 0, 0]` | Normal of the mirror plane, which passes through the origin. `[0, 0, 0]` leaves the object unchanged |
 
 ```openscad
 mirror([1, 0, 0]) translate([10,0,0]) cube(5);   // reflected across the YZ plane
@@ -114,7 +118,7 @@ multmatrix([[1, 0, 0.5, 0],
     cube(10);
 ```
 
-Rows beyond the third are ignored; a missing fourth row is assumed to be `[0,0,0,1]`.
+Missing entries come from the identity matrix, so a 3×3 or a short row works as you would hope (`multmatrix([[2,0],[0,3]])` scales X by 2 and Y by 3, leaving Z). If the bottom-right entry is not `1`, the whole matrix is divided by it, as in OpenSCAD — so `[...,[0,0,0,2]]` halves the object. The rest of a projective fourth row is ignored.
 
 Right-click a matrix literal in the editor and choose **Edit as Matrix…** or **Edit as Affine…** to edit it in a table with a live 3D preview — see [Data Viewers](Data-Viewers).
 
@@ -131,7 +135,7 @@ resize(newsize, auto = false)
 | `newsize` | 1st | — | Target bounding-box size `[x, y, z]` |
 | `auto` | 2nd | `false` | Proportionally scale the axes left at `0` |
 
-Scales the children so their bounding box matches `newsize`. A component of `0` leaves that axis unscaled, unless `auto` says otherwise.
+Scales the children so their bounding box matches `newsize`. A component of `0` — or a negative one — leaves that axis unscaled, unless `auto` says otherwise. `newsize` must be a list (`resize(10)` is ignored). Works on 2D shapes too, using X and Y.
 
 ```openscad
 resize([30, 0, 0]) sphere(5);      // stretched along X only
@@ -200,8 +204,8 @@ offset(delta = ..., chamfer = false)    // straight offset
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `r` | 1st | `1` | Radial offset — outside corners are rounded |
-| `delta` | named only | — | Straight offset — outside corners stay sharp |
-| `chamfer` | named only | `false` | With `delta`, cut the corners off instead of extending them |
+| `delta` | 2nd | — | Straight offset — outside corners stay sharp, however acute |
+| `chamfer` | 3rd | `false` | With `delta`, cut the corners off instead of extending them. Only a real `true` counts |
 
 Positive values grow the shape, negative values shrink it.
 
@@ -216,7 +220,9 @@ offset(r = -1)  square(10);      // inset
 difference() { offset(r=1) circle(10); circle(10); }
 ```
 
-`r` wins if both are given. A bare `offset()` means `offset(r = 1)`, not a pass-through.
+`r` wins if both are given, with OpenSCAD's warning. A bare `offset()` — or one whose `r` is not a number — means `offset(r = 1)`, not a pass-through.
+
+> BelfrySCAD 1.67 and earlier had `delta` and `chamfer` swapped — a plain `delta` offset came out chamfered and `chamfer = true` sharp — and cut a sharp corner off at twice the offset.
 
 ---
 

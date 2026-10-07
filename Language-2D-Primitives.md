@@ -1,6 +1,8 @@
 # 2D Primitives
 
-2D shapes live in the XY plane. They can be combined with the same boolean and transform operations as solids, but a 2D shape and a 3D solid can never be mixed in one operation — booleans dispatch on the type of their children, and mixing them is an error.
+2D shapes live in the XY plane. They can be combined with the same boolean and transform operations as solids, but a 2D shape and a 3D solid can't be combined: in an operation that mixes them, the first child decides, and the others are dropped with OpenSCAD's warnings. See [Exporting](Exporting#models-that-mix-2d-and-3d) for what a mixed model writes.
+
+Bad arguments follow OpenSCAD: a size or radius that isn't a number (or exactly two numbers) keeps the default of `1`, with a warning; a size of zero or less draws nothing; `center` counts only as a real `true`. A `polygon()` point that isn't two finite numbers becomes `[0, 0]`, and a path index that isn't a number or is out of range is skipped — each with OpenSCAD's warning, never stopping the script. (BelfrySCAD 1.67 and earlier could crash on an out-of-range index.)
 
 A 2D shape becomes a solid via [`linear_extrude`, `rotate_extrude` or `roof`](Language-2D-to-3D).
 

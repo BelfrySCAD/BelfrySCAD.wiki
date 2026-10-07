@@ -238,6 +238,7 @@ Loads an external file. What you get depends on the extension and on whether you
 | `file` | 1st | — | Path, resolved relative to the `.scad` file |
 | `convexity` | named only | `10` | Accepted and ignored (a preview hint) |
 | `layer` | named only | `undef` | DXF layer name filter |
+| `center` | named only | `false` | Centre the import on its bounding box. Every format; only a real `true` counts (BelfrySCAD 1.67 and earlier honoured it for SVG alone) |
 | `id` | named only | `undef` | SVG only — import one element by its `id` |
 | `class` | named only | `undef` | SVG only — import every element carrying that class. **Not an OpenSCAD parameter** — see below |
 | `repair` | named only | `false` | Try to make a broken 3D mesh manifold. **Not an OpenSCAD parameter** — see below |
@@ -247,6 +248,7 @@ Loads an external file. What you get depends on the extension and on whether you
 | Extension | Result |
 |---|---|
 | `.stl` `.obj` `.off` `.3mf` | A 3D solid |
+| `.amf` | A 3D solid, with OpenSCAD's `DEPRECATED` notice. Numbers are millimetres whatever the file's `unit` says, as in OpenSCAD (1.67 and earlier applied the unit) |
 | `.svg` | A 2D shape (Y axis flipped from the SVG convention) |
 | `.dxf` | A 2D shape from closed `LWPOLYLINE` / `POLYLINE` entities |
 
@@ -392,7 +394,7 @@ That is the shortest route from an SVG to path data you can compute with: no
 
 <img src="images/lang/surface.png" width="240">
 
-*`sin(r)/r` as a 25×25 `.dat`, at `scale([1,1,1.5])`. The resolution is the file's, not `$fn`'s — and the skirt down to `z = 0` is why this is a solid rather than a sheet.*
+*`sin(r)/r` as a 25×25 `.dat`, at `scale([1,1,1.5])`. The resolution is the file's, not `$fn`'s — and the skirt down to a base just below the lowest point is why this is a solid rather than a sheet.*
 
 ```openscad
 surface(file, center = false, invert = false)
@@ -403,19 +405,21 @@ Builds a closed solid from a heightmap.
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `file` | 1st | — | `.dat` text matrix or an image file |
-| `center` | named only | `false` | Centre the result on X and Y |
-| `invert` | named only | `false` | Invert the image brightness → height mapping |
+| `center` | 2nd | `false` | Centre the result on X and Y. Only a real `true` counts |
+| `invert` | named only | `false` | Images only: negate the heights, so bright is low |
 
 ```openscad
 surface("terrain.dat", center=true);
 scale([1,1,0.2]) surface("heightmap.png", center=true, invert=true);
 ```
 
-**`.dat` format** — whitespace-separated numbers, one row per line. Blank lines and lines beginning with `#` are ignored. The **first row is the highest Y**, matching OpenSCAD.
+**`.dat` format** — whitespace-separated numbers, one row per line. Blank lines and lines beginning with `#` are ignored. The **first line is `y = 0`**, matching OpenSCAD; a short row is padded with `0`; a value that isn't a number warns and the surface draws nothing.
 
-**Images** — luminance is computed as `Y = 0.2126R + 0.7152G + 0.0722B` and scaled to 0–100.
+**Images** — a PNG (recognised by its signature, whatever its name) gives each pixel the height `100 × (0.2126R + 0.7152G + 0.0722B) / 65535`, from 16-bit channels; `invert` negates that height, as upstream OpenSCAD does since its fix #6949 (the 2026.02 release still offsets it by 100 instead). JPEG, BMP and GIF are read too, by extension.
 
-The bottom face is always at `z = 0`.
+**The solid** — each grid cell is four triangles meeting at a centre point at the cell's average height, and the walls drop to a flat base **1 below the lowest height** (for a `.dat`, below `min(lowest, 1)`, so all-positive data still stands on `z = 0`). A file that can't be read gives OpenSCAD's warning and draws nothing; the rest of the model still renders.
+
+> BelfrySCAD 1.67 and earlier mirrored `.dat` files in Y, split each cell into two triangles, always put the base at `z = 0` (so negative heights turned the solid inside out), inverted images as `100 − height`, and stopped the whole render on a missing file.
 
 ---
 
@@ -446,7 +450,7 @@ $children             // how many child statements were given
 intersection_for (var = range) { ... }
 ```
 
-Iterates like `for`, but intersects the results instead of unioning them.
+Iterates like `for`, but intersects the results instead of unioning them. **Every child statement of every iteration is its own operand**, as in OpenSCAD: `intersection_for (i = [0:1]) { a(i); b(i); }` is `a(0) ∩ b(0) ∩ a(1) ∩ b(1)`, not `(a(0) ∪ b(0)) ∩ (a(1) ∪ b(1))` — wrap a body in `union() { ... }` to get the second. (BelfrySCAD 1.67 and earlier unioned each iteration first.)
 
 ```openscad
 intersection_for (a = [0:45:135])

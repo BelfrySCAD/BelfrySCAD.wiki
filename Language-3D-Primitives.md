@@ -4,6 +4,8 @@ All 3D primitives are centred on the origin in X and Y unless stated otherwise, 
 
 Curved surfaces are faceted according to `$fn` / `$fa` / `$fs` — see [Special Variables](Language-Special-Variables).
 
+Bad arguments follow OpenSCAD: a size, radius or height that isn't a number keeps its default of `1`; a size or radius of zero or less, or one that isn't finite, **draws nothing** (BelfrySCAD 1.67 and earlier built an inside-out `sphere(-1)`, which added material to a `difference()`, and a zero-thickness sheet for `cube([1,1,0])`); `center` counts only as a real `true`. Giving both `r` and `d` warns that `r` is ignored, and `cylinder()` warns `Cylinder parameters ambiguous` when `r` meets `r1` or `r2`.
+
 ---
 
 ## `cube`
@@ -211,7 +213,7 @@ polyhedron(obj)         // an object with `vertices` and `faces` keys
 |---|---|---|---|
 | `points` | 1st | — | List of `[x, y, z]` vertices |
 | `faces` | 2nd | — | List of index lists, each a face |
-| `triangles` | 2nd | — | Deprecated alias for `faces` |
+| `triangles` | named only | — | Deprecated alias for `faces`, with OpenSCAD's `DEPRECATED` notice |
 
 The single-argument forms exist so a mesh can be passed around as one value. All four of these are the same call:
 

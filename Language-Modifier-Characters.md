@@ -89,7 +89,7 @@ Use it for reference geometry: a build-plate outline, the mating part your brack
 
 ## Interaction with export
 
-`%` and `*` geometry is never exported. `#` geometry **is** exported — the highlight is only a display effect. `!` restricts the export to the shown subtree, since it restricts the render itself.
+`%` and `*` geometry is never exported. `#` geometry **is** exported, exactly as it would be without the `#` — the highlight is only a display effect. So a `#`-marked cutter in a `difference()` is cut away in the file, not added to it. (BelfrySCAD 1.67 and earlier also wrote the pink overlay copy into the file as real geometry: `difference() { cube(2); #translate([1,1,1]) cube(2); }` exported a volume of 15 instead of 7.) `!` restricts the export to the shown subtree, since it restricts the render itself.
 
 If an export comes out missing parts or containing an unexpected extra, search the source for stray modifier characters first.
 

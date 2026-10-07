@@ -1,6 +1,6 @@
 # Boolean Operations
 
-Booleans work on 3D solids **or** 2D shapes — the operation dispatches on the type of its children. Mixing 2D and 3D children in one boolean is an error.
+Booleans work on 3D solids **or** 2D shapes — the operation dispatches on the type of its children. In a boolean that mixes the two, the **first** child decides: children of the other dimension are dropped with OpenSCAD's warnings (`Mixing 2D and 3D objects is not supported`, `Ignoring 2D child object for 3D operation`).
 
 The CSG kernel is [Manifold](https://github.com/elalish/manifold).
 
@@ -121,7 +121,7 @@ Set semantics are followed exactly:
 | `intersection()` with any empty child | Empty (`∅ ∩ B = ∅`) |
 | `difference()` whose **first** operand is empty | Empty (`∅ − B = ∅`) |
 
-A child can be empty because it was disabled with `*`, marked background with `%`, or filtered out by a library's tagging system. Every statement is still *evaluated* — side effects like `echo()` still run — even when its geometry is ultimately discarded.
+A child can be empty because it was disabled with `*` or filtered out by a library's tagging system. A `%` (background) child is not an operand at all: it is skipped, so in `difference() { %a; b; c; }` the minuend is `b`, and `intersection() { a; %b; }` is just `a`. (Before BelfrySCAD 1.68 a `%` child counted as an empty operand and emptied both.) Every statement is still *evaluated* — side effects like `echo()` still run — even when its geometry is ultimately discarded.
 
 This is what stops internal clipping geometry (for example the cutting cube inside BOSL2's `half_of()`) from escaping as a stray box when the object it was meant to clip has been filtered away.
 
