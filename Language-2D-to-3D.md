@@ -119,7 +119,7 @@ and silence it. (BelfrySCAD 1.66 and earlier always started at 0.)
 
 ## `roof`
 
-> Feature name **`roof-op`** — `supported_feature("roof-op")` is `1` here. Only `method="voronoi"` is implemented; `"straight"` warns and falls back to it, so a script depending on straight-skeleton roofs cannot rely on this yet.
+> Feature name **`roof-op`** — `supported_feature("roof-op")` is `1` here. Both of OpenSCAD's methods are implemented: `"voronoi"` (the default) and `"straight"`. (BelfrySCAD 1.70 and earlier built the voronoi roof for both.)
 
 ```openscad
 roof(method = "voronoi")
@@ -164,9 +164,27 @@ Height is not a parameter and cannot be one: every face rises at exactly 45°, s
 
 A circle therefore roofs into a cone, and a long thin rectangle into a low ridge however long it is.
 
+### `method="straight"`
+
+The default roof rises from every **point** of the outline, so it rounds off
+over a reflex (inward) corner. `method="straight"` is the straight skeleton:
+every **edge** of the outline rises as one flat 45° face, and the faces meet in
+straight ridges and valleys. On a convex outline the two are the same; on a
+concave one the straight roof is all flat facets, and lower over an inside
+corner. An L-shape with 2-unit arms:
+
+| method | peak | faces |
+|---|---|---|
+| `"voronoi"` | 1.17 | curved fans around the inside corner |
+| `"straight"` | 1 | one flat face per edge |
+
+The straight roof matches OpenSCAD's: same volume, height and vertices.
+OpenSCAD crashes on some outlines whose pieces touch along an edge; this
+handles those too.
+
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
-| `method` | named only | `"voronoi"` | Roof construction method |
+| `method` | named only | `"voronoi"` | `"voronoi"` or `"straight"`; anything else warns and uses `"voronoi"`. `$fa`/`$fs` set how finely the voronoi roof's curved faces are split, with OpenSCAD's clamping warnings |
 
 ```openscad
 roof() square(20, center=true);          // a pyramid

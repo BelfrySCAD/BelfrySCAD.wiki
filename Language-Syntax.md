@@ -190,7 +190,17 @@ for (x = [1:1:3])  echo(x);    // 1, 2, 3
 for (x = [3:1:1])  echo(x);    // nothing, but you said `1`, so no warning
 ```
 
-The warning belongs to the range itself, not to the loop, so a range that is
+**A zero step never reaches its end.** Iterating `[0:0:5]` — in `for`, a list
+comprehension, `intersection_for` or `children()` — yields nothing and warns, as
+OpenSCAD does:
+
+```
+WARNING: Bad range parameter in for statement: too many elements (4294967295)
+```
+
+(BelfrySCAD 1.70 and earlier yielded nothing silently.)
+
+The backwards-range warning belongs to the range itself, not to the loop, so a range that is
 built and never iterated still reports:
 
 ```openscad
@@ -435,10 +445,11 @@ function safe_div(a, b) = assert(b != 0, "divide by zero") a / b;
 
 - **Every argument is evaluated**, even when the assertion passes, so a message that refers to an unknown variable warns either way.
 - **`assert()` with no condition fails** (`Assertion failed`).
+- **The condition is quoted as OpenSCAD spells it**, with every operator in parentheses: `assert(a + 1 > b)` reports `'((a + 1) > b)'`.
 - **The message prints as `echo()` prints it:** a string in quotes, a number or list as itself, `undef` as `undef`:
 
 ```
-ERROR: Assertion 'w > 0' failed: "width must be positive"
+ERROR: Assertion '(w > 0)' failed: "width must be positive"
 ERROR: Assertion 'false' failed: 42
 ```
 
@@ -448,4 +459,4 @@ ERROR: Assertion 'false' failed: 42
 
 A runtime error names the file, line and column, and stops the render. With the [Debugger](Debugger) running, errors instead break into the debugger at the failing line so you can inspect the frame that caused them.
 
-Out-of-range indexing, unknown variables and unknown functions are **not** errors — they warn (unknown function) or silently produce `undef` (unknown variable, bad index).
+Out-of-range indexing, unknown variables and unknown functions are **not** errors — they produce `undef`. An unknown variable or function warns (`Ignoring unknown variable "x"`, `Ignoring unknown function 'f'`, quoted as OpenSCAD quotes them); a bad index is silent.
