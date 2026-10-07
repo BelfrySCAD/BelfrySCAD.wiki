@@ -51,6 +51,7 @@ model into a renderer or DCC tool.
 object, in its colours, with a camera matching the viewport **at the moment you
 chose Export** — so a POV-Ray render shows what was on screen. From the command
 line, `--camera` sets it; without one the scene is framed to fit the model.
+The scene has a four-light studio setup and radiosity, and needs POV-Ray 3.7.
 
 **STL and OFF store geometry only.** They are the right choice for a
 single-material print and nothing else — export one and every colour in your

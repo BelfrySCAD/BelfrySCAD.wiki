@@ -237,7 +237,9 @@ Loads an external file. What you get depends on the extension and on whether you
 |---|---|---|---|
 | `file` | 1st | — | Path, resolved relative to the `.scad` file |
 | `convexity` | named only | `10` | Accepted and ignored (a preview hint) |
-| `layer` | named only | `undef` | DXF layer name filter |
+| `layer` | named only | `undef` | DXF: import only that layer. SVG: import only that Inkscape layer (a `<g>` with `inkscape:groupmode="layer"`, matched by its `inkscape:label`) |
+| `origin`, `scale` | named only | `[0,0]`, `1` | DXF only — shift, then scale, the drawing as it is read |
+| `dpi` | named only | `72` | SVG only — what a unitless length means; below 0.001 warns and uses 72 |
 | `center` | named only | `false` | Centre the import on its bounding box. Every format; only a real `true` counts (BelfrySCAD 1.67 and earlier honoured it for SVG alone) |
 | `id` | named only | `undef` | SVG only — import one element by its `id` |
 | `class` | named only | `undef` | SVG only — import every element carrying that class. **Not an OpenSCAD parameter** — see below |
@@ -249,8 +251,43 @@ Loads an external file. What you get depends on the extension and on whether you
 |---|---|
 | `.stl` `.obj` `.off` `.3mf` | A 3D solid |
 | `.amf` | A 3D solid, with OpenSCAD's `DEPRECATED` notice. Numbers are millimetres whatever the file's `unit` says, as in OpenSCAD (1.67 and earlier applied the unit) |
-| `.svg` | A 2D shape (Y axis flipped from the SVG convention) |
-| `.dxf` | A 2D shape from closed `LWPOLYLINE` / `POLYLINE` entities |
+| `.svg` | A 2D shape (Y axis flipped from the SVG convention), sized and placed by the page's `width`/`height`/`viewBox`/`preserveAspectRatio` |
+| `.dxf` | A 2D shape from `LINE`, `ARC`, `CIRCLE`, `ELLIPSE`, `LWPOLYLINE` and `INSERT` entities (and `POLYLINE`, which OpenSCAD ignores) |
+
+`filename=` and `layername=` still work as old spellings of `file=` and
+`layer=`, with OpenSCAD's `DEPRECATED` notice.
+
+**A file that can't be imported does not stop the render.** A missing file,
+an unreadable or empty STL, a broken OFF or SVG, an unknown extension, or
+`import()` with no file at all prints OpenSCAD's error, draws nothing for that
+`import()`, and the rest of the model renders. For example:
+
+```
+ERROR: STL format not recognized in '/path/part.stl'.
+ERROR: Unsupported file format while trying to import file '"part.xyz"', import() at line 3
+```
+
+(BelfrySCAD 1.69 and earlier stopped the whole render on any of these.)
+
+**SVG** follows OpenSCAD's reading of the file:
+- **Strokes:** open paths, `<line>` and `<polyline>` are drawn as their
+  outline, using `stroke-width`, `stroke-linecap` and `stroke-linejoin`.
+- **Elements:** `<use>` (of a shape in `<defs>`) and `display:none` are
+  honoured.
+- **Fill:** each element fills even-odd on its own, and overlapping elements
+  are merged, not cancelled.
+- **Curves:** Béziers use at least 20 segments, or `$fn` if larger. Arcs and
+  circles follow `$fn`/`$fa`/`$fs` like `circle()`.
+
+**DXF** joins loose segments into outlines as OpenSCAD does.
+- **Points:** every point is snapped to a 1/1024 grid.
+- **Open chains** are closed with a straight edge.
+- **Fill:** the result is filled even-odd.
+- **Warnings:** an unsupported entity, an illegal value, or an entity short of
+  values gets OpenSCAD's warning.
+
+**OFF:** `COFF` and other prefixed headers, counts on the header line, and
+per-vertex colours all import.
 
 ```openscad
 import("bracket.stl");
@@ -284,11 +321,10 @@ linear_extrude(0.5) import("panel.svg", class = "score"); // all of them
   fall back to the whole drawing, which would be the wrong geometry delivered
   in silence.
 
-> `layer=` is for DXF, where layers are part of the file format. It is not
-> offered for SVG here: SVG has no layer concept — what a drawing program calls
-> a layer is a `<g>` with vendor-specific attributes, so `layer=` could only
-> ever match files from one particular editor. Use `id=` or `class=`, which
-> work on any SVG.
+> **`layer=` works for SVG too**, as in OpenSCAD: it selects an Inkscape layer
+> by its label. On its own it takes that layer's own group; together with
+> `id=` or `class=` it keeps only matches inside that layer. A miss warns and
+> imports nothing. `id=` and `class=` work on any SVG, whatever drew it.
 
 Both ASCII and binary STL are supported. STL vertices are welded on load, since STL has no vertex-index concept and an unwelded triangle soup could never close into a solid.
 
@@ -372,7 +408,7 @@ paths = import("outline.svg");        // [ [[x,y], …], … ]
 | `.stl` `.obj` `.off` `.3mf` | A VNF: `[vertices, faces]` |
 | `.svg` `.dxf` | A region: a list of closed paths |
 
-Using `import("x.json")` as a geometry statement is an error — JSON returns data, not geometry.
+Using `import("x.json")` as a geometry statement draws nothing and prints OpenSCAD's "Unsupported file format" error — JSON returns data, not geometry.
 
 **The SVG filters work here too**, which is how you get a *region* for one part
 of a drawing and then do region algebra on it:

@@ -60,7 +60,7 @@ The stereo settings only matter with **View ▸ Stereo** enabled. Eye separation
 
 ## Color themes
 
-13 built-in themes, most lifted from OpenSCAD's own render colour schemes:
+13 built-in themes. They share their names with OpenSCAD's colour schemes, so `--colorscheme` and docs settings carry over, but the colours are BelfrySCAD's own. Solarized and Tomorrow / Tomorrow Night use their authors' original palettes. (BelfrySCAD 1.70 recoloured every theme; Cornfield's default object colour is now a muted gold.)
 
 BeforeDawn · ClearSky · **Cornfield** · Daylight Gem · DeepOcean · Metallic · Nature · Nocturnal Gem · Solarized · Starnight · Sunset · Tomorrow · Tomorrow Night
 
