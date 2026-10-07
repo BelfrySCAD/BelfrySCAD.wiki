@@ -267,8 +267,11 @@ sphere(r = 10, style = "icosa");
 
 Full reference: [3D Primitives ▸ style=](Language-3D-Primitives#style).
 
-> Only `"orig"` renders the same elsewhere — a model using another style will
-> look different in OpenSCAD.
+> Only `"orig"` renders the same elsewhere. OpenSCAD is adding `style=` with
+> `"orig"` and `"octa"` (2026.10 test builds), but its `"octa"` places the
+> interior vertices differently, so even that one is a slightly different mesh
+> there; the other three styles fall back to `"orig"` in OpenSCAD. See
+> [3D Primitives ▸ style=](Language-3D-Primitives#style).
 
 ---
 

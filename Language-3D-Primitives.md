@@ -49,7 +49,7 @@ sphere(d = ..., style = "orig")
 |---|---|---|---|
 | `r` | 1st | `1` | Radius |
 | `d` | named only | — | Diameter; overrides `r` when given |
-| `style` | named only | `"orig"` | How the surface is tessellated — **BelfrySCAD extension**, see below |
+| `style` | named only | `"orig"` | How the surface is tessellated — see [below](#style); mostly a **BelfrySCAD extension** |
 
 ```openscad
 sphere(10);
@@ -61,7 +61,13 @@ By default the sphere is a stack of `max(2, ceil($fn_segments / 2))` latitude ri
 
 ### `style=`
 
-> **BelfrySCAD extension** — feature name `sphere-styles`. Only `"orig"` renders the same in real OpenSCAD — a model using any other style will look different there. Detect it with [`supported_feature("sphere-styles")`](Language-Extensions#feature-detection), which is `0` where it is missing. See [Language Extensions](Language-Extensions).
+> **Mostly a BelfrySCAD extension** — feature name `sphere-styles`. Detect it with [`supported_feature("sphere-styles")`](Language-Extensions#feature-detection), which is `0` where it is missing. See [Language Extensions](Language-Extensions).
+>
+> **OpenSCAD is gaining `style=` too**, with just `"orig"` and `"octa"` (added upstream 2026-09-29; in the 2026.10 test builds, not yet in a release). Where the styles stand against it:
+>
+> - `"orig"` is the same sphere in both.
+> - `"octa"` has the same vertex count in both (`4n² + 2`, with `n = ⌈$fn / 4⌉`) and the same vertices on the six poles and the three great circles, but **not the same interior vertices**: OpenSCAD places them by averaging great-circle arc intersections, BelfrySCAD as BOSL2 does. At `$fn=24`, 72 of the 146 vertices differ, by up to 2% of the radius — close, but a different mesh.
+> - `"aligned"`, `"stagger"` and `"icosa"` exist only here. OpenSCAD warns about them and falls back to `"orig"`; releases before `style=` existed warn that `style` is not a parameter and ignore it.
 
 The same five styles, and the same constructions, as BOSL2's [`spheroid()`](https://github.com/BelfrySCAD/BOSL2/wiki/shapes3d.scad#functionmodule-spheroid).
 
