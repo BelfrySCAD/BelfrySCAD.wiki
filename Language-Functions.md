@@ -2,6 +2,12 @@
 
 Functions return values. They can appear anywhere an expression can.
 
+> **Argument names are ignored by most built-in functions.** As in OpenSCAD,
+> `sin(a=90)`, `pow(y=3, x=2)` and `max(a=1, b=5)` read their arguments in
+> the order written, whatever they are called: 1, 9 and 5. Only
+> `textmetrics()`, `fontmetrics()`, `import()`, `dxf_dim()` and
+> `dxf_cross()` also match arguments by name.
+
 ---
 
 ## Mathematical
@@ -15,7 +21,7 @@ Functions return values. They can appear anywhere an expression can.
 | `round(x)` | Nearest integer; halves round away from zero |
 | `sqrt(x)` | Square root; `nan` for negative x |
 | `ln(x)` | Natural logarithm |
-| `log(x)` | Base-10 logarithm |
+| `log(x)` / `log(b, x)` | Base-10 logarithm, or the base-`b` logarithm: `log(2, 8)` is 3 |
 | `exp(x)` | e<sup>x</sup> |
 | `pow(b, e)` | b<sup>e</sup> — same as the `^` operator |
 | `min(a, b, …)` / `min(list)` | Smallest value |
@@ -27,6 +33,7 @@ Functions return values. They can appear anywhere an expression can.
 ```openscad
 echo(round(2.5));          // 3
 echo(round(-2.5));         // -3
+echo(round(0.49999999999999994));   // 0 -- rounding is exact
 echo(pow(2, 10));          // 1024
 echo(2 ^ 10);              // 1024
 echo(norm([3, 4]));        // 5
@@ -89,17 +96,17 @@ coordinate lands on the axis rather than a hair off it, and `== 0` behaves.
 ### `rands`
 
 ```openscad
-rands(min_value, max_value, value_count, seed = undef)
+rands(min_value, max_value, value_count, seed_value = undef)
 ```
 
-Returns a list of `value_count` pseudo-random numbers in `[min_value, max_value)`. Passing the same `seed` gives the same sequence, which is what you want for a reproducible model.
+Returns a list of `value_count` pseudo-random numbers in `[min_value, max_value)`. Passing the same `seed_value` gives the same sequence, which is what you want for a reproducible model.
 
 ```openscad
 pts = rands(0, 100, 20, 42);
 for (i = [0:2:18]) translate([pts[i], pts[i+1], 0]) cylinder(h=5, r=1);
 ```
 
-Without a `seed`, results differ on every render — the model is no longer deterministic, and the render cache cannot reuse anything that depends on it.
+Without a `seed_value`, results differ on every render — the model is no longer deterministic, and the render cache cannot reuse anything that depends on it.
 
 ### `lookup`
 
@@ -107,7 +114,7 @@ Without a `seed`, results differ on every render — the model is no longer dete
 lookup(key, table)
 ```
 
-Linearly interpolates `key` into a table of `[key, value]` pairs. Keys outside the table clamp to the nearest end.
+Linearly interpolates `key` into a table of `[key, value]` pairs. Keys outside the table clamp to the nearest end. A `key` that is not a finite number -- `inf`, `nan`, a string -- gives `undef` and a warning, as in OpenSCAD.
 
 ```openscad
 profile = [[0, 5], [10, 8], [20, 2]];
@@ -338,6 +345,10 @@ m = textmetrics("BelfrySCAD", size=12);
 linear_extrude(2) translate(m.position - [3,3]) square(m.size + [6,6]);
 linear_extrude(3) text("BelfrySCAD", size=12);
 ```
+
+The inked box is measured as OpenSCAD measures it: each glyph's box is grown
+outward to a grid of `size × 0.00064`, so `position`, `size`, `ascent` and
+`descent` match OpenSCAD's to the digit rather than hugging the outline exactly.
 
 Note `size` (ink extent) differs from `advance` (layout width) — use `advance` to position the *next* string, and `size` to draw a box around this one.
 

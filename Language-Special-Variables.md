@@ -110,7 +110,7 @@ Right-clicking the viewport offers **Copy all `$vp*` values**, which puts the cu
 | Variable | Meaning |
 |---|---|
 | `$children` | Number of child **statements** passed to the current module call |
-| `$parent_modules` | Number of module frames on the call stack; `0` at top level |
+| `$parent_modules` | Number of modules on the call stack, counting the current one: `1` inside a module called from top level. Undefined at top level |
 
 ```openscad
 module maybe_wrap() {

@@ -17,9 +17,9 @@ Block comments of the form `/* [Name] */` on their own line are also read by the
 |---|---|---|
 | Number | `1`, `-3.5`, `1e6` | All numbers are double-precision floats. `inf`, `-inf` and `nan` can arise from arithmetic. |
 | Boolean | `true`, `false` | |
-| String | `"hello"` | Escapes: `\"` `\\` `\n` `\t` `\r` `\uXXXX` |
+| String | `"hello"` | Escapes: `\"` `\\` `\n` `\t` `\r` `\xNN` `\uXXXX` `\UXXXXXX`; any other escape warns "Undefined escape sequence" |
 | Vector / list | `[1, 2, 3]`, `[[0,0],[1,0]]` | Heterogeneous lists are allowed: `[1, "a", true]` |
-| Range | `[0:10]`, `[0:0.5:10]` | `[start:end]` or `[start:step:end]`; see [Backwards ranges](#backwards-ranges) |
+| Range | `[0:10]`, `[0:0.5:10]` | `[start:end]` or `[start:step:end]`; every part must be a number, or the range is `undef` and warns. See [Backwards ranges](#backwards-ranges) |
 | Undefined | `undef` | The result of any unset variable or failed operation |
 | Function literal | `function (x) x*x` | First-class; assignable and callable |
 | Object | `object(a=1, b=2)` | Key/value container; see [Functions](Language-Functions#objects) |
@@ -162,7 +162,8 @@ for (i = [0:2], j = [0:i])
     translate([i*10, j*10, 0]) cube(5);
 ```
 
-An implicit `union()` wraps everything a `for` produces.
+An implicit `union()` wraps everything a `for` produces. A `for ()` with no
+loop variables runs its body zero times, as in OpenSCAD.
 
 ### Backwards ranges
 
@@ -224,6 +225,14 @@ let (a = 5, b = a * 2)
 x = let (t = 3) t * t;     // 9
 ```
 
+A name repeated within one `let` keeps its **first** value. The later
+right-hand side is still evaluated, then discarded with a warning:
+
+```openscad
+echo(let (a = 1, a = a + 3) a);   // 1
+// WARNING: Ignoring duplicate variable assignment "a" = 4
+```
+
 ### `each`
 
 Flattens one level when building lists or emitting children:
@@ -272,9 +281,11 @@ shifted(20) { cube(5); sphere(3); }
 | `children()` | All children, as an implicit union |
 | `children(i)` | The `i`-th child (0-based) |
 | `children([a:b])` | A range of children |
-| `children([i, j, k])` | A selected list of children |
+| `children([i, j, k])` | A selected list of children; an entry that is not a number, or is out of range, is skipped with a warning |
 | `children(separate=true)` | All children, spliced in as **separate statements** — see below |
 | `$children` | How many child *statements* the call was given |
+
+`children(undef)` is not `children()`: like any index that is not a number, list or range, it warns and selects nothing.
 
 `$children` counts **statements in the `{ }` block**, not the geometries they produce. `if (false) sphere();` still counts as one child, and a `children()` call that forwards nothing still counts as one.
 
@@ -418,6 +429,17 @@ Both exist in statement form (`echo(...);`) and expression form (`echo(...) expr
 
 ```openscad
 function safe_div(a, b) = assert(b != 0, "divide by zero") a / b;
+```
+
+`assert(condition, message)` follows OpenSCAD:
+
+- **Every argument is evaluated**, even when the assertion passes, so a message that refers to an unknown variable warns either way.
+- **`assert()` with no condition fails** (`Assertion failed`).
+- **The message prints as `echo()` prints it:** a string in quotes, a number or list as itself, `undef` as `undef`:
+
+```
+ERROR: Assertion 'w > 0' failed: "width must be positive"
+ERROR: Assertion 'false' failed: 42
 ```
 
 `echo()` output appears in the [Console](User-Interface#console).
