@@ -11,16 +11,23 @@ Turning 2D shapes into solids, and solids back into 2D shapes.
 *A plain extrude, and the same square with `twist=90`.*
 
 ```openscad
-linear_extrude(height = 1, center = false, twist = 0, slices = 0, scale = 1)
+linear_extrude(height = 100, v = [0, 0, 1], scale = 1, center = false, twist = 0,
+               slices, segments, convexity)
 ```
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
-| `height` | 1st | `1` | Extrusion height along Z |
-| `center` | named only | `false` | `true` centres on Z |
-| `twist` | named only | `0` | Total rotation in degrees from bottom to top |
-| `slices` | named only | auto | Number of intermediate layers; raise for smoother twists |
-| `scale` | named only | `1` | Top-face scale — a number or `[x, y]` |
+| `height` | 1st | `100` | Length of the extrusion. `h` is accepted as an alias |
+| `v` | 2nd | `[0, 0, 1]` | Direction to extrude along — see below |
+| `scale` | 3rd | `1` | Top-face scale — a number or `[x, y]` |
+| `center` | 4th | `false` | `true` centres the extrusion on its own midpoint. Only a real boolean counts |
+| `twist` | 5th | `0` | Total rotation in degrees from bottom to top |
+| `slices` | 6th | auto | Number of layers; raise for smoother twists |
+| `segments` | 7th | auto | Splits each outline edge into this many pieces so a twisted or unevenly scaled side bends instead of cutting a corner; `0` turns the splitting off |
+| `convexity` | | | Preview hint; accepted for compatibility and has no effect |
+
+The positional order is OpenSCAD's own, so `linear_extrude(10, [1, 0, 1])` means
+the same in both programs.
 
 ```openscad
 linear_extrude(10) square(20, center=true);
@@ -32,7 +39,23 @@ linear_extrude(height=20, scale=[2,0.5]) circle(5);
 
 A negative `twist` rotates the other way. `scale=0` collapses the top face to a point.
 
-> **Only `height` is positional.** Everything else must be named. (OpenSCAD's positional order for this module is a legacy DXF-import signature that means something entirely different; naming your arguments is correct in both programs.)
+### Extruding along a vector: `v`
+
+`v` tilts the extrusion: the top face is the bottom one moved along `v`, so a
+square becomes a slanted prism rather than a box. How far it goes:
+
+- with `height` given, `v` sets only the **direction** and the extrusion is `height` long;
+- without `height`, it is `v`'s own length;
+- with neither, `100` straight up.
+
+```openscad
+linear_extrude(v=[10, 0, 20]) square(5);           // top face lands at [10, 0, 20]
+linear_extrude(height=10, v=[1, 0, 1]) square(5);  // 10 long, at 45°
+```
+
+`twist`, `scale` and `center` all work along the slanted axis; `center` moves
+the solid back by half of the whole vector. A vector pointing downward
+(negative Z) extrudes nothing.
 
 ---
 
@@ -41,12 +64,14 @@ A negative `twist` rotates the other way. `scale=0` collapses the top face to a 
 <img src="images/lang/rotate-extrude.png" width="240">
 
 ```openscad
-rotate_extrude(angle = 360)
+rotate_extrude(angle = 360, start, convexity)
 ```
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
-| `angle` | 1st | `360` | Sweep angle in degrees about the Z axis |
+| `angle` | 1st | `360` | Sweep angle in degrees about the Z axis. `a` is accepted as an alias |
+| `start` | 2nd | `0`, or `180` with no `angle` | Angle the sweep starts from, measured from +X |
+| `convexity` | | | Preview hint; accepted for compatibility and has no effect |
 
 The 2D child is swept around the Z axis. **The child must lie entirely at `x ≥ 0`** — geometry crossing the Y axis cannot be revolved.
 
@@ -60,7 +85,27 @@ rotate_extrude(angle=180) polygon([[5,0],[10,0],[10,20],[5,15]]);
 
 `$fn` / `$fa` / `$fs` control the number of steps around the sweep.
 
-> Passing `angle` positionally (`rotate_extrude(180)`) works in BelfrySCAD but not in OpenSCAD, where the first positional argument is a legacy DXF filename. Write `angle=180` for portability.
+### Where the sweep starts: `start`
+
+The sweep runs from `start` to `start + angle`. A negative `angle` sweeps
+clockwise; one outside −360…360 becomes a full turn.
+
+```openscad
+// A quarter turn from 45° to 135°
+rotate_extrude(angle=90, start=45) translate([5, 0]) square(2);
+```
+
+With **no `angle` and no `start`**, a full turn starts at **180°** (the −X
+axis), as in OpenSCAD. You only see the difference with an odd `$fn`: the
+facets then sit half a step round from where a start of 0 puts them, and
+OpenSCAD's own `DEPRECATED:` note is printed, since a future OpenSCAD will
+start at 0 instead. Write `start=0` or `start=180` to choose for yourself
+and silence it. (BelfrySCAD 1.66 and earlier always started at 0.)
+
+> Positional arguments follow OpenSCAD 2026.02: `rotate_extrude(90, 45)` is
+> `angle=90, start=45`. Older OpenSCAD builds (2022.08 checked) read the first
+> positional argument as a DXF filename, so name `angle` if the script must run
+> there.
 
 ---
 

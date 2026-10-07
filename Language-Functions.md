@@ -312,7 +312,7 @@ Both can be inspected in the [Object viewer](Data-Viewers#objectviewer).
 
 ```openscad
 textmetrics(text, size = 10, font = "", direction = "", language = "", script = "",
-            halign = "left", valign = "baseline", spacing = 1)
+            halign = "left", valign = "baseline", spacing = 1, em)
 ```
 
 Measures a string laid out with the same arguments as [`text()`](Language-2D-Primitives#text). Returns an object:
@@ -320,7 +320,8 @@ Measures a string laid out with the same arguments as [`text()`](Language-2D-Pri
 Every argument can be given positionally, in the order above — note that this
 is **not** the order `text()` uses, and `text()` accepts only its first three
 positionally. Passing them by name sidesteps the difference entirely, and is
-what the examples here do.
+what the examples here do. `em` sets the size as the font's em square instead
+of `size`; see [`size` or `em`](Language-2D-Primitives#size-or-em).
 
 | Key | Meaning |
 |---|---|
@@ -343,11 +344,12 @@ Note `size` (ink extent) differs from `advance` (layout width) — use `advance`
 ### `fontmetrics`
 
 ```openscad
-fontmetrics(size = 10, font = "")
+fontmetrics(size = 10, font = "", em)
 ```
 
-Returns an object describing the font itself. Both arguments are positional, so
-`fontmetrics(10, "Liberation Sans:style=Bold")` works as well as the named form:
+Returns an object describing the font itself. Every argument is positional, so
+`fontmetrics(10, "Liberation Sans:style=Bold")` works as well as the named form.
+`em` replaces `size`, as it does for [`text()`](Language-2D-Primitives#size-or-em):
 
 | Key | Meaning |
 |---|---|

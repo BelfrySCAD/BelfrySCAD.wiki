@@ -96,13 +96,13 @@ polygon(
 
 ```openscad
 text(text = "", size = 10, font = "", halign = "left", valign = "baseline", spacing = 1,
-     direction = "", language = "", script = "")
+     direction = "", language = "", script = "", em)
 ```
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `text` | 1st | `""` | The string to render |
-| `size` | 2nd | `10` | Nominal font size (em height, in mm) |
+| `size` | 2nd | `10` | Font size in mm — roughly the height of a capital letter |
 | `font` | 3rd | `""` | Font specification, e.g. `"Liberation Sans:style=Bold"` — see [Fonts](Fonts) |
 | `halign` | named only | `"left"` | `"left"`, `"center"`, `"right"` |
 | `valign` | named only | `"baseline"` | `"baseline"`, `"bottom"`, `"center"`, `"top"` |
@@ -110,6 +110,7 @@ text(text = "", size = 10, font = "", halign = "left", valign = "baseline", spac
 | `direction` | named only | `""` | `"ltr"`, `"rtl"`, `"ttb"`, `"btt"` |
 | `language` | named only | `""` | e.g. `"en"`, `"ar"` |
 | `script` | named only | `""` | e.g. `"latin"`, `"arabic"` |
+| `em` | named only | | Font size as the em square, in mm — use instead of `size` |
 
 Only the first three are positional — that is what OpenSCAD itself accepts, so
 `text("Hi", 10, "Liberation Sans")` works and `text("Hi", 10, "…", "center")`
@@ -120,6 +121,22 @@ differs: it takes all of its arguments positionally.
 linear_extrude(2) text("BelfrySCAD", size=12, halign="center", valign="center");
 linear_extrude(2) text("Bold", font="Helvetica:style=Bold");
 ```
+
+### `size` or `em`
+
+`size` is not the font's em size: OpenSCAD has always scaled it by 100/72,
+which happens to make it close to the height of a capital letter, and years
+of models depend on that. `em` sets the em square directly, the way a word
+processor's point size does (`em = size × 100/72`):
+
+```openscad
+text("Hi", em=10);     // the same as text("Hi", size=7.2)
+```
+
+Give one or the other. With both, `size` is ignored with a warning. `em` is
+new in OpenSCAD too and not yet in a stable release, so running such a script
+there needs a nightly build (it is in the 2026.10 test builds). The same argument works on
+[`textmetrics()` and `fontmetrics()`](Language-Functions#font-functions).
 
 The result is an ordinary 2D shape — extrude it, offset it, subtract it, or use it as a boolean operand like any other.
 
