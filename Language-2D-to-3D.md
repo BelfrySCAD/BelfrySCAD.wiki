@@ -119,7 +119,7 @@ and silence it. (BelfrySCAD 1.66 and earlier always started at 0.)
 
 ## `roof`
 
-> Feature name **`roof-op`** — `supported_feature("roof-op")` is `1` here. Both of OpenSCAD's methods are implemented: `"voronoi"` (the default) and `"straight"`. (BelfrySCAD 1.70 and earlier built the voronoi roof for both.)
+> Feature name **`roof-op`** — `supported_feature("roof-op")` is `1` here. Both of OpenSCAD's methods are implemented: `"voronoi"` (the default) and `"straight"`. (BelfrySCAD 1.69 and earlier built the voronoi roof for both.)
 
 ```openscad
 roof(method = "voronoi")

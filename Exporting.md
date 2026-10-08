@@ -86,7 +86,7 @@ can't be written to a mesh format at all:
 
 A model with **nothing to export** is refused in OpenSCAD's words for the
 format: `Current top level object is empty.` for a mesh format, `Current top
-level object is not a 2D object.` for SVG, PDF and DXF. (BelfrySCAD 1.70 and
+level object is not a 2D object.` for SVG, PDF and DXF. (BelfrySCAD 1.69 and
 earlier said "not a 3D object" for every format.)
 
 (BelfrySCAD 1.67 and earlier wrote a 2D-only model to STL and the other mesh

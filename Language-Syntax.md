@@ -198,7 +198,7 @@ OpenSCAD does:
 WARNING: Bad range parameter in for statement: too many elements (4294967295)
 ```
 
-(BelfrySCAD 1.70 and earlier yielded nothing silently.)
+(BelfrySCAD 1.69 and earlier yielded nothing silently.)
 
 The backwards-range warning belongs to the range itself, not to the loop, so a range that is
 built and never iterated still reports:
@@ -443,7 +443,7 @@ function safe_div(a, b) = assert(b != 0, "divide by zero") a / b;
 
 `assert(condition, message)` follows OpenSCAD, with one deliberate difference:
 
-- **A passing assertion does not evaluate its message.** Like `||`, it stops once the condition is true, so building the message with `str(...)` costs nothing until it is needed. OpenSCAD evaluates the message every time, so a message containing `echo()`, an unknown variable or something that warns prints there even when the assertion passes, and stays silent here. (BelfrySCAD 1.68–1.70 evaluated it every time too, which made BOSL2, whose functions validate their arguments this way, about 5% slower.) Warnings about extra or misnamed arguments to `assert()` itself still appear on every call.
+- **A passing assertion does not evaluate its message.** Like `||`, it stops once the condition is true, so building the message with `str(...)` costs nothing until it is needed. OpenSCAD evaluates the message every time, so a message containing `echo()`, an unknown variable or something that warns prints there even when the assertion passes, and stays silent here. (BelfrySCAD 1.68–1.69 evaluated it every time too, which made BOSL2, whose functions validate their arguments this way, about 5% slower.) Warnings about extra or misnamed arguments to `assert()` itself still appear on every call.
 - **`assert()` with no condition fails** (`Assertion failed`).
 - **The condition is quoted as OpenSCAD spells it**, with every operator in parentheses: `assert(a + 1 > b)` reports `'((a + 1) > b)'`.
 - **The message prints as `echo()` prints it:** a string in quotes, a number or list as itself, `undef` as `undef`:
