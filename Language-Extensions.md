@@ -521,7 +521,7 @@ rather than a solid:
 
 ```openscad
 levelset(function(x,y,z) sqrt(x*x + y*y + z*z),
-         bounds   = [[-30,-30,-30],[30,30,30]],
+         bounds   = [[-30,-30,-30],[30,30,0]],   // top half cut away
          isovalue = [15, 20],      // hollow: r=15 to r=20
          edge     = 1);
 ```
