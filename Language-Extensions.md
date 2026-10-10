@@ -585,6 +585,25 @@ says so.
 the spacing from, and cost grows with the **cube** of it — a silent default
 would hand you either a useless mesh or a ten-minute render.
 
+### A different spacing on each axis
+
+`edge` can also be a vector, one spacing per axis — `[ex, ey, ez]`, or
+`[ex, ey]` for a 2D `bounds` — as BOSL2's `isosurface()` takes `voxel_size`.
+A thin plate wants fine sampling across it and can be coarse along it:
+
+```openscad
+// 2 units thick, 120 wide: sample z five times finer than x and y
+levelset(function(x,y,z) max(abs(x)/60, abs(y)/60, abs(z)),
+         bounds = [[-70,-70,-3],[70,70,3]],
+         isovalue = 1,
+         edge     = [2, 2, 0.4]);
+```
+
+It works for the grid form too, where it sets how finely the grid is
+re-sampled. The result is exactly the mesh you would get by stretching the
+field to an equal spacing and stretching the mesh back, so a vector with equal
+parts gives the same mesh as the plain number. (Since BelfrySCAD 1.70.7.)
+
 ### Against doing it in script
 
 BOSL2's `isosurface()` does the same job in OpenSCAD itself. Same sphere, same
@@ -614,7 +633,7 @@ to the box you asked for, at any resolution, with no ragged border where the
 surface runs out of the box. A surface that leaves the box, like a gyroid
 filling it, therefore ends on a flat face rather than a torn one.
 
-> Feature name **`levelset`** — `supported_feature("levelset")` is `1` here, `0` where it is missing.
+> Feature name **`levelset`** — `supported_feature("levelset")` is `2` here (`1` before per-axis `edge`, BelfrySCAD 1.70.6 and earlier), `0` where it is missing.
 
 ---
 
