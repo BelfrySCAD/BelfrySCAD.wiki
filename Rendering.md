@@ -59,7 +59,7 @@ Parsing and evaluation run on a background thread, so the UI never freezes.
 
 - An overlay in the viewport shows elapsed seconds with cycling dots.
 - The cursor becomes a wait cursor.
-- **Escape cancels**, as does the overlay's close box. The console logs `Render cancelled.` It stops the script wherever it is, including one that loops without printing anything. The one thing it cannot interrupt is a single CSG operation already under way, such as one large `minkowski()`; the render stops as soon as that finishes.
+- **Escape cancels**, as does the overlay's close box. The console logs `Render canceled.` It stops the script wherever it is, including one that loops without printing anything. The one thing it cannot interrupt is a single CSG operation already under way, such as one large `minkowski()`; the render stops as soon as that finishes.
 - Starting a new render supersedes an in-flight one.
 - **Preferences ▸ Render ▸ Stop rendering after N warnings** (default *Never*) stops a render once it has produced that many warnings; a render stopped this way draws nothing.
 - The console shows at most 1,000 messages per render, then a count of the rest; an `ERROR` always gets through. A message repeated word for word prints its first 10 copies, then one "(Message repeats N more times)" line.
