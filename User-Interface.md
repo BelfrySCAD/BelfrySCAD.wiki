@@ -144,6 +144,7 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 
 | Item | |
 |---|---|
+| Automatic Reload and Render | re-render when an open file, or a file it uses or includes, changes on disk — and make ⌘S render too |
 | Render | **F6** |
 | Render with Profiling | per-call-site timing for one render |
 | Show Profile Report… | opens the last profiling result |
@@ -153,7 +154,6 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Check Validity | checks the last render's mesh — each part, and the merged mesh an export would write — and reports problems to the Console |
 | Dump CSG Tree to Console | the resolved CSG tree, as text |
 | Flush Caches | discards the geometry cache — for benchmarking, or if you suspect a stale result |
-| Automatic Reload and Render | re-render when a watched file changes on disk — and make ⌘S render too |
 | Measure / Clear Measurements | the viewport measuring tool — see [Viewport and Navigation](Viewport-and-Navigation#measuring) |
 | Insert Primitive ▸ | Cube, Sphere, Cylinder, Cone |
 | Boolean Operation ▸ | Union, Difference, Intersection |

@@ -186,6 +186,11 @@ The AST is the single source of truth — not the rendered mesh, not the editor 
 **Design ▸ Automatic Reload and Render** watches your open, saved files and
 picks up changes made outside BelfrySCAD — editing in another editor, or a
 script that regenerates the file. The tab reloads and re-renders on its own.
+
+It also watches every file those tabs `use` or `include` (and the files *they*
+use or include, and any `import()`ed with a literal filename), so editing a
+library re-renders the model that relies on it. Only the current tab
+re-renders, and only if it reaches the changed file.
 The setting persists between sessions.
 
 **Unsaved edits are never overwritten.** If a tab has changes you haven't
