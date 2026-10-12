@@ -10,51 +10,51 @@ The dialog opens on the model's own name: the source file's basename, in the sou
 
 ## Formats
 
-| Format | Extension | Colour | Notes |
+| Format | Extension | Color | Notes |
 |---|---|:---:|---|
-| **3MF** | `.3mf` | **yes** | The default. Per-object colour, and per-triangle where a boolean produced it |
+| **3MF** | `.3mf` | **yes** | The default. Per-object color, and per-triangle where a boolean produced it |
 | **STL** | `.stl` | no | Binary by default. The universal 3D-printing format |
 | **OBJ** | `.obj` | **yes** | Widely supported by DCC tools; writes a companion `.mtl` beside it |
-| **AMF** | `.amf` | **yes** | XML. Colour lives on the volume, so a multi-coloured solid is written as one volume per colour |
+| **AMF** | `.amf` | **yes** | XML. Color lives on the volume, so a multi-colored solid is written as one volume per color |
 | **OFF** | `.off` | no | Plain-text mesh |
-| **PLY** | `.ply` | **yes** | Per-vertex colour |
+| **PLY** | `.ply` | **yes** | Per-vertex color |
 | **VRML** | `.wrl` | **yes** | |
 | **X3D** | `.x3d` | **yes** | |
 | **POV-Ray** | `.pov` | **yes** | A scene for POV-Ray to render, framed by the viewport's camera — see below |
-| **SVG** | `.svg` | stroke/fill | **2D only.** Millimetres at 1:1 — see below |
-| **PDF** | `.pdf` | stroke/fill | **2D only.** Centred on a paper size, with a ruler |
+| **SVG** | `.svg` | stroke/fill | **2D only.** Millimeters at 1:1 — see below |
+| **PDF** | `.pdf` | stroke/fill | **2D only.** Centered on a paper size, with a ruler |
 | **DXF** | `.dxf` | no | **2D only.** Closed polylines for CAD and cutters |
 
-### Colour survives in the more capable formats
+### Color survives in the more capable formats
 
-3MF is the default for exactly this reason. It records the colour of every
+3MF is the default for exactly this reason. It records the color of every
 object in the model — and, where a CSG merge left a surface with more than one
-colour on it, of every individual triangle.
+color on it, of every individual triangle.
 
-That matters at the printer. Open a coloured 3MF in a **multimaterial slicer**
-— Bambu Studio, PrusaSlicer, OrcaSlicer — and each colour arrives as its own
+That matters at the printer. Open a colored 3MF in a **multimaterial slicer**
+— Bambu Studio, PrusaSlicer, OrcaSlicer — and each color arrives as its own
 object or material, ready to assign to a filament or a tool. A model built with
-`color()` prints in those colours instead of arriving as one anonymous grey
+`color()` prints in those colors instead of arriving as one anonymous gray
 lump you have to paint by hand in the slicer.
 
-**AMF** is the other format built for this. It stores colour on the *volume*
+**AMF** is the other format built for this. It stores color on the *volume*
 rather than the triangle, so a single welded solid whose surface carries two
-colours is written as one object containing two volumes — which is exactly the
+colors is written as one object containing two volumes — which is exactly the
 shape a slicer wants when deciding what to print in which filament. Reach for
 it when your slicer prefers AMF; otherwise 3MF is the better-supported of the
 two.
 
-OBJ, PLY, VRML and X3D carry colour too, so any of them round-trips a coloured
+OBJ, PLY, VRML and X3D carry color too, so any of them round-trips a colored
 model into a renderer or DCC tool.
 
 **POV-Ray** is a scene rather than a mesh for a machine: one solid `mesh2` per
-object, in its colours, with a camera matching the viewport **at the moment you
+object, in its colors, with a camera matching the viewport **at the moment you
 chose Export** — so a POV-Ray render shows what was on screen. From the command
 line, `--camera` sets it; without one the scene is framed to fit the model.
 The scene has a four-light studio setup and radiosity, and needs POV-Ray 3.7.
 
 **STL and OFF store geometry only.** They are the right choice for a
-single-material print and nothing else — export one and every colour in your
+single-material print and nothing else — export one and every color in your
 model is gone.
 
 Every format above is offered by both **File ▸ Export…** and the command line's
@@ -98,7 +98,7 @@ A model that is **entirely 2D** — `square()`, `circle()`, `text()`, `offset()`
 `projection()`, anything that never gets extruded — can be written as SVG,
 PDF or DXF instead of a mesh.
 
-All three are drawn at **1:1 in millimetres**, so a print measures what the script
+All three are drawn at **1:1 in millimeters**, so a print measures what the script
 says. That is the point of them: cut paths for a laser or vinyl cutter, and
 printed templates and scales you check with a ruler.
 
@@ -128,11 +128,11 @@ wider stroke makes a slightly larger document.
 
 ### PDF
 
-The drawing is **centred on a fixed sheet** — A6, A5, A4 (the default), A3,
+The drawing is **centered on a fixed sheet** — A6, A5, A4 (the default), A3,
 Letter, Legal or Tabloid, in portrait, landscape, or automatic (landscape when
 the model is wider than tall).
 
-Around it, unless you turn it off, is a **millimetre ruler labelled in model
+Around it, unless you turn it off, is a **millimeter ruler labeled in model
 coordinates**, with ticks every 10 mm and numbers every 20, plus a caption:
 
 > Scale is to calibrate actual printed dimension. Check both X and Y. Measure
@@ -148,7 +148,7 @@ An optional grid can be drawn across the page as well.
 ### DXF
 
 The same layout OpenSCAD writes: every contour, holes included, is a closed
-`LWPOLYLINE` on layer 0, in millimetres. Coordinates are written at full
+`LWPOLYLINE` on layer 0, in millimeters. Coordinates are written at full
 precision rather than OpenSCAD's 6 significant digits, since a DXF usually
 feeds a cutter. There are no options.
 
@@ -171,33 +171,33 @@ with nothing to choose:
 | OFF, DXF, POV-Ray | *nothing — no dialog appears* |
 
 Your answers become the next export's defaults, so the second export of a
-session opens on what the first one used. Cancelling the options cancels the
+session opens on what the first one used. Canceling the options cancels the
 export.
 
 ### Multi-material or single-material?
 
 Every format that can hold more than one object asks what the file is **for**.
-All of them carry material or colour per object — 3MF a material per object,
+All of them carry material or color per object — 3MF a material per object,
 AMF one per volume, OBJ a `usemtl` per run in its companion `.mtl`, PLY
-per-vertex colour, VRML and X3D a Material per Shape — so the answer decides
+per-vertex color, VRML and X3D a Material per Shape — so the answer decides
 something real in each:
 
-- **Multi-material print** (the default) — one object per colour, so a slicer
+- **Multi-material print** (the default) — one object per color, so a slicer
   can assign each to a filament or a tool. This is what makes a `color()`ed
-  model print in its colours.
+  model print in its colors.
 - **Single-material print** — the whole model welds into **one solid**. A
-  single-material print has no use for the colours, and splitting on them only
+  single-material print has no use for the colors, and splitting on them only
   fills the slicer's object list with parts you never asked about.
 
-The weld matters: two touching regions of different colours come out as one
+The weld matters: two touching regions of different colors come out as one
 surface, rather than two objects sharing a pair of faces where they meet.
 
 Slicers read 3MF and AMF, but the choice is not only about printing: a DCC tool
-importing an OBJ faces the same one — a mesh per colour to assign materials to,
+importing an OBJ faces the same one — a mesh per color to assign materials to,
 or a single merged mesh.
 
 **One object per disconnected piece** is a separate question, off by default.
-It is about *geometry*, not colour: on, every disjoint lump becomes its own
+It is about *geometry*, not color: on, every disjoint lump becomes its own
 object, which a slicer lists individually — useful when they really are
 separate parts, tedious when a tile has two hundred holes.
 
@@ -217,7 +217,7 @@ The geometry from the **last render**, exactly as shown in the viewport, minus d
 
 If an export comes out missing parts or containing an unexpected extra, check for a stray [modifier character](Language-Modifier-Characters) first.
 
-STL and OFF merge everything into one mesh, because neither format can say otherwise. The colour-carrying formats keep the model split into separate objects with their own colours — one per colour, then one per connected component, so no two exported objects share volume.
+STL and OFF merge everything into one mesh, because neither format can say otherwise. The color-carrying formats keep the model split into separate objects with their own colors — one per color, then one per connected component, so no two exported objects share volume.
 
 ---
 
@@ -225,7 +225,7 @@ STL and OFF merge everything into one mesh, because neither format can say other
 
 **Design ▸ Send to Slicer** (**F8**) opens the current render straight in your slicer — no save dialog, no file to find. It's BelfrySCAD's take on OpenSCAD's 3D Print: a printer prints G-code, not models, so the slicer is the step every print goes through, and PrusaSlicer, OrcaSlicer and Bambu Studio already send jobs on to your printer.
 
-- The model goes over as **3MF**, with the options your last 3MF export used, so colours and separate parts arrive intact. **PrusaSlicer, OrcaSlicer and Bambu Studio** read a multi-coloured 3MF as multi-material, one filament per object, which is why they're listed first. Cura and others import the parts; assign filaments there by hand.
+- The model goes over as **3MF**, with the options your last 3MF export used, so colors and separate parts arrive intact. **PrusaSlicer, OrcaSlicer and Bambu Studio** read a multi-colored 3MF as multi-material, one filament per object, which is why they're listed first. Cura and others import the parts; assign filaments there by hand.
 - The first time, it asks which slicer to use. BelfrySCAD looks for PrusaSlicer, OrcaSlicer, Bambu Studio, UltiMaker Cura, SuperSlicer and Creality's slicers where they normally install; you can also pick **System Default App** (whatever opens `.3mf` files) or any other application. **Design ▸ Choose Slicer…** changes it later.
 - The file is named like an export would be (`$export_name`, else the script's name) and written to a temporary folder the slicer reads from. Save the project from the slicer if you want to keep it.
 - A 2D model is refused: extrude it first.
@@ -250,15 +250,15 @@ removal opens, which is how a sound model becomes a failed print.
 So they are stripped before the file is written, and the console says so:
 
 ```
-export: stripped 14 zero-area faces, splitting 14 neighbours to keep it closed
+export: stripped 14 zero-area faces, splitting 14 neighbors to keep it closed
 ```
 
 The splitting is the part that matters. A zero-area triangle's corners are
 collinear, so one sits between the other two; deleting the face alone would
-leave that middle vertex on the interior of its neighbour's edge and open a
-gap. Splitting the neighbour there keeps the surface closed. **No geometry
+leave that middle vertex on the interior of its neighbor's edge and open a
+gap. Splitting the neighbor there keeps the surface closed. **No geometry
 changes** — same solid, same volume, and usually the same triangle count,
-since each face removed takes its neighbour with it and the neighbour's two
+since each face removed takes its neighbor with it and the neighbor's two
 halves come back.
 
 ---
@@ -309,7 +309,7 @@ each flawless and a file that need not be. And an STL carries no vertex
 indices at all, so the check welds by position first, exactly as anything
 reading the file will.
 
-For a broken mesh you imported rather than modelled, see
+For a broken mesh you imported rather than modeled, see
 [`import(..., repair=true)`](Language-Other-Modules#repairing-a-broken-mesh).
 
 ---

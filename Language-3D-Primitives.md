@@ -1,6 +1,6 @@
 # 3D Primitives
 
-All 3D primitives are centred on the origin in X and Y unless stated otherwise, and sit with their base at `z = 0` unless `center=true`.
+All 3D primitives are centered on the origin in X and Y unless stated otherwise, and sit with their base at `z = 0` unless `center=true`.
 
 Curved surfaces are faceted according to `$fn` / `$fa` / `$fs` — see [Special Variables](Language-Special-Variables).
 
@@ -19,7 +19,7 @@ cube(size = 1, center = false)
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `size` | 1st | `1` | A number (all three sides) or `[x, y, z]` |
-| `center` | 2nd | `false` | `true` centres the cube on the origin |
+| `center` | 2nd | `false` | `true` centers the cube on the origin |
 
 ```openscad
 cube(10);                       // 10 × 10 × 10, corner at origin
@@ -92,11 +92,11 @@ Raise `$fn` and they converge on the same ball; the differences that matter — 
 
 For `"octa"` and `"icosa"` those counts are not specific to 24 — see [what `$fn` means](#what-fn-means-per-style) below. `$fn` 21 through 24 all give the same 146-vertex `"octa"`.
 
-An unrecognised style warns and falls back to `"orig"`.
+An unrecognized style warns and falls back to `"orig"`.
 
 ### What `$fn` means, per style
 
-The three latitude-ring styles take `$fn` as segments around the equator. **`"octa"` and `"icosa"` do not** — they subdivide a solid, so `$fn` is converted to a subdivision *frequency* and quantised:
+The three latitude-ring styles take `$fn` as segments around the equator. **`"octa"` and `"icosa"` do not** — they subdivide a solid, so `$fn` is converted to a subdivision *frequency* and quantized:
 
 | style | `$fn` becomes | vertices |
 |---|---|---|
@@ -164,7 +164,7 @@ cylinder(h = 1, d1 = ..., d2 = ...)
 | `h` | 1st | `1` | Height along Z |
 | `r1` | 2nd | `1` | Bottom radius |
 | `r2` | 3rd | `1` | Top radius |
-| `center` | 4th | `false` | `true` centres on Z (`-h/2 … +h/2`) |
+| `center` | 4th | `false` | `true` centers on Z (`-h/2 … +h/2`) |
 | `r` | named only | — | Radius, both ends |
 | `d` | named only | — | Diameter, both ends |
 | `d1` / `d2` | named only | — | Bottom / top diameter |

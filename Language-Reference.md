@@ -2,7 +2,7 @@
 
 BelfrySCAD implements the OpenSCAD language. A `.scad` file written for OpenSCAD renders in BelfrySCAD and vice versa, and libraries such as [BOSL2](https://github.com/BelfrySCAD/BOSL2) work unchanged.
 
-This reference documents the language *as BelfrySCAD implements it* — where behaviour differs from the OpenSCAD reference implementation, it is called out explicitly.
+This reference documents the language *as BelfrySCAD implements it* — where behavior differs from the OpenSCAD reference implementation, it is called out explicitly.
 
 ## Pages
 

@@ -34,9 +34,9 @@ Regions come from two sources:
 
 ---
 
-## Bracket colours
+## Bracket colors
 
-`()`, `[]` and `{}` are coloured by how deeply they nest, so a pair shares a colour and you can see at a glance which closer belongs to which opener.
+`()`, `[]` and `{}` are colored by how deeply they nest, so a pair shares a color and you can see at a glance which closer belongs to which opener.
 
 ```
 { callit([3,4,5]); }
@@ -44,11 +44,11 @@ Regions come from two sources:
 0        1 2     2 0
 ```
 
-Five colours cycle, so depth 5 reuses depth 0's — by then they are far enough apart on screen to be unambiguous.
+Five colors cycle, so depth 5 reuses depth 0's — by then they are far enough apart on screen to be unambiguous.
 
-They are deliberately **not** in spectrum order. Each depth bounces to the far side of the wheel instead of walking along it, so neighbouring levels never look alike:
+They are deliberately **not** in spectrum order. Each depth bounces to the far side of the wheel instead of walking along it, so neighboring levels never look alike:
 
-| depth | colour | | hue | gap to next |
+| depth | color | | hue | gap to next |
 |---|---|---|---|---|
 | 0 | `#C4921C` | dark goldenrod | 42° | 108° |
 | 1 | `#59D798` | spring green | 150° | 108° |
@@ -58,15 +58,15 @@ They are deliberately **not** in spectrum order. Each depth bounces to the far s
 
 The last gap is the wrap from depth 4 back to depth 0, which is just as adjacent as any other pair.
 
-**There is no pink or magenta in the set, on purpose.** Those read as red-adjacent next to the red used for [unmatched brackets](#unmatched-brackets), even when they sit a long way round the wheel from it — a rose at 330° and then an orchid at 310° both had to go. Every colour but the goldenrod is now at least 95° away from that red, and the goldenrod is dark and yellow-side enough that it never gets confused for it.
+**There is no pink or magenta in the set, on purpose.** Those read as red-adjacent next to the red used for [unmatched brackets](#unmatched-brackets), even when they sit a long way round the wheel from it — a rose at 330° and then an orchid at 310° both had to go. Every color but the goldenrod is now at least 95° away from that red, and the goldenrod is dark and yellow-side enough that it never gets confused for it.
 
-Giving up that third of the wheel is why the gaps are uneven. An even five-way split would put some colour within 36° of red however it was rotated, so the ring trades a uniform 144° for 108°–163°.
+Giving up that third of the wheel is why the gaps are uneven. An even five-way split would put some color within 36° of red however it was rotated, so the ring trades a uniform 144° for 108°–163°.
 
-Brackets inside **strings and comments are ignored**, including a `/* … */` that opened lines earlier. Counting them would shift the colour of everything after. A stray closing bracket does not push the depth below zero, so one typo doesn't recolour the rest of the file.
+Brackets inside **strings and comments are ignored**, including a `/* … */` that opened lines earlier. Counting them would shift the color of everything after. A stray closing bracket does not push the depth below zero, so one typo doesn't recolor the rest of the file.
 
 ## Unmatched brackets
 
-Any bracket without a partner is shown in **bold red** rather than a depth colour — an opener that is never closed, and equally a closer that closes nothing:
+Any bracket without a partner is shown in **bold red** rather than a depth color — an opener that is never closed, and equally a closer that closes nothing:
 
 ```
 module m() {
@@ -82,7 +82,7 @@ module m() {
 
 The mark is on the bracket that is actually missing its partner, not merely on the innermost one that happens to be open. Whether a bracket is unmatched depends on the whole file — its closer might be a thousand lines down — so the editor re-checks the entire document as you type, and the red appears and clears live.
 
-Brackets that *do* pair keep their normal depth colours, including ones nested inside an unmatched opener.
+Brackets that *do* pair keep their normal depth colors, including ones nested inside an unmatched opener.
 
 ### Crossed brackets
 
@@ -161,7 +161,7 @@ Brackets inside strings and comments do not count.
 
 By default the cursor stops at the last line, as it does in other editors.
 
-If you would rather Down keep going and add a line — the old behaviour — turn on **Down arrow at the last line adds a new line** in [Preferences ▸ Editor](Preferences#editor-tab). Selecting with ⇧Down always stops at the end either way; extending a selection never changes the document.
+If you would rather Down keep going and add a line — the old behavior — turn on **Down arrow at the last line adds a new line** in [Preferences ▸ Editor](Preferences#editor-tab). Selecting with ⇧Down always stops at the end either way; extending a selection never changes the document.
 
 ---
 
@@ -207,7 +207,7 @@ The editor's context menu adapts to what is under the cursor.
 - **Go to Definition of 'name'** (for any identifier, including `$`-prefixed ones). For a built-in such as `cube` or `$fn`, which has no definition to jump to, this is **OpenSCAD Manual for module 'cube'…** instead, opening that entry of the OpenSCAD manual in your browser.
 - **Edit Parameter 'name'…** — when the name is a [Customizer](Customizer) parameter, opens its definition for editing.
 
-On a read-only file a greyed **Read Only Buffer** line marks where the editing items would have been.
+On a read-only file a grayed **Read Only Buffer** line marks where the editing items would have been.
 
 ### In a script that includes BOSL2
 
@@ -272,7 +272,7 @@ Draw the path or type the matrix in the dialog rather than working out the liter
 
 ### While the debugger is paused
 
-- **`Variable: x`** and **`Value: …`** — greyed-out headers showing the value under the cursor
+- **`Variable: x`** and **`Value: …`** — grayed-out headers showing the value under the cursor
 - **Print 'x' to Console**
 - **View 'x' as…** — opens a data viewer, for values whose type supports one
 
@@ -284,7 +284,7 @@ Available names come from the innermost stack frame — locals, globals, constan
 
   ![Reformat Selection](images/reformat-profiles.png)
 
-  Indentation and brace placement are normalised (K&R, in every profile), and `a,b` becomes `a, b` between arguments and vector elements. Numbers keep their exact spelling — `1.500` and `1e3` are not rewritten.
+  Indentation and brace placement are normalized (K&R, in every profile), and `a,b` becomes `a, b` between arguments and vector elements. Numbers keep their exact spelling — `1.500` and `1e3` are not rewritten.
 
   **How much vertical space it may spend is the profile's business**, picked from the submenu for that one reformat:
 
@@ -316,7 +316,7 @@ Available names come from the innermost stack frame — locals, globals, constan
 
 Select the comment lines, right-click, and pick **Reflow Comment…**. It asks which column to wrap to, then rewraps them with each line's own prefix repeated — `//   ` stays `//   `, and an indented comment keeps its indentation.
 
-The dialog opens on your rightmost [column guide](#indent-and-column-guides) and **remembers your answer for the rest of the session**, so working down a file is select-right-click-Enter for each block after the first. Cancelling changes nothing, and so does reflowing something already wrapped to that width.
+The dialog opens on your rightmost [column guide](#indent-and-column-guides) and **remembers your answer for the rest of the session**, so working down a file is select-right-click-Enter for each block after the first. Canceling changes nothing, and so does reflowing something already wrapped to that width.
 
 **The selection is the whole input** — what gets rewrapped is exactly what you highlighted, no more. That is what makes this usable on documentation comments:
 
@@ -381,7 +381,7 @@ The parser is strict: a file either parses completely or not at all. While the s
 
 ## Syntax highlighting
 
-Keywords, types, numbers, strings and comments are coloured. Multi-line `/* */` comments highlight correctly across lines.
+Keywords, types, numbers, strings and comments are colored. Multi-line `/* */` comments highlight correctly across lines.
 
 ---
 

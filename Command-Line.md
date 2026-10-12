@@ -82,11 +82,11 @@ Used when `-o`'s extension is `.png`.
 |---|---|---|
 | `--imgsize W,H` | `1024,768` | Image size in pixels |
 | `--camera SPEC` | | `tx,ty,tz,rx,ry,rz,dist` or `eye_x,y,z,center_x,y,z` |
-| `--autocenter` | | Centre the camera on the object |
+| `--autocenter` | | Center the camera on the object |
 | `--viewall` | | Fit the camera to the whole object |
 | `--projection o\|p` | | `(o)rtho` or `(p)erspective` |
 | `--view OPTS` | | Comma-separated: `axes` `backfaces` `crosshairs` `edges` `scales` `wireframe`. `backfaces` paints the back of every face magenta, which shows up an open surface or a non-manifold mesh |
-| `--colorscheme NAME` | | A [colour theme](Preferences#color-themes) name |
+| `--colorscheme NAME` | | A [color theme](Preferences#color-themes) name |
 
 ```bash
 belfryscad -o preview.png --viewall --imgsize 1600,1200 model.scad
@@ -104,7 +104,7 @@ To reproduce a camera you like: set it up in the GUI, then right-click the statu
 
 `.svg`, `.pdf` and `.dxf` write the drawing itself rather than a mesh, and need a model
 that is [entirely 2D](Exporting#2d-export-svg-pdf-and-dxf). All three are 1:1 in
-millimetres. Only `.pdf` has options.
+millimeters. Only `.pdf` has options.
 
 | Option | Default | |
 |---|---|---|

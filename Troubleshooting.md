@@ -109,7 +109,7 @@ echo(x);   // 2
 x = 2;
 ```
 
-Within a scope, **the last assignment wins regardless of position**. Assignments are not sequential statements. If you need sequential behaviour, use `let()` or module parameters. See [Syntax ▸ Variables](Language-Syntax#variables).
+Within a scope, **the last assignment wins regardless of position**. Assignments are not sequential statements. If you need sequential behavior, use `let()` or module parameters. See [Syntax ▸ Variables](Language-Syntax#variables).
 
 ---
 
@@ -131,7 +131,7 @@ cylinder(h=10, r1=5);     // cone 5 → 1
 cylinder(h=10, r=5);      // straight cylinder — use r for both ends
 ```
 
-Also remember `d` overrides `r` outright, so `cylinder(h=10, r=5, d=8)` is r=4. Both behaviours match OpenSCAD exactly. See [3D Primitives ▸ cylinder](Language-3D-Primitives#cylinder).
+Also remember `d` overrides `r` outright, so `cylinder(h=10, r=5, d=8)` is r=4. Both behaviors match OpenSCAD exactly. See [3D Primitives ▸ cylinder](Language-3D-Primitives#cylinder).
 
 ---
 

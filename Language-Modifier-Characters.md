@@ -95,6 +95,6 @@ If an export comes out missing parts or containing an unexpected extra, search t
 
 ---
 
-## Colours
+## Colors
 
-The overlay colours (`#` pink, `%` translucent grey) come from the active colour theme — see [Preferences](Preferences#color-themes).
+The overlay colors (`#` pink, `%` translucent gray) come from the active color theme — see [Preferences](Preferences#color-themes).

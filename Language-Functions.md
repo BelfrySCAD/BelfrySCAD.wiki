@@ -126,7 +126,7 @@ echo(lookup(99, profile));    // 2
 
 ### `linear_solve`
 
-**A BelfrySCAD extension** — not in OpenSCAD. One pivoted LU factorisation
+**A BelfrySCAD extension** — not in OpenSCAD. One pivoted LU factorization
 answers three questions at once, so asking for all three costs no more than
 asking for one.
 
@@ -389,9 +389,9 @@ Drive a model from a CAD drawing's own dimensions, rather than retyping them.
 
 ```openscad
 width  = dxf_dim(file="bracket.dxf", layer="dims", name="width");
-centre = dxf_cross(file="bracket.dxf", layer="datum");
+center = dxf_cross(file="bracket.dxf", layer="datum");
 
-translate(centre) cube([width, 10, 3]);
+translate(center) cube([width, 10, 3]);
 ```
 
 `layer` and `name` narrow the search — omit either to take the first match anywhere. `origin` shifts every coordinate and `scale` multiplies it, so the numbers come back in your model's units.
@@ -438,7 +438,7 @@ See also `$parent_modules` in [Special Variables](Language-Special-Variables).
 
 ---
 
-## Behaviour with wrong types
+## Behavior with wrong types
 
 Passing something non-numeric to a numeric function never fails the render. What it produces depends on the function.
 
@@ -469,7 +469,7 @@ This is what makes a misspelled variable show up as an obvious `undef` rather th
 
 Extra trailing arguments are ignored, where OpenSCAD rejects the call — the one remaining difference in this area, and a harmless one.
 
-## Behaviour with `nan` and `inf`
+## Behavior with `nan` and `inf`
 
 Non-finite numeric input follows OpenSCAD exactly:
 

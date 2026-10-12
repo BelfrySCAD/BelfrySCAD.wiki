@@ -2,7 +2,7 @@
 
 This walks through building a small parametric part and using the features that make BelfrySCAD different from a plain text editor plus OpenSCAD.
 
-If you already know OpenSCAD, the one thing to internalise is: **there is no preview mode.** Nothing renders until you press **F6**. See [Rendering](Rendering).
+If you already know OpenSCAD, the one thing to internalize is: **there is no preview mode.** Nothing renders until you press **F6**. See [Rendering](Rendering).
 
 ---
 
@@ -133,7 +133,7 @@ Library files open read-only, so **Go to Definition** into BOSL2 can't accidenta
 
 ## 7. Export
 
-**File ▸ Export…** writes 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D or POV-Ray (and SVG, PDF or DXF for a 2D model). 3MF is the default because it keeps your model's colours — which is what a multimaterial slicer needs; STL and OFF store geometry only. See [Exporting](Exporting). If nothing has been rendered yet, render first — export uses the last render's result.
+**File ▸ Export…** writes 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D or POV-Ray (and SVG, PDF or DXF for a 2D model). 3MF is the default because it keeps your model's colors — which is what a multimaterial slicer needs; STL and OFF store geometry only. See [Exporting](Exporting). If nothing has been rendered yet, render first — export uses the last render's result.
 
 For batch or scripted work, use the [command line](Command-Line):
 

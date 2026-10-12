@@ -22,7 +22,7 @@ BelfrySCAD reads and writes plain `.scad` files and implements the full OpenSCAD
 |---|---|
 | **[Code Editor](Code-Editor)** | Find/replace, folding, completion, go-to-definition, context menus |
 | **[Viewport and Navigation](Viewport-and-Navigation)** | Camera controls, view presets, selection, transform gizmos |
-| **[Rendering](Rendering)** | When renders happen, cancelling, profiling, the CSG tree |
+| **[Rendering](Rendering)** | When renders happen, canceling, profiling, the CSG tree |
 | **[Render Performance](Render-Performance)** | Timings against OpenSCAD's CGAL and Manifold backends |
 | **[Debugger](Debugger)** | Breakpoints, stepping, call stack, variable inspection |
 | **[Customizer](Customizer)** | Parameter forms, constraint syntax, presets |
@@ -68,7 +68,7 @@ The complete OpenSCAD language as BelfrySCAD implements it.
 - **The editor edits values, not just text.** Right-click any number or expression for [Adjust Value…](Code-Editor#adjust-value) and step it with the arrow keys, in units or degrees; right-click a comment to [rewrap it](Code-Editor#reflowing-a-comment) to a column, keeping its prefix.
 - **Language extensions.** `render()` in expression position measures its own geometry; `children(separate=true)` splices forwarded children as real statements. A script can detect them with `supported_feature()` and stay portable. See [Extensions](Language-Extensions).
 - **A built-in AI assistant** that can read your libraries and open scripts, look at the rendered viewport, measure the geometry, and propose edits for review. See [AI Chat](AI-Chat).
-- **2D export.** A model that is entirely 2D can be written as SVG, PDF or DXF at 1:1 — cut paths, and printed templates with a millimetre ruler on them. See [Exporting](Exporting#2d-export-svg-pdf-and-dxf).
+- **2D export.** A model that is entirely 2D can be written as SVG, PDF or DXF at 1:1 — cut paths, and printed templates with a millimeter ruler on them. See [Exporting](Exporting#2d-export-svg-pdf-and-dxf).
 - **A font picker.** Right-click a `font=` argument for a family/style picker with a preview you type into, rather than guessing at a name the system spells differently. See [Fonts](Fonts).
 
 ## License

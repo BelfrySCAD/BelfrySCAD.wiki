@@ -171,7 +171,7 @@ color(c = [1,1,1,1], alpha = 1)
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
-| `c` | 1st | white | A colour name, a `#`-hex string, `[r,g,b]` or `[r,g,b,a]` |
+| `c` | 1st | white | A color name, a `#`-hex string, `[r,g,b]` or `[r,g,b,a]` |
 | `alpha` | 2nd | `1` | Opacity, 0–1. Ignored when `c` is a 4-element list |
 
 Components are 0–1, not 0–255.
@@ -186,7 +186,7 @@ color([1, 0, 0, 0.25])  cube(5);     // translucent
 color("green", 0.5)     cube(5);
 ```
 
-All standard CSS colour names are recognised. Colour is inherited by every descendant, and an inner `color()` overrides an outer one. Exported 3MF files carry per-object colour; STL and OBJ do not.
+All standard CSS color names are recognized. Color is inherited by every descendant, and an inner `color()` overrides an outer one. Exported 3MF files carry per-object color; STL and OBJ do not.
 
 ---
 

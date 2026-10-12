@@ -219,7 +219,7 @@ Breakpoints it asks for become **real gutter breakpoints in the editor**, so you
 
 The script's own variables are listed before the `$` specials, since a frame carries nine or so of those and the list is capped.
 
-A session always pauses at the script's first statement before honouring any breakpoint, the same as pressing Debug. When breakpoints are given, `debug_start` steps past that stop for you and says so, so asking for a breakpoint lands on it in one call.
+A session always pauses at the script's first statement before honoring any breakpoint, the same as pressing Debug. When breakpoints are given, `debug_start` steps past that stop for you and says so, so asking for a breakpoint lands on it in one call.
 
 Two things about stepping that look like bugs and are not. **Stepping is expression-level**, so `into` on a line like `tall = step_height(n);` stops *within that line's expression* first and stays on the same line — entering the function takes a second `into`. And **`to_child` is refused when no children are bound at that moment**: it would otherwise degrade silently into `continue`, running to the next breakpoint or off the end of the script while looking like a successful step. That is about the moment rather than the source — a call whose children are written right there in the script has none attached until the call itself is entered, so the refusal can name a line that visibly does have children.
 
@@ -336,7 +336,7 @@ The render trigger is the one that pairs with an applied edit: change it, render
 
 Three guardrails, because a model that can schedule itself can also loop forever against a paid API:
 
-- A pending follow-up is **always visible and cancellable** in its own countdown bar
+- A pending follow-up is **always visible and cancelable** in its own countdown bar
 - At most **5 turns may chain** without you saying anything — any typed message resets the counter
 - A due follow-up **waits** rather than interrupting a turn already in flight
 

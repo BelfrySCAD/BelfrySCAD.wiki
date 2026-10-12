@@ -59,7 +59,7 @@ Right-click a variable in the [Debugger](Debugger)'s variable panel, a variable 
 | **AffineMatrixViewer** | A 4×4 / 4×3 transform | yes |
 | **ProfileViewer** | Profiling results: call tree, call sites, CSV export — see [Rendering](Rendering#profiling) | no |
 
-Every 3D viewer embeds the **same viewport** the main window uses. Perspective/orthographic, stereo, spin, axes, edges, scale markers, crosshairs, view presets and cursor-centred zoom all work, and the View-menu shortcuts (⌘0–⌘9, ⌘1–⌘3, ⇧⌘V) act on whichever viewer has focus.
+Every 3D viewer embeds the **same viewport** the main window uses. Perspective/orthographic, stereo, spin, axes, edges, scale markers, crosshairs, view presets and cursor-centered zoom all work, and the View-menu shortcuts (⌘0–⌘9, ⌘1–⌘3, ⇧⌘V) act on whichever viewer has focus.
 
 Dialogs are non-modal — leave several open side by side.
 
@@ -184,7 +184,7 @@ Winding isn't inferred from geometry, so a new face may come out backwards. Reve
 
 A VNF whose X and Y all lie in the unit square is also offered as a **VNF Tile** — the shape of a BOSL2 `texture=` tile. It is the VNFViewer plus three things a lone mesh cannot show:
 
-- **Show tiling** draws the tile's eight neighbours around it in grey, so the seams between copies are visible. The neighbours can't be picked.
+- **Show tiling** draws the tile's eight neighbors around it in gray, so the seams between copies are visible. The neighbors can't be picked.
 - A live **seam check** reads *Tiles cleanly*, or *Won't tile* with what BOSL2 would reject: vertices outside the unit square, or edge vertices with no twin at the same height on the opposite edge.
 - Dragging or typing an **edge vertex moves its twin** on the opposite edge with it, so a seam that matched keeps matching.
 
@@ -210,7 +210,7 @@ the net is closed into a surface.
 A rectangular array of plain numbers — what you hand BOSL2's `heightfield()` —
 edited as a table of heights beside a 3D surface of the same values.
 
-It fills a real gap between its neighbours: **Grid** wants rows of *points*,
+It fills a real gap between its neighbors: **Grid** wants rows of *points*,
 one nesting level deeper, and **Matrix** wants a square 2×2 to 5×5. A 30×40
 array of heights is neither, and used to have no editor at all.
 
@@ -243,7 +243,7 @@ A 3×3 array of numbers legitimately offers **Heightfield**, **Matrix** *and*
 ### Building a field from an image
 
 **Import Image…** replaces the field with one sampled from a picture's
-brightness — a greyscale terrain map, a logo to emboss, a texture.
+brightness — a grayscale terrain map, a logo to emboss, a texture.
 
 ![Importing a heightfield from an image](images/heightfield-import.png)
 
@@ -283,6 +283,6 @@ Since `multmatrix()` is otherwise a wall of sixteen numbers, this is by far the 
 
 ---
 
-## Colours
+## Colors
 
-Marker colour for unselected vertices comes from the active [colour theme](Preferences#color-themes), which every viewer picks up on open — including the theme and field of view of the main window, so a viewer never looks jarringly different from the main viewport.
+Marker color for unselected vertices comes from the active [color theme](Preferences#color-themes), which every viewer picks up on open — including the theme and field of view of the main window, so a viewer never looks jarringly different from the main viewport.

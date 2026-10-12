@@ -11,17 +11,17 @@ BelfrySCAD uses **the same library directory as OpenSCAD**, so an existing OpenS
 
 ## The Library Manager
 
-**Design ▸ Manage Libraries…** opens a catalogue of 27 curated OpenSCAD libraries with descriptions, licences, thumbnails and links to their documentation and tutorials.
+**Design ▸ Manage Libraries…** opens a catalog of 27 curated OpenSCAD libraries with descriptions, licenses, thumbnails and links to their documentation and tutorials.
 
 ![The Library Manager](images/library-manager.png)
 
-A tick beside a name means it is installed. Selecting one shows its licence, description, thumbnail and version — both what the catalogue offers and what you actually have — with **Install** / **Uninstall** in the corner.
+A tick beside a name means it is installed. Selecting one shows its license, description, thumbnail and version — both what the catalog offers and what you actually have — with **Install** / **Uninstall** in the corner.
 
 | | |
 |---|---|
 | BOSL | The original Belfry OpenSCAD Library |
 | **BOSL2** | Belfry OpenSCAD Library v2 — the big general-purpose one |
-| dotSCAD | Mathematical modelling helpers |
+| dotSCAD | Mathematical modeling helpers |
 | NopSCADlib | Printed parts, vitamins, and a full BOM/assembly system |
 | Round Anything | Rounding and filleting |
 | BOLTS | Standard mechanical parts |

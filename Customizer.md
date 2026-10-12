@@ -121,7 +121,7 @@ Every slider carries a spin box on its right. The slider only lands on step-size
 
 Changing a control writes the new value back to the source line **immediately**, preserving any trailing constraint comment.
 
-With **Automatic update** ticked — the checkbox beside the **+** button, on by default — a render then fires **two seconds after you stop editing**. The timer restarts on each change, so dragging a slider doesn't queue a render per pixel, and a render already in flight is cancelled when a new edit lands.
+With **Automatic update** ticked — the checkbox beside the **+** button, on by default — a render then fires **two seconds after you stop editing**. The timer restarts on each change, so dragging a slider doesn't queue a render per pixel, and a render already in flight is canceled when a new edit lands.
 
 Unticked, the write-back still happens but nothing renders until you ask: what you want while tuning a model that takes minutes to build. The box is a preference, so it stays as you left it across sessions.
 
@@ -129,7 +129,7 @@ Unticked, the write-back still happens but nothing renders until you ask: what y
 
 If the source changes but the *set* of parameters (names, tabs, descriptions, constraints) is unchanged, only the widget values update — the form isn't rebuilt underneath you.
 
-Parameters are found by parsing the file, so an assignment is recognised wherever it validly sits rather than only where a line-by-line reading would spot it. Values keep the spelling you gave them: `1` stays an integer, `1.0` stays a float. While the source does not parse — mid-edit, most of the time — the pane falls back to a line-based scan, so the form keeps working instead of emptying out on every keystroke.
+Parameters are found by parsing the file, so an assignment is recognized wherever it validly sits rather than only where a line-by-line reading would spot it. Values keep the spelling you gave them: `1` stays an integer, `1.0` stays a float. While the source does not parse — mid-edit, most of the time — the pane falls back to a line-based scan, so the form keeps working instead of emptying out on every keystroke.
 
 ---
 

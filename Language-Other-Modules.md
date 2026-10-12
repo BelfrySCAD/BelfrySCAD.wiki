@@ -59,7 +59,7 @@ The result grows by the size of the sweeping shape — subtract it from your nom
 
 <img src="images/lang/minkowski-difference.png" width="240">
 
-*An L-bracket eroded by `sphere(5)`. Erosion keeps the convex edges sharp and fillets the concave one: the sphere's centre can never sit within 5 mm of both walls of the notch at once, so a 5 mm radius is left behind.*
+*An L-bracket eroded by `sphere(5)`. Erosion keeps the convex edges sharp and fillets the concave one: the sphere's center can never sit within 5 mm of both walls of the notch at once, so a 5 mm radius is left behind.*
 
 > **BelfrySCAD extension** — feature name `minkowski-diff`. OpenSCAD has no equivalent. Detect it with [`supported_feature("minkowski-diff")`](Language-Extensions#feature-detection), which is `0` where it is missing. See [Language Extensions](Language-Extensions).
 
@@ -138,7 +138,7 @@ simplify(0.25) my_part();     // absolute, in model units
 
 Library-generated and imported geometry is often far denser than the model needs. Every later boolean pays for that, and so does the exported file.
 
-**With no argument, the tolerance is 0.1% of the object's bounding-box diagonal.** That is deliberately scale-relative: a fixed default that suits millimetres would wreck a model built in metres. Give an explicit tolerance when you know what deviation you can accept.
+**With no argument, the tolerance is 0.1% of the object's bounding-box diagonal.** That is deliberately scale-relative: a fixed default that suits millimeters would wreck a model built in meters. Give an explicit tolerance when you know what deviation you can accept.
 
 On a drilled sphere of 4764 triangles:
 
@@ -177,10 +177,10 @@ Six steps, in the only order that works:
 
 1. **Weld** vertices closer together than `tolerance`
 2. **Drop** degenerate and duplicate faces
-3. **Orient** every face consistently with its neighbours
+3. **Orient** every face consistently with its neighbors
 4. **Fill** each remaining boundary loop with a triangle fan
 5. **Flip** outward, by signed volume
-6. **Strip** zero-area faces, splitting neighbours to close the T-joints that leaves
+6. **Strip** zero-area faces, splitting neighbors to close the T-joints that leaves
 
 Welding comes first because it decides which edges are shared: unwelded duplicates split one shared edge into two boundary edges, which is the usual reason a mesh that looks closed isn't.
 
@@ -240,7 +240,7 @@ Loads an external file. What you get depends on the extension and on whether you
 | `layer` | named only | `undef` | DXF: import only that layer. SVG: import only that Inkscape layer (a `<g>` with `inkscape:groupmode="layer"`, matched by its `inkscape:label`) |
 | `origin`, `scale` | named only | `[0,0]`, `1` | DXF only — shift, then scale, the drawing as it is read |
 | `dpi` | named only | `72` | SVG only — what a unitless length means; below 0.001 warns and uses 72 |
-| `center` | named only | `false` | Centre the import on its bounding box. Every format; only a real `true` counts (BelfrySCAD 1.67 and earlier honoured it for SVG alone) |
+| `center` | named only | `false` | Center the import on its bounding box. Every format; only a real `true` counts (BelfrySCAD 1.67 and earlier honored it for SVG alone) |
 | `id` | named only | `undef` | SVG only — import one element by its `id` |
 | `class` | named only | `undef` | SVG only — import every element carrying that class. **Not an OpenSCAD parameter** — see below |
 | `repair` | named only | `false` | Try to make a broken 3D mesh manifold. **Not an OpenSCAD parameter** — see below |
@@ -250,7 +250,7 @@ Loads an external file. What you get depends on the extension and on whether you
 | Extension | Result |
 |---|---|
 | `.stl` `.obj` `.off` `.3mf` | A 3D solid |
-| `.amf` | A 3D solid, with OpenSCAD's `DEPRECATED` notice. Numbers are millimetres whatever the file's `unit` says, as in OpenSCAD (1.67 and earlier applied the unit) |
+| `.amf` | A 3D solid, with OpenSCAD's `DEPRECATED` notice. Numbers are millimeters whatever the file's `unit` says, as in OpenSCAD (1.67 and earlier applied the unit) |
 | `.svg` | A 2D shape (Y axis flipped from the SVG convention), sized and placed by the page's `width`/`height`/`viewBox`/`preserveAspectRatio` |
 | `.dxf` | A 2D shape from `LINE`, `ARC`, `CIRCLE`, `ELLIPSE`, `LWPOLYLINE` and `INSERT` entities (and `POLYLINE`, which OpenSCAD ignores) |
 
@@ -273,9 +273,9 @@ ERROR: Unsupported file format while trying to import file '"part.xyz"', import(
 - **Strokes:** open paths, `<line>` and `<polyline>` are drawn as their
   outline, using `stroke-width`, `stroke-linecap` and `stroke-linejoin`.
 - **Elements:** `<use>` (of a shape in `<defs>`) and `display:none` are
-  honoured.
+  honored.
 - **Fill:** each element fills even-odd on its own, and overlapping elements
-  are merged, not cancelled.
+  are merged, not canceled.
 - **Curves:** Béziers use at least 20 segments, or `$fn` if larger. Arcs and
   circles follow `$fn`/`$fa`/`$fs` like `circle()`.
 
@@ -287,7 +287,7 @@ ERROR: Unsupported file format while trying to import file '"part.xyz"', import(
   values gets OpenSCAD's warning.
 
 **OFF:** `COFF` and other prefixed headers, counts on the header line, and
-per-vertex colours all import.
+per-vertex colors all import.
 
 ```openscad
 import("bracket.stl");
@@ -363,8 +363,8 @@ boundary edges, which is the usual reason a mesh that looks closed isn't.
 
 Stripping a zero-area face is not just a deletion. Its three corners are
 collinear, so one sits between the other two; removing the face would leave
-that middle vertex on the interior of its neighbour's edge and open a gap,
-so the neighbour is split there to keep the surface closed. Nothing moves —
+that middle vertex on the interior of its neighbor's edge and open a gap,
+so the neighbor is split there to keep the surface closed. Nothing moves —
 the split point already lay on that edge.
 
 A zero-area face whose corners are not all distinct is simpler: two of them
@@ -441,7 +441,7 @@ Builds a closed solid from a heightmap.
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `file` | 1st | — | `.dat` text matrix or an image file |
-| `center` | 2nd | `false` | Centre the result on X and Y. Only a real `true` counts |
+| `center` | 2nd | `false` | Center the result on X and Y. Only a real `true` counts |
 | `invert` | named only | `false` | Images only: negate the heights, so bright is low |
 
 ```openscad
@@ -451,9 +451,9 @@ scale([1,1,0.2]) surface("heightmap.png", center=true, invert=true);
 
 **`.dat` format** — whitespace-separated numbers, one row per line. Blank lines and lines beginning with `#` are ignored. The **first line is `y = 0`**, matching OpenSCAD; a short row is padded with `0`; a value that isn't a number warns and the surface draws nothing.
 
-**Images** — a PNG (recognised by its signature, whatever its name) gives each pixel the height `100 × (0.2126R + 0.7152G + 0.0722B) / 65535`, from 16-bit channels; `invert` negates that height, as upstream OpenSCAD does since its fix #6949 (the 2026.02 release still offsets it by 100 instead). JPEG, BMP and GIF are read too, by extension.
+**Images** — a PNG (recognized by its signature, whatever its name) gives each pixel the height `100 × (0.2126R + 0.7152G + 0.0722B) / 65535`, from 16-bit channels; `invert` negates that height, as upstream OpenSCAD does since its fix #6949 (the 2026.02 release still offsets it by 100 instead). JPEG, BMP and GIF are read too, by extension.
 
-**The solid** — each grid cell is four triangles meeting at a centre point at the cell's average height, and the walls drop to a flat base **1 below the lowest height** (for a `.dat`, below `min(lowest, 1)`, so all-positive data still stands on `z = 0`). A file that can't be read gives OpenSCAD's warning and draws nothing; the rest of the model still renders.
+**The solid** — each grid cell is four triangles meeting at a center point at the cell's average height, and the walls drop to a flat base **1 below the lowest height** (for a `.dat`, below `min(lowest, 1)`, so all-positive data still stands on `z = 0`). A file that can't be read gives OpenSCAD's warning and draws nothing; the rest of the model still renders.
 
 > BelfrySCAD 1.67 and earlier mirrored `.dat` files in Y, split each cell into two triangles, always put the base at `z = 0` (so negative heights turned the solid inside out), inverted images as `100 − height`, and stopped the whole render on a missing file.
 

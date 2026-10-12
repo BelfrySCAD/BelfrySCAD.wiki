@@ -43,7 +43,7 @@ echo(x);   // ECHO: 2   — the later assignment wins
 x = 2;
 ```
 
-This is the single most surprising rule in the language. If you want sequential behaviour, use `let()` or a module/function parameter instead.
+This is the single most surprising rule in the language. If you want sequential behavior, use `let()` or a module/function parameter instead.
 
 Assignments inside `{ }`, module bodies, `for` bodies and `let()` are scoped to that block and do not leak outward.
 

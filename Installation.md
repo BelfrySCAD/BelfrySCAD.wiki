@@ -142,7 +142,7 @@ uv run pytest
 | | Path |
 |---|---|
 | OpenSCAD libraries | macOS/Windows: `~/Documents/OpenSCAD/libraries`<br>Linux: `~/.local/share/OpenSCAD/libraries` |
-| Preferences | `QSettings` under the `BelfrySCAD` organisation (macOS: `~/Library/Preferences`, Windows: registry, Linux: `~/.config`) |
+| Preferences | `QSettings` under the `BelfrySCAD` organization (macOS: `~/Library/Preferences`, Windows: registry, Linux: `~/.config`) |
 | AI API keys | The OS keychain — never in the settings file |
 | Library thumbnails cache | `~/.cache/BelfrySCAD/thumbnails` |
 
@@ -152,7 +152,7 @@ The library path is the same one OpenSCAD itself uses, so an existing OpenSCAD i
 
 ## Troubleshooting a fresh install
 
-**A black viewport.** The OpenGL 3.3 core context failed to initialise. On a remote desktop or a VM, check that hardware acceleration is enabled.
+**A black viewport.** The OpenGL 3.3 core context failed to initialize. On a remote desktop or a VM, check that hardware acceleration is enabled.
 
 **No fonts available to `text()`.** BelfrySCAD ships a default font; system fonts are resolved by name where the platform provides them.
 

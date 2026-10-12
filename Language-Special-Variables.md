@@ -47,7 +47,7 @@ $fe = 0.01;                     // or: no facet more than 0.01 inside the curve
 
 **Practical advice.** Set `$fa`/`$fs` globally for the whole model and leave `$fn` unset. `$fn` gives every curve the same fragment count regardless of size, so a 1 mm fillet gets as many facets as a 100 mm barrel — wasteful on one and coarse on the other. Reach for `$fn` only when you want a specific polygon (`circle(5, $fn=6)` for a hexagon) or to keep a `minkowski()` operand cheap.
 
-Low values while modelling and high values before export is a common workflow — a single variable at the top of the file makes it a one-character edit:
+Low values while modeling and high values before export is a common workflow — a single variable at the top of the file makes it a one-character edit:
 
 ```openscad
 draft = true;

@@ -207,7 +207,7 @@ Double-clicking a *file* row does nothing on purpose — the file is scaffolding
 
 With **Highlight coverage in editors** on, the result is painted over every open tab — and over a library you have open in a tab, which is the interesting case. Spans that never ran are a translucent red; covered ones a faint green.
 
-Indentation and blank lines are never tinted: a bar of colour down the indent column says nothing about what ran. Where spans nest, the **innermost** one decides — an uncovered statement inside a covered body reads as uncovered, which is also the right answer.
+Indentation and blank lines are never tinted: a bar of color down the indent column says nothing about what ran. Where spans nest, the **innermost** one decides — an uncovered statement inside a covered body reads as uncovered, which is also the right answer.
 
 Editing a tab clears its overlay, exactly as it clears the error squiggle: the spans have moved. The next run restores it.
 

@@ -43,7 +43,7 @@ square(size = 1, center = false)
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
 | `size` | 1st | `1` | A number (a square) or `[x, y]` (a rectangle) |
-| `center` | 2nd | `false` | `true` centres on the origin |
+| `center` | 2nd | `false` | `true` centers on the origin |
 
 ```openscad
 square(10);
@@ -116,7 +116,7 @@ text(text = "", size = 10, font = "", halign = "left", valign = "baseline", spac
 
 Only the first three are positional — that is what OpenSCAD itself accepts, so
 `text("Hi", 10, "Liberation Sans")` works and `text("Hi", 10, "…", "center")`
-does *not* centre anything. Note that [`textmetrics()`](Language-Functions#textmetrics)
+does *not* center anything. Note that [`textmetrics()`](Language-Functions#textmetrics)
 differs: it takes all of its arguments positionally.
 
 ```openscad
@@ -143,7 +143,7 @@ there needs a nightly build (it is in the 2026.10 test builds). The same argumen
 The result is an ordinary 2D shape — extrude it, offset it, subtract it, or use it as a boolean operand like any other.
 
 Text is shaped with HarfBuzz, so `direction`, `language` and `script` are
-honoured and complex scripts — Arabic, Hebrew, Devanagari — shape and join
+honored and complex scripts — Arabic, Hebrew, Devanagari — shape and join
 correctly, provided a font on your machine has the glyphs.
 
 Use [`textmetrics()` and `fontmetrics()`](Language-Functions#font-functions) to measure text before laying it out, and [Fonts](Fonts) for choosing the `font=` string.

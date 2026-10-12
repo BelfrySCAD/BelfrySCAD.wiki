@@ -35,7 +35,7 @@ Since a refresh renders no images, it is already a fast, text-only validation pa
 Three things the pane does that a browser would do for you, and Qt will not:
 
 - **LaTeX math becomes Unicode** where Unicode can express it (superscripts, roots, Greek, the common operators). Anything it cannot set faithfully is left as raw LaTeX rather than silently mangled — you can decode `\frac{a}{b}`, but not a formula that quietly lost its numerator. `$fn`, `$fa` and `$fs` are *not* treated as math, so "Uses $fn/$fa/$fs to control the number of facets" reads correctly here even though the published wiki renders it as an equation.
-- **Remote images become labelled links** that open in your browser. QTextBrowser does no network fetching, and offering to "render" an image with no Example behind it would be a lie.
+- **Remote images become labeled links** that open in your browser. QTextBrowser does no network fetching, and offering to "render" an image with no Example behind it would be a lie.
 - **Table spacing collapses** the way HTML would collapse it, so argument tables don't come out with docsgen's column padding still in them.
 
 ### Editing a library from a checkout
@@ -112,12 +112,12 @@ belfryscad --mdimggen [options] tutorial.md ...
 | `-D DIR`, `--docs-dir DIR` | Where to write the generated markdown |
 | `-I DIR`, `--image_root DIR` | Where to put the images |
 | `-P PREFIX`, `--file-prefix PREFIX` | Prefix for each output markdown file |
-| `-C NAME`, `--colorscheme NAME` | Colour scheme to render with, e.g. `Tomorrow` |
+| `-C NAME`, `--colorscheme NAME` | Color scheme to render with, e.g. `Tomorrow` |
 | `-T`, `--test-only` | Run the scripts, generate no images |
 | `-f`, `--force` | Regenerate everything |
 | `-v` | Verbose progress |
 
-The output directory must already exist — in practice it is a checked-out wiki repo. That is upstream's behaviour, kept.
+The output directory must already exist — in practice it is a checked-out wiki repo. That is upstream's behavior, kept.
 
 ---
 
@@ -170,7 +170,7 @@ The full specification is [openscad_docsgen's own documentation](https://github.
 
 ### A doc comment inside `/* ... */` is not documentation
 
-Commenting a chunk of a library out with a block comment used to leave every `// Function:` inside it still documented, still validated, and still rendering images — the parser recognised doc comments by the leading `//` and had no idea block comments existed. BelfrySCAD blanks block comments before parsing, so commented-out code stays commented out. Line numbers in error messages are unaffected.
+Commenting a chunk of a library out with a block comment used to leave every `// Function:` inside it still documented, still validated, and still rendering images — the parser recognized doc comments by the leading `//` and had no idea block comments existed. BelfrySCAD blanks block comments before parsing, so commented-out code stays commented out. Line numbers in error messages are unaffected.
 
 Upstream `openscad_docsgen` still has this gap, which is worth knowing if you compare output.
 

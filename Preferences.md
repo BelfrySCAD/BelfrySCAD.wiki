@@ -41,7 +41,7 @@ Export options are not here either: they are asked when you export, for the form
 | Screen distance | `600.0` mm | Eye-to-screen distance |
 | Stereo depth scale | `0.75` | Comfort trim |
 | Color theme | `Cornfield` | See below |
-| Faces cut by `difference()` keep the colour of the object they were cut from | off | Off paints a cut face with the *cutting* object's colour, or green when it has none, as OpenSCAD does. Toggling it re-renders the current design |
+| Faces cut by `difference()` keep the color of the object they were cut from | off | Off paints a cut face with the *cutting* object's color, or green when it has none, as OpenSCAD does. Toggling it re-renders the current design |
 
 The stereo settings only matter with **View ▸ Stereo** enabled. Eye separation is computed from your actual physical measurements and your monitor's DPI, rather than a fixed percentage — so the depth reads correctly at your real seating position.
 
@@ -60,13 +60,13 @@ The stereo settings only matter with **View ▸ Stereo** enabled. Eye separation
 
 ## Color themes
 
-13 built-in themes. They share their names with OpenSCAD's colour schemes, so `--colorscheme` and docs settings carry over, but the colours are BelfrySCAD's own. Solarized and Tomorrow / Tomorrow Night use their authors' original palettes. (BelfrySCAD 1.70 recoloured every theme; Cornfield's default object colour is now a muted gold.)
+13 built-in themes. They share their names with OpenSCAD's color schemes, so `--colorscheme` and docs settings carry over, but the colors are BelfrySCAD's own. Solarized and Tomorrow / Tomorrow Night use their authors' original palettes. (BelfrySCAD 1.70 recolored every theme; Cornfield's default object color is now a muted gold.)
 
 BeforeDawn · ClearSky · **Cornfield** · Daylight Gem · DeepOcean · Metallic · Nature · Nocturnal Gem · Solarized · Starnight · Sunset · Tomorrow · Tomorrow Night
 
-Each theme is four colours:
+Each theme is four colors:
 
-| Field | What it colours |
+| Field | What it colors |
 |---|---|
 | **Background** | The viewport background |
 | **Object** | Geometry with no explicit `color()` |
@@ -79,11 +79,11 @@ A model's own `color()` calls always win over the theme.
 
 ### Managing themes
 
-![The colour theme manager](images/color-theme-manager.png)
+![The color theme manager](images/color-theme-manager.png)
 
 The Color theme dropdown ends with **Manage Color Themes…**, which opens a manager: a theme list on the left, a **live 3D preview** on the right, and New / Copy / Edit / Delete / Import / Export below.
 
-- The preview is a real rendered viewport, not a swatch mockup — an octahedron with vertex markers, so you can see all four colours doing their actual jobs.
+- The preview is a real rendered viewport, not a swatch mockup — an octahedron with vertex markers, so you can see all four colors doing their actual jobs.
 - Selecting a theme in the list applies it to the **whole app** immediately, so you can browse themes against your real model.
 - Built-ins are marked `(built-in)` and can't be edited or deleted. **Copy** one to start from it.
 - Import/Export handle one theme at a time as JSON:
@@ -144,7 +144,7 @@ It applies **immediately**, not on the next launch. That matters: the layout is 
 
 ## Where preferences live
 
-`QSettings` under the `BelfrySCAD` organisation:
+`QSettings` under the `BelfrySCAD` organization:
 
 | Platform | |
 |---|---|

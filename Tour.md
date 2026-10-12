@@ -105,7 +105,7 @@ Annotate variables the way you already do for the OpenSCAD Customizer and get a 
 
 ## Libraries in two clicks
 
-A catalogue of 27 OpenSCAD libraries — BOSL2, NopSCADlib, dotSCAD, BOLTS and the rest — with descriptions, thumbnails, licences and one-click install and upgrade.
+A catalog of 27 OpenSCAD libraries — BOSL2, NopSCADlib, dotSCAD, BOLTS and the rest — with descriptions, thumbnails, licenses and one-click install and upgrade.
 
 ![The Library Manager](images/library-manager.png)
 

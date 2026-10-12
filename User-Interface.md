@@ -98,7 +98,7 @@ Right-click any of the four camera fields for **Copy $vp\*** (that one) or **Cop
 | Close | ⌘W |
 | Save | ⌘S — renders too, but only with **Automatic Reload and Render** on |
 | Save As… | ⇧⌘S |
-| Save All | ⌥⌘S — every modified tab in the window; an untitled one asks for a name, and cancelling stops the rest |
+| Save All | ⌥⌘S — every modified tab in the window; an untitled one asks for a name, and canceling stops the rest |
 | Reload | ⌘R — re-reads the current file from disk (asks first if that would discard edits); does not render |
 | Export… | ⌘E — 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, POV-Ray, and SVG / PDF / DXF for 2D — see [Exporting](Exporting) |
 | Export as Image… | saves the viewport as a PNG |
@@ -130,13 +130,13 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 
 | Item | |
 |---|---|
-| About BelfrySCAD | version, licence, and the versions of the libraries under it (in the application menu on macOS) |
+| About BelfrySCAD | version, license, and the versions of the libraries under it (in the application menu on macOS) |
 | Documentation | opens this wiki in your browser |
 | AI Chat Setup Guide | how to connect a provider — see [AI Chat](AI-Chat) |
 | Report an Issue… | opens the issue tracker in your browser |
 | Check for Updates… | asks whether a newer release is out |
 | Font List… | every font `text()` can use, with the `font=` spec to copy — see [Fonts](Fonts) |
-| Color List… | every colour name `color()` accepts, sortable and filterable, with the name to copy |
+| Color List… | every color name `color()` accepts, sortable and filterable, with the name to copy |
 | Welcome Screen… | reopens the welcome window |
 | Show Library Folder | opens the folder installed libraries live in (`~/Documents/OpenSCAD/libraries`, or `~/.local/share/OpenSCAD/libraries` on Linux), creating it if needed |
 
@@ -147,7 +147,7 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Render | **F6** |
 | Render with Profiling | per-call-site timing for one render |
 | Show Profile Report… | opens the last profiling result |
-| Send to Slicer | **F8** — opens the current render in your slicer as a 3MF, colours and parts intact — see [Exporting](Exporting#send-to-slicer) |
+| Send to Slicer | **F8** — opens the current render in your slicer as a 3MF, colors and parts intact — see [Exporting](Exporting#send-to-slicer) |
 | Choose Slicer… | which slicer Send to Slicer uses |
 | Run Tests… | pick a directory of `.scadtest` files and open the Testing pane — see [Testing and Coverage](Testing-and-Coverage) |
 | Check Validity | checks the last render's mesh — each part, and the merged mesh an export would write — and reports problems to the Console |

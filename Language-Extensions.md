@@ -284,13 +284,13 @@ r.det        // 5           the determinant
 r.singular   // false
 ```
 
-One pivoted **LU factorisation**, three answers. They come from the same pass,
+One pivoted **LU factorization**, three answers. They come from the same pass,
 so asking for all three costs no more than asking for one.
 
 > ### ⚠️ BOSL2 defines `linear_solve()` too, and BOSL2's wins
 >
 > A user-defined function **shadows** a builtin of the same name — correct
-> behaviour, matching OpenSCAD. So in any script that does
+> behavior, matching OpenSCAD. So in any script that does
 > `include <BOSL2/std.scad>`, `linear_solve()` is **BOSL2's**, not this one,
 > and it returns the bare solution rather than an object:
 >
@@ -521,18 +521,18 @@ A grid needs one of the two to say where it sits:
 - **`bounds` alone**: the corner samples sit on the box corners, and the
   spacing is worked out from the box and the array size.
 - **`edge` alone**: the samples are `edge` apart (a number, or one spacing per
-  axis), and the grid is **centred on the origin**, as BOSL2's `isosurface()`
+  axis), and the grid is **centered on the origin**, as BOSL2's `isosurface()`
   places an array given `voxel_size`. 2D or 3D comes from the array itself.
   (Since BelfrySCAD 1.72.0.)
 
   ```openscad
-  // the same sphere as above: 50 samples 60/49 apart, centred
+  // the same sphere as above: 50 samples 60/49 apart, centered
   levelset(field, edge = 60/49, isovalue = 20);
   ```
 
 In both cases the surface is built directly on your grid, one cube of
 samples at a time: a voxel's corners are the array's own points, and every
-vertex lies on a line between two neighbouring samples.
+vertex lies on a line between two neighboring samples.
 
 - **Both**: `edge` then asks for a *different* spacing. The field is
   re-sampled at `edge` inside `bounds`, reading between your samples
@@ -787,7 +787,7 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 
 **That is completely silent in OpenSCAD** — right branch, no warning. `is_undef()` is the one way to read a variable there without a complaint about it being unknown, and `&&` short-circuits, so the unknown function is never reached either. Written the shorter way (`if ($_SUPPORTED_FEATURE && …)`) it still works, but costs one `Ignoring unknown variable` line.
 
-`supported_feature()` returns the **level** at which this build implements a feature, or `0` for one it does not — including a name it has never heard of, so probing for something from a future release is always safe. A level rather than a yes/no, so a feature whose behaviour changes later can be told from its earlier self.
+`supported_feature()` returns the **level** at which this build implements a feature, or `0` for one it does not — including a name it has never heard of, so probing for something from a future release is always safe. A level rather than a yes/no, so a feature whose behavior changes later can be told from its earlier self.
 
 | Name | Feature |
 |---|---|

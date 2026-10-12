@@ -24,7 +24,7 @@ Each script is reproduced in full below, so any of these can be pasted into a fi
 
 ### CosBox.scad
 
-A 6 x 6 bin organiser tray. Two `linear_extrude`s over BOSL2 `stroke()` paths -- the smallest model here, and the one where process startup still shows through.
+A 6 x 6 bin organizer tray. Two `linear_extrude`s over BOSL2 `stroke()` paths -- the smallest model here, and the one where process startup still shows through.
 
 ![CosBox](images/CosBox.png)
 
@@ -456,7 +456,7 @@ neck_h = 18; // [8:40]
 // Radius of the dome
 dome_r = 23; // [10:40]
 
-// Eyestalk length, measured from the dome centre, so dome_r of it is
+// Eyestalk length, measured from the dome center, so dome_r of it is
 // swallowed before any becomes visible
 eye_len = 46; // [25:80]
 
@@ -920,7 +920,7 @@ Worth knowing what this table therefore does *not* show: every figure here
 exports **STL**, which is a single mesh and never takes the multi-object path
 that the larger of those two fixes touched. The same Dalek exported to 3MF went
 from 5.96s to 1.93s -- a third of the time, against the 9% the STL column
-records. If you export coloured multi-part models, the column below understates
+records. If you export colored multi-part models, the column below understates
 what changed.
 
 ### The released OpenSCAD, for reference

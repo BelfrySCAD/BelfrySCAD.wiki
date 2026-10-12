@@ -25,7 +25,7 @@ One viewport is shared by every tab. It always shows the last render's result an
 | Click and drag | Orbit |
 | **Two-finger swipe** on a trackpad | Pan |
 | **Swipe** on a Magic Mouse (macOS) | Zoom, toward the cursor |
-| **Pinch** | Zoom, centred on the cursor |
+| **Pinch** | Zoom, centered on the cursor |
 | **Two-finger twist** | Roll the view |
 | **Two-finger double-tap** | View All |
 | **⌘ + swipe** | Swaps pan and zoom: a trackpad zooms, a Magic Mouse pans |
@@ -49,7 +49,7 @@ Any named view preset resets roll to zero. Presets are always level.
 
 ### Zoom
 
-Scrolling zooms **toward the cursor**, not toward the view centre — so you can dive into a detail without panning first. This adjusts both `$vpd` and, since the point you zoom toward generally isn't the current target, `$vpt`.
+Scrolling zooms **toward the cursor**, not toward the view center — so you can dive into a detail without panning first. This adjusts both `$vpd` and, since the point you zoom toward generally isn't the current target, `$vpt`.
 
 ---
 
@@ -88,7 +88,7 @@ All in the **View** menu:
 | Option | Shortcut | |
 |---|---|---|
 | **Show Edges** | ⌘1 | Draws the triangulation wireframe, correctly occluded |
-| **Show Axes** | ⌘2 | X/Y/Z lines, coloured red/green/blue in the positive direction |
+| **Show Axes** | ⌘2 | X/Y/Z lines, colored red/green/blue in the positive direction |
 | **Show Grid** | ⌘G | A grid on the XY plane, one line per minor tick. **Off by default** |
 | **Show Scale Markers** | | Tick marks with distance labels along the axes |
 | **Show Crosshairs** | ⌘3 | Four diagonals meeting at the camera target |
@@ -99,7 +99,7 @@ All in the **View** menu:
 
 **Orthographic** is the right choice for judging true proportions and checking alignment — parallel lines stay parallel and nothing is foreshortened. The small button in the viewport's upper-left corner toggles it too, and always shows the current mode.
 
-**The grid** follows the axes' own tick spacing, so it rescales as you zoom, and its colour is derived from your colour scheme — a quarter of the way from the background towards the axes, so it stays subordinate to them in any theme. It toggles separately from Show Axes, since it is the one overlay dense enough to want gone while keeping the axes and their labels.
+**The grid** follows the axes' own tick spacing, so it rescales as you zoom, and its color is derived from your color scheme — a quarter of the way from the background towards the axes, so it stays subordinate to them in any theme. It toggles separately from Show Axes, since it is the one overlay dense enough to want gone while keeping the axes and their labels.
 
 **Scale markers** thin themselves out as an axis swings toward end-on to the camera, and disappear within 5° of it, so labels never pile up illegibly.
 
@@ -274,13 +274,13 @@ Blinn-Phong shading with a key light, fill light and specular highlights. By def
 
 ---
 
-## Colours
+## Colors
 
-Object colour, background and axis colour all come from the active colour theme — 13 built-ins plus any you create. See [Preferences ▸ Color themes](Preferences#color-themes).
+Object color, background and axis color all come from the active color theme — 13 built-ins plus any you create. See [Preferences ▸ Color themes](Preferences#color-themes).
 
 A model's own `color()` calls always win over the theme. Selected geometry is tinted green.
 
-Bodies merged by a boolean operation keep each part's original colour per-triangle, so a `difference()` between a red and a blue part doesn't collapse to one colour.
+Bodies merged by a boolean operation keep each part's original color per-triangle, so a `difference()` between a red and a blue part doesn't collapse to one color.
 
 
 ---
@@ -295,7 +295,7 @@ the toolbar and the menu always agree.
 tool down.
 
 Both are **disabled until something has been rendered** — there is nothing
-to measure before that. The Design menu entries grey out with them, since
+to measure before that. The Design menu entries gray out with them, since
 they are the same commands.
 
 A script that renders *no* geometry is not the same thing: the previous
@@ -327,7 +327,7 @@ nothing.
 
 ### What a click snaps to
 
-Clicks snap, because a raw surface point a fraction of a millimetre off a
+Clicks snap, because a raw surface point a fraction of a millimeter off a
 corner gives a measurement that looks precise and is wrong.
 
 | priority | snaps to | |

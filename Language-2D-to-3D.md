@@ -20,7 +20,7 @@ linear_extrude(height = 100, v = [0, 0, 1], scale = 1, center = false, twist = 0
 | `height` | 1st | `100` | Length of the extrusion. `h` is accepted as an alias |
 | `v` | 2nd | `[0, 0, 1]` | Direction to extrude along — see below |
 | `scale` | 3rd | `1` | Top-face scale — a number or exactly `[x, y]`; anything else warns and is 1 |
-| `center` | 4th | `false` | `true` centres the extrusion on its own midpoint. Only a real boolean counts |
+| `center` | 4th | `false` | `true` centers the extrusion on its own midpoint. Only a real boolean counts |
 | `twist` | 5th | `0` | Total rotation in degrees from bottom to top |
 | `slices` | 6th | auto | Number of layers; raise for smoother twists |
 | `segments` | 7th | auto | Splits each outline edge into this many pieces so a twisted or unevenly scaled side bends instead of cutting a corner; `0` turns the splitting off |

@@ -93,7 +93,7 @@ The Variables panel shows the selected frame's scope, with:
 - **A search box** — case-insensitive substring match on the name, re-applied after every step
 - **A Hiddens checkbox** — when unticked, names starting with `_` or `$_` are hidden
 
-Categorisation: `$`-prefixed → `$special`; ALL_CAPS → CONST; in the frame's own scope → Local; otherwise Global.
+Categorization: `$`-prefixed → `$special`; ALL_CAPS → CONST; in the frame's own scope → Local; otherwise Global.
 
 **Editing.** Values can be edited in place, but only in the **Local** filter of the **innermost** frame. Everything else is read-only.
 
@@ -104,7 +104,7 @@ Selecting the `<toplevel>` frame shows the file's global declarations.
 - **Print to Console** — with structure preserved
 - **View as…** — ListViewer, VNFViewer, GridViewer, PathViewer, and the rest, depending on the value's shape
 
-The same two actions are available by right-clicking the variable **in the editor** while paused, which also shows the name and value as greyed-out header items in the menu.
+The same two actions are available by right-clicking the variable **in the editor** while paused, which also shows the name and value as grayed-out header items in the menu.
 
 ---
 
@@ -120,7 +120,7 @@ If a partial regeneration fails, the viewport keeps the last good partial and a 
 ⚠ live view stale: <reason>
 ```
 
-A failure here is usually a genuine problem with the script — a malformed `polygon()`, say — surfacing earlier than it would have otherwise, rather than an artefact of incompleteness. The warning clears on the next successful pause.
+A failure here is usually a genuine problem with the script — a malformed `polygon()`, say — surfacing earlier than it would have otherwise, rather than an artifact of incompleteness. The warning clears on the next successful pause.
 
 ### The camera while stepping
 
@@ -151,7 +151,7 @@ The status label shows `Line N: <error>`. Stepping is disabled at an error break
 
 ## Performance
 
-Long stretches you aren't stepping through run on a compiled bytecode VM rather than the interpreter, so **Continue**, **Step Over** and **Step Out** are fast even across expensive calls — and a breakpoint inside a stepped-over call is still honoured, because eligibility is re-checked per call rather than assumed for the whole step.
+Long stretches you aren't stepping through run on a compiled bytecode VM rather than the interpreter, so **Continue**, **Step Over** and **Step Out** are fast even across expensive calls — and a breakpoint inside a stepped-over call is still honored, because eligibility is re-checked per call rather than assumed for the whole step.
 
 **Step Into** and **Step to Child** need the next statement-level checkpoint wherever it is, so they stay fully interpreted. Expect them to be slower through heavy code.
 
