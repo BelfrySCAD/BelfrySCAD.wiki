@@ -514,6 +514,34 @@ levelset(field, bounds = [[-30,-30,-30],[30,30,30]], isovalue = 20);
 **below** `isovalue` are inside, which is what a distance field wants; pass
 `invert=true` for a field where larger means inside.
 
+#### Placing a grid: `bounds`, `edge`, or both
+
+A grid needs one of the two to say where it sits:
+
+- **`bounds` alone**: the corner samples sit on the box corners, and the
+  spacing is worked out from the box and the array size.
+- **`edge` alone**: the samples are `edge` apart (a number, or one spacing per
+  axis), and the grid is **centred on the origin**, as BOSL2's `isosurface()`
+  places an array given `voxel_size`. 2D or 3D comes from the array itself.
+  (Since BelfrySCAD 1.72.0.)
+
+  ```openscad
+  // the same sphere as above: 50 samples 60/49 apart, centred
+  levelset(field, edge = 60/49, isovalue = 20);
+  ```
+
+In both cases the surface is built directly on your grid, one cube of
+samples at a time: a voxel's corners are the array's own points, and every
+vertex lies on a line between two neighbouring samples.
+
+- **Both**: `edge` then asks for a *different* spacing. The field is
+  re-sampled at `edge` inside `bounds`, reading between your samples
+  (trilinear interpolation in 3D, bilinear in 2D), and meshed on that new lattice, so voxel
+  corners no longer coincide with the array's points. An `edge` equal to the
+  grid's own spacing changes nothing. (BOSL2's `isosurface()` refuses this
+  combination; here it is how to mesh a grid finer or coarser than it was
+  sampled.) A 2D grid is re-sampled the same way, bilinearly.
+
 ### Ranges: a slice between two levels
 
 Give `isovalue` two numbers and you get the region **between** them — a shell
