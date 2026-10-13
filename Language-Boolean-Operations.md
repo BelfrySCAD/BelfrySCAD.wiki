@@ -121,7 +121,15 @@ Set semantics are followed exactly:
 | `intersection()` with any empty child | Empty (`∅ ∩ B = ∅`) |
 | `difference()` whose **first** operand is empty | Empty (`∅ − B = ∅`) |
 
-A child can be empty because it was disabled with `*` or filtered out by a library's tagging system. A `%` (background) child is not an operand at all: it is skipped, so in `difference() { %a; b; c; }` the minuend is `b`, and `intersection() { a; %b; }` is just `a`. (Before BelfrySCAD 1.68 a `%` child counted as an empty operand and emptied both.) Every statement is still *evaluated* — side effects like `echo()` still run — even when its geometry is ultimately discarded.
+Which statements count as operands follows OpenSCAD: a statement is one if it builds a node, whatever that node turns out to contain.
+
+| Statement that draws nothing | In `intersection() { cube(10); X; }` |
+|---|---|
+| a call to a module (built-in or your own), a `for` loop, `let() {}` | an empty operand: the result is empty |
+| an `if` that takes its branch, even one that draws nothing, such as `if (true) {}` | an empty operand: the result is empty |
+| `if (false) x;` with no `else`, a bare `{ }` block, a `*`-disabled statement | not an operand: the cube is kept |
+
+So `if (show) part();` drops out cleanly when `show` is false, but a module whose body draws nothing still empties the intersection. That is how BOSL2's `partition() if ($idx==0) ...` shows one piece alone (before BelfrySCAD 1.72.5 the other piece's cutting mask was drawn instead). A `%` (background) child is not an operand at all: it is skipped, so in `difference() { %a; b; c; }` the minuend is `b`, and `intersection() { a; %b; }` is just `a`. (Before BelfrySCAD 1.68 a `%` child counted as an empty operand and emptied both.) Every statement is still *evaluated* — side effects like `echo()` still run — even when its geometry is ultimately discarded.
 
 This is what stops internal clipping geometry (for example the cutting cube inside BOSL2's `half_of()`) from escaping as a stray box when the object it was meant to clip has been filtered away.
 
