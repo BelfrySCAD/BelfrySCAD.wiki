@@ -394,3 +394,10 @@ The editor keeps every character exactly as it was loaded or typed. A non-breaki
 ## Word wrap and read-only
 
 Both are checkable **Edit** menu items. Word wrap is a global preference; Read Only is per-tab and reflects whether the file is a library file.
+
+With word wrap on, a long line is shown the way OpenSCAD's editor shows one, so it can't be mistaken for two statements:
+
+- **Continuation rows are indented** by one indent step (your indent width), while the line's first row starts in the same column as every other line.
+- **A ⏎ marker** sits at the right edge of every row that carries on below.
+
+Wrapping only changes the display. Line numbers, error locations, breakpoints and Go to Line all count source lines, not wrapped rows.
