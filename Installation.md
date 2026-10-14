@@ -141,7 +141,7 @@ uv run pytest
 
 | | Path |
 |---|---|
-| OpenSCAD libraries | macOS/Windows: `~/Documents/OpenSCAD/libraries`<br>Linux: `~/.local/share/OpenSCAD/libraries` |
+| OpenSCAD libraries | macOS: `~/Documents/OpenSCAD/libraries`<br>Windows: `OpenSCAD\libraries` in your Documents folder, wherever Windows keeps it (OneDrive may move it)<br>Linux: `~/.local/share/OpenSCAD/libraries` |
 | Preferences | `QSettings` under the `BelfrySCAD` organization (macOS: `~/Library/Preferences`, Windows: registry, Linux: `~/.config`) |
 | AI API keys | The OS keychain — never in the settings file |
 | Library thumbnails cache | `~/.cache/BelfrySCAD/thumbnails` |

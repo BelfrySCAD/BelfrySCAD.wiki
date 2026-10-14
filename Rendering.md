@@ -11,6 +11,7 @@ This is deliberate. Every render is a full CSG evaluation through Manifold, so t
 | Trigger | |
 |---|---|
 | **Design ▸ Render**, or **F6** | The main one |
+| **Design ▸ Reload and Render**, or **F4** | Reloads the file first if it changed on disk — see [below](#reload-and-render) |
 | **Saving a file** | Only with **Design ▸ Automatic Reload and Render** on. A plain ⌘S writes the file and renders nothing |
 | **Opening a file** | Renders once the tab is created, unless **Preferences ▸ Render ▸ Render a file when it is opened** is off — so a file that hangs the renderer can still be opened and fixed |
 | **A gizmo drag committing** | On mouse-up, after the source is rewritten |
@@ -190,12 +191,19 @@ script that regenerates the file. The tab reloads and re-renders on its own.
 It also watches every file those tabs `use` or `include` (and the files *they*
 use or include, and any `import()`ed with a literal filename), so editing a
 library re-renders the model that relies on it. Only the current tab
-re-renders, and only if it reaches the changed file.
+re-renders, and only if it reaches the changed file. A library rewritten
+file by file renders once, after the last change.
 The setting persists between sessions.
+
+Those files are found from the text **in the editor**, not the saved file, so
+an `include` you have typed but not saved is watched from the next render.
+They are checked every 200 ms by modification time and size, as OpenSCAD
+checks them, so a change is seen however the other program saves it.
 
 **Unsaved edits are never overwritten.** If a tab has changes you haven't
 saved and its file changes on disk, the reload is skipped and the console
-says so. Save or revert the tab to pick the change up. Nothing silently
+says so. Save or revert the tab to pick the change up, or press **F4**,
+which asks before replacing your edits. Nothing silently
 chooses between your version and the file's.
 
 A save made *from* BelfrySCAD does not bounce back as a reload — the file
@@ -205,3 +213,20 @@ Deleting a watched file leaves the tab's contents alone, and the file is
 picked up again if it reappears. That last part is why the containing
 directory is watched as well as the file: a watched path that stops
 existing is dropped by the OS and never re-armed on its own.
+
+---
+
+## Reload and Render
+
+**Design ▸ Reload and Render** (**F4**, OpenSCAD's Reload and Preview key)
+is for working with Automatic Reload off:
+
+- If the file changed on disk since BelfrySCAD last read or saved it, the tab
+  reloads first. With unsaved edits it asks before replacing them, and
+  canceling renders nothing.
+- Then it renders — even when nothing reloaded, since what changed may be a
+  file the model uses or includes. Those are always read fresh when they
+  change, by any render.
+
+**F6** alone renders the editor's text and never reads the file from disk,
+as in OpenSCAD. **File ▸ Reload** (⌘R) reloads without rendering.

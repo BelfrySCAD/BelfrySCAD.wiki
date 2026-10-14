@@ -14,7 +14,7 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘S | Save. Renders too, but only with **Design ▸ Automatic Reload and Render** on |
 | ⇧⌘S | Save As |
 | ⌥⌘S | Save All |
-| ⌘R | Reload from disk |
+| ⌘R | Reload from disk (no render — **F4** does both) |
 | ⌘E | Export… |
 | ⌘Q | Quit |
 
@@ -79,6 +79,7 @@ After **Adjust Value…** from the [right-click menu](Code-Editor#adjust-value).
 
 | Key | Action |
 |---|---|
+| **F4** | Reload and Render — reload the file if it changed on disk, then render |
 | **F6** | Render |
 | **⇧F6** | Debug |
 | **F8** | Send to Slicer |

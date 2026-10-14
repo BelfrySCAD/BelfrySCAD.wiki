@@ -117,7 +117,7 @@ Both follow the light/dark theme, and are deliberately kept at the same low cont
 | ⇧Tab | Undent the line or selection to the previous indent stop, selection or not |
 | Return | Auto-indent, adding one level if the line leaves any bracket unclosed |
 | Backspace in leading whitespace | Back to the previous indent stop |
-| `}` `]` `)` on a blank line | Back to the previous indent stop |
+| `}` `]` `)` on a blank line | Lines up with the line that opened its block. With nothing for it to close, back to the previous indent stop |
 | Down arrow on the last line | Appends a new empty line and moves to it |
 
 Indent size is a preference and applies to every open tab immediately.

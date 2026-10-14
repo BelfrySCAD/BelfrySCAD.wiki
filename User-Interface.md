@@ -99,7 +99,7 @@ Right-click any of the four camera fields for **Copy $vp\*** (that one) or **Cop
 | Save | ⌘S — renders too, but only with **Automatic Reload and Render** on |
 | Save As… | ⇧⌘S |
 | Save All | ⌥⌘S — every modified tab in the window; an untitled one asks for a name, and canceling stops the rest |
-| Reload | ⌘R — re-reads the current file from disk (asks first if that would discard edits); does not render |
+| Reload | ⌘R — re-reads the current file from disk (asks first if that would discard edits); does not render — **Design ▸ Reload and Render** (F4) does both |
 | Export… | ⌘E — 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, POV-Ray, and SVG / PDF / DXF for 2D — see [Exporting](Exporting) |
 | Export as Image… | saves the viewport as a PNG |
 | Quit | ⌘Q — prompts per modified tab |
@@ -145,6 +145,7 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Item | |
 |---|---|
 | Automatic Reload and Render | re-render when an open file, or a file it uses or includes, changes on disk — and make ⌘S render too |
+| Reload and Render | **F4** — reload the file if it changed on disk, then render. See [Rendering](Rendering#reload-and-render) |
 | Render | **F6** |
 | Render with Profiling | per-call-site timing for one render |
 | Show Profile Report… | opens the last profiling result |

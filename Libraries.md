@@ -4,7 +4,8 @@ BelfrySCAD uses **the same library directory as OpenSCAD**, so an existing OpenS
 
 | Platform | Path |
 |---|---|
-| macOS, Windows | `~/Documents/OpenSCAD/libraries` |
+| macOS | `~/Documents/OpenSCAD/libraries` |
+| Windows | `OpenSCAD\libraries` in your Documents folder — wherever Windows keeps it, which OneDrive may have moved to `~\OneDrive\Documents` |
 | Linux | `~/.local/share/OpenSCAD/libraries` |
 
 ---
