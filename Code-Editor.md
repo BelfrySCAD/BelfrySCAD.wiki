@@ -215,6 +215,10 @@ On a read-only file a grayed **Read Only Buffer** line marks where the editing i
 
   The name index is fetched once and cached for a week, so the first lookup after an update pauses for a moment and the rest are instant. A name BOSL2 does not document says so rather than opening a page that isn't there. The item only appears in scripts with an `include <BOSL2/…>` or `use <BOSL2/…>` line — in a plain OpenSCAD script it would lead nowhere.
 
+### On a color
+
+- **Choose Color…** — on a color name, hex string or 0..1 vector: the Color List's table with your own palettes, a hex field and the system color panel. See [Colors](Colors#choosing-a-color).
+
 ### On a `font=` argument
 
 - **Choose Font…** — a font picker with a family list, that family's own styles, and a preview you type into. See [Fonts](Fonts#choosing-a-font).

@@ -136,7 +136,7 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Report an Issue… | opens the issue tracker in your browser |
 | Check for Updates… | asks whether a newer release is out |
 | Font List… | every font `text()` can use, with the `font=` spec to copy — see [Fonts](Fonts) |
-| Color List… | every color name `color()` accepts, sortable and filterable, with the name to copy |
+| Color List… | every color name `color()` accepts — Web, XKCD or your own palettes — sortable and filterable, with the name to copy. See [Colors](Colors) |
 | Welcome Screen… | reopens the welcome window |
 | Show Library Folder | opens the folder installed libraries live in (`~/Documents/OpenSCAD/libraries`, or `~/.local/share/OpenSCAD/libraries` on Linux), creating it if needed |
 

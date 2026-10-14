@@ -20,6 +20,7 @@
 - [AI Chat](AI-Chat)
 - [Libraries](Libraries)
 - [Fonts](Fonts)
+- [Colors](Colors)
 - [Exporting](Exporting)
 - [Testing and Coverage](Testing-and-Coverage)
 - [Documentation Generation](Documentation-Generation)
