@@ -12,7 +12,7 @@ Attached to every [release](https://github.com/BelfrySCAD/BelfrySCAD/releases/la
 |---|---|
 | **Windows** | `BelfrySCAD-<version>-x86_64.msi` or `BelfrySCAD-<version>-arm64.msi` |
 | **Linux** | `BelfrySCAD-<version>-x86_64.AppImage`, or `BelfrySCAD-<version>-x86_64.flatpak` / `BelfrySCAD-<version>-aarch64.flatpak` |
-| **macOS** | No installer — build a `.dmg` yourself or run from source, below |
+| **macOS** | No installer, since it can't be signed yet — [build the app yourself](#a-macos-app-of-your-own) or run from source, below |
 
 The AppImage is x86_64 only: on Linux ARM, use the aarch64 Flatpak.
 
@@ -126,6 +126,40 @@ uv run briefcase package linux flatpak
 ```
 
 The macOS bundle registers `.scad` as a document type, so double-clicking a `.scad` file in Finder opens it in BelfrySCAD.
+
+### A macOS app of your own
+
+Releases include no macOS app, because it can't be signed yet. From a
+clone, the first two steps above build one, ad-hoc signed for your own Mac:
+
+```bash
+uv run briefcase create macOS app
+uv run briefcase build macOS app
+```
+
+The first `create` downloads every dependency (PySide6 alone is ~440 MB), so
+it takes a few minutes. The result is `build/belfryscad/macos/app/BelfrySCAD.app`.
+Drag it to Applications, or run it in place. Run from a terminal, its output
+(echo, warnings, errors) stays in the terminal:
+
+```bash
+build/belfryscad/macos/app/BelfrySCAD.app/Contents/MacOS/BelfrySCAD
+```
+
+The first launch after a build pauses for a while as macOS checks the bundle.
+
+**To update it after pulling a newer version, rebuild from scratch:**
+
+```bash
+rm -rf build/belfryscad/macos/app
+uv run briefcase create macOS app
+uv run briefcase build macOS app
+```
+
+A plain `briefcase update` refreshes only BelfrySCAD's own code. The
+dependencies stay at the versions first installed (`-r` updates those), and
+the app's `Info.plist` keeps the old version number and minimum macOS
+version, since only `create` writes it.
 
 ---
 
