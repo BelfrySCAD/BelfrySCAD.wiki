@@ -2,6 +2,8 @@
 
 BelfrySCAD requires **Python 3.12 or newer** and a GPU/driver supporting OpenGL 3.3 core profile.
 
+The prebuilt downloads bring their own Python: 3.14 in the Windows installers and the Flatpaks, 3.12 in the AppImage.
+
 ---
 
 ## Prebuilt downloads
@@ -77,6 +79,8 @@ belfryscad model.scad
 belfryscad a.scad b.scad c.scad     # one tab each
 ```
 
+If BelfrySCAD is already running, a second launch with a file — which is what double-clicking one in a file manager is — hands the file to the running instance as a new tab instead of opening another window. On Linux this goes over the session D-Bus, the way Linux desktop applications do it; on Windows and macOS, over a local connection. Untick **A file opened from the desktop goes to the running BelfrySCAD as a new tab** in [Preferences ▸ Editor](Preferences#editor-tab) to give every file its own BelfrySCAD.
+
 ---
 
 ## Dependencies
@@ -85,7 +89,7 @@ Everything installs automatically. For reference:
 
 | Package | Role |
 |---|---|
-| `PySide6` | Qt UI |
+| `PySide6-Essentials` | Qt UI |
 | `openscad_cpp_evaluator` | Parser and evaluator (C++ extension) |
 | `manifold3d` | CSG kernel |
 | `moderngl` | GPU rendering |
