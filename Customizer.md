@@ -2,7 +2,7 @@
 
 The Customizer turns the top-level variables of a script into a form. Change a control and the **source code** changes — the model stays a plain `.scad` file that anyone can open, in any tool.
 
-Open it with **View ▸ Show Customizer**.
+Open it with **Window ▸ Show Customizer**.
 
 <img src="images/customizer.png" width="330" align="right">
 
@@ -121,11 +121,11 @@ Every slider carries a spin box on its right. The slider only lands on step-size
 
 Changing a control writes the new value back to the source line **immediately**, preserving any trailing constraint comment.
 
-With **Automatic update** ticked — the checkbox beside the **+** button, on by default — a render then fires **two seconds after you stop editing**. The timer restarts on each change, so dragging a slider doesn't queue a render per pixel, and a render already in flight is canceled when a new edit lands.
+With **Automatic update** ticked — the checkbox beside the **+** button, on by default — a [Preview](Rendering#preview-and-render) then fires **two seconds after you stop editing**. The timer restarts on each change, so dragging a slider doesn't queue a render per pixel, and a render already in flight is canceled when a new edit lands.
 
 Unticked, the write-back still happens but nothing renders until you ask: what you want while tuning a model that takes minutes to build. The box is a preference, so it stays as you left it across sessions.
 
-**F6 still renders immediately** at any time.
+**F5** (Preview) and **F6** (Render) still work immediately at any time.
 
 If the source changes but the *set* of parameters (names, tabs, descriptions, constraints) is unchanged, only the widget values update — the form isn't rebuilt underneath you.
 
@@ -155,7 +155,7 @@ A **Presets** combo box with **`+`**, **`−`** and **Update** (disk icon) butto
 | **Update** (disk icon) | Overwrite the selected preset with the current values |
 | **`−`** | Delete the selected preset, after confirmation |
 
-Selecting a preset re-applies its values through the same write-back path as a manual edit — so it changes the source and triggers the same debounced render, if Automatic update is on.
+Selecting a preset re-applies its values through the same write-back path as a manual edit — so it changes the source and triggers the same debounced Preview, if Automatic update is on.
 
 Presets are stored in a **`<file>.json` sidecar** next to the `.scad` file, with values in OpenSCAD literal syntax:
 

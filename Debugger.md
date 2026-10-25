@@ -39,13 +39,15 @@ Toolbar order: **Continue/Pause · Step Over · Step Into · Step to Child · St
 
 | Key | Button | |
 |---|---|---|
-| **F5** | Continue / Pause | One button that toggles by state |
+| **F12** | Continue / Pause | One button that toggles by state |
 | **F10** | Step Over | Run to the next line at this level or shallower |
 | **F11** | Step Into | Run to the next line at *any* level, entering calls |
 | **⌘F11** | Step to Child | See below |
 | **⇧F11** | Step Out | Run until this frame returns |
-| ⌃⇧F5 | Restart | Stop and start again, pausing at the first statement |
-| ⇧F5 | Stop | End the session |
+| ⌃⇧F12 | Restart | Stop and start again, pausing at the first statement |
+| ⇧F12 | Stop | End the session |
+
+Continue is **F12**, not the F5 other debuggers use: F5 is Preview, as in OpenSCAD. On Windows and Linux, ⌘F11 is **Ctrl+F11** and ⌃⇧F12 is **Shift+Windows (Super)+F12**. Every one of these keys can be changed in [Preferences ▸ Keyboard](Preferences#keyboard-tab), where they are listed under **Debugger**.
 
 **Pause** interrupts a long-running evaluation wherever it currently is — useful when a model is taking far longer than expected and you want to know where it's stuck.
 
