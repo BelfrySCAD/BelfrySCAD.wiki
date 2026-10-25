@@ -1,12 +1,12 @@
 # Animation
 
-BelfrySCAD implements OpenSCAD's `$t` animation. Open the pane with **F7** or **View ▸ Show Animate**.
+BelfrySCAD implements OpenSCAD's `$t` animation. Open the pane with **F9**, the toolbar's Animate button, or **Window ▸ Show Animate**.
 
 ---
 
 ## How it works
 
-`$t` is a [special variable](Language-Special-Variables#animation-t) that runs from `0` toward `1` over one cycle. Your script reads it and positions things accordingly. Each frame is a full re-render with a different `$t`.
+`$t` is a [special variable](Language-Special-Variables#animation-t) that runs from `0` toward `1` over one cycle. Your script reads it and positions things accordingly. Each frame is a full [Preview](Rendering#preview-and-render) with a different `$t`.
 
 ```openscad
 // A spinning part
@@ -36,13 +36,19 @@ translate([0,0, -d]) base();
 
 Tab and ⇧Tab move between the three fields; Enter confirms.
 
-**Transport**: a large play/pause button, plus First · Previous · Play · Pause · Next · Last. Any transport action other than Play pauses first.
+**Transport**: First · Previous · Play · Pause · Next · Last. Play and Pause stay pressed in to show which one is in effect. Any transport action other than Play pauses first.
+
+The wait cursor isn't shown during playback, so the controls stay usable while frames render.
 
 ---
 
 ## Exporting frames
 
-Tick **Dump Pictures** before pressing Play. You'll be asked once per tab for a destination folder, then each frame of one full cycle is written as `frameNNNN.png`. Playback pauses automatically after the last frame instead of looping.
+Tick **Dump Pictures** before pressing Play. You'll be asked once per window for a destination folder, then each frame of one full cycle is written as `frameNNNN.png`. While dumping, each frame waits for its render, so playback runs at render speed rather than the FPS set.
+
+After the last frame, as in OpenSCAD, **Dump Pictures unticks itself** and playback carries on at the set FPS without writing any more frames. Pause when you've seen enough; tick it again to dump another cycle.
+
+Frames are the viewport exactly as shown, on the viewport's background colour — never a transparent background.
 
 Turn them into a video with ffmpeg:
 
