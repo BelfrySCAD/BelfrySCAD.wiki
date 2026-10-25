@@ -2,6 +2,8 @@
 
 One viewport is shared by every tab. It always shows the last render's result and stays put while you edit.
 
+That result is either a **Preview** (**F5**, and what every automatic render makes) or a **Render** (**F6**). A Preview draws `#` objects in see-through red and `%` objects as grey ghosts; a Render shows the model exactly as it would export, with `#` objects ordinary solids and `%` objects gone. See [Rendering ▸ Preview and Render](Rendering#preview-and-render).
+
 ---
 
 ## Camera controls
@@ -15,7 +17,10 @@ One viewport is shared by every tab. It always shows the last render's result an
 | **Scroll** | Zoom toward the cursor |
 | **⇧ + scroll** | Field of view, 1°–120° |
 | **⌘ + click** | Select geometry |
+| **Double-click** the model | Centre the view on that point, keeping angle and distance |
 | **Click the view cube** | Turn that face, edge or corner to the viewer |
+| **Double-click the view cube** | Isometric |
+| **Right-click the view cube** | A menu of the named views |
 | **Drag the view cube** | Orbit — turntable, same as dragging the model |
 
 ### Trackpad
@@ -51,6 +56,14 @@ Any named view preset resets roll to zero. Presets are always level.
 
 Scrolling zooms **toward the cursor**, not toward the view center — so you can dive into a detail without panning first. This adjusts both `$vpd` and, since the point you zoom toward generally isn't the current target, `$vpt`.
 
+### Centring on a point
+
+**Double-click** the model to make the point under the cursor the new centre of the view. The camera keeps its angle and distance and simply re-aims, so whatever you clicked is what it now orbits around. A double-click on empty space does nothing, and it is off while a measuring tool is active.
+
+### Typing in the view
+
+Clicking the viewport gives it the keyboard, for the [arrow keys](#arrow-keys-move-the-selection). You don't have to click back into the editor to carry on typing, though: any text you type in the view goes to the editor, at the caret and selection it already had. With nothing selected, the arrow keys, Home/End and Page Up/Down go back to the editor the same way and move its caret — so an arrow is the quickest way back to the code.
+
 ---
 
 ## View presets
@@ -79,6 +92,16 @@ A small bevelled cube sits in the viewport's top-right corner, turning with the 
 
 The bevels are drawn thin but click as though they were larger, corners most of all — aiming at one does not need pixel precision.
 
+**Double-click** the cube for the Isometric view. **Right-click** it for a menu of the named views — Top, Bottom, Left, Right, Front, Back, Isometric, View All and Center — each showing its shortcut as currently bound.
+
+The same cube appears in the [data viewers](Data-Viewers) whenever what they show is 3D, and turns that viewer's view.
+
+### The reference axes
+
+In the lower-left corner, the small X/Y/Z axes OpenSCAD draws: red, green and blue, each labelled, turning with the camera. Unlike the main axes they are always in view, however far you have panned.
+
+**Orientation** in [Preferences ▸ Viewport](Preferences#viewport-tab) chooses what is shown: the cube and the reference axes (the default), just the cube, or just the axes.
+
 ---
 
 ## Display options
@@ -90,7 +113,7 @@ All in the **View** menu:
 | **Show Edges** | ⌘1 | Draws the triangulation wireframe, correctly occluded |
 | **Show Axes** | ⌘2 | X/Y/Z lines, colored red/green/blue in the positive direction |
 | **Show Grid** | ⌘G | A grid on the XY plane, one line per minor tick. **Off by default** |
-| **Show Scale Markers** | | Tick marks with distance labels along the axes |
+| **Show Scale Markers** | | Tick marks along the axes, with their distance labels |
 | **Show Crosshairs** | ⌘3 | Four diagonals meeting at the camera target |
 | **Perspective** | ⌃⌘2 | Toggles perspective/orthographic |
 | **Spin** | ⌃⌘1 | Rotates the camera at 6 RPM. Not saved between sessions |
@@ -104,6 +127,8 @@ All in the **View** menu:
 **Scale markers** thin themselves out as an axis swings toward end-on to the camera, and disappear within 5° of it, so labels never pile up illegibly.
 
 **Stereo** has four modes, chosen with **Stereo mode** in [Preferences ▸ Viewport](Preferences#viewport-tab): **Cross-eyed** (the default; side-by-side panels, the left panel is the right eye), **Wall-eyed** (side by side, eyes not swapped), and **Grayscale** or **Color Anaglyph** (red/cyan, full width). Eye separation is computed from your measured IPD and screen distance, set in [Preferences ▸ Viewport](Preferences#viewport-tab). Reduce **Stereo depth scale** if it's uncomfortable.
+
+Both eyes share the view's own up direction, so the pair stays level and fuses even looking straight down — the Top and Bottom views included.
 
 ---
 
@@ -189,7 +214,7 @@ act on. Only one runs at a time, and clicking the running one puts it away.
 Deselecting, or clearing the viewport, hides them and disarms whatever was
 running, so a gizmo is never left over an empty selection.
 
-Activating a transform tool draws axis handles on the selection, in local (post-transform) space.
+Activating a transform tool draws axis handles at the centre of the selection, aligned with the world axes — and a drag moves the shape along the world axis you grabbed, whatever it is already wrapped in.
 
 | Translate | Rotate | Scale |
 |---|---|---|
@@ -206,7 +231,13 @@ Dragging a handle **edits your source code**.
 | Extrude | One +Z arrow | Modifies or inserts a `linear_extrude(height=…)` wrapper |
 | Extrude Centered | One +Z arrow | The same, with `center=true` |
 
-**The selection moves as you drag.** The shape follows the handle live; a readout at the bottom of the viewport shows the current delta. The source edit and the full re-render happen on **mouse-up**, as one undo step.
+**The selection moves as you drag.** The shape follows the handle live; a readout at the bottom of the viewport shows the current delta. The source edit and a Preview happen on **mouse-up**, as one undo step.
+
+**Rotate and scale pivot about the selection's centre**, as the shape does while you drag. Away from the origin that is written as `translate(c) rotate(a) translate(-c)` (or the same around a `scale()`), since a bare `rotate()` or `scale()` pivots about the origin; a later drag about the same centre updates the middle call rather than adding three more. At the origin a plain `rotate()` or `scale()` is written.
+
+**A released drag stays where you dropped it** until its Preview arrives, rather than snapping back while the model rebuilds. You don't have to wait for it, either: a second drag made in the meantime starts from where the first one left the shape, and both edits land.
+
+On a model slow to preview, untick **Design ▸ Preview After Drag** and a drag edits the code without previewing — see [Rendering ▸ Preview After Drag](Rendering#preview-after-drag).
 
 ### Drags land on round numbers
 
@@ -240,14 +271,16 @@ A nudge is the same source rewrite and the same single undo step as a drag commi
 
 ### How the source is rewritten
 
-Two cases, decided by what sits immediately before the selected node in the source text:
+Two cases, decided by the transforms already wrapped around the selected node:
 
 | What's there | What happens |
 |---|---|
-| A matching wrapper with **all-numeric literal** components — `translate([10, 0, 0])` | The delta is added and all three components are rewritten: `translate([15, 0, 0])` |
-| Anything else — no wrapper, or one containing a variable or expression | A **new** wrapper is inserted immediately before the node |
+| The outermost of them is the tool's own kind — `translate([10, 0, 0]) cube(5)` dragged +5 in X | That wrapper is updated: `translate([15, 0, 0]) cube(5)` |
+| Anything else — no wrapper, or a different kind outermost | A **new** wrapper is added **outside** all of them |
 
-The active tool decides which wrapper type is matched, so a Translate drag never disturbs a `rotate()`.
+The active tool decides which wrapper type is matched, so a Translate drag never disturbs a `rotate()`. A new wrapper goes outside, rather than next to the node, so that the world-aligned handle tells the truth: inside `rotate([0,0,45])`, a `translate()` would move the shape along the *rotated* X.
+
+Only plain transforms (`translate`, `rotate`, `scale`, `mirror`, `resize`, `multmatrix`, `color`) are walked out through. A `for`, an `if`, a `difference()` operand or a module call stops it, so dragging one copy made by a loop moves that copy, not every iteration.
 
 Two consequences worth knowing:
 
@@ -281,6 +314,10 @@ Object color, background and axis color all come from the active color theme —
 A model's own `color()` calls always win over the theme. Selected geometry is tinted green.
 
 Bodies merged by a boolean operation keep each part's original color per-triangle, so a `difference()` between a red and a blue part doesn't collapse to one color.
+
+A face exposed by a `difference()` takes the cutting object's color, or green when the cutter has none, as in OpenSCAD. A `difference()` with no color anywhere is the exception: it is drawn in the theme's object color like anything else uncoloured, following the theme when you change it, with its cut faces a shade darker so a cut still reads as a cut. **Cut faces** in [Preferences ▸ Viewport](Preferences#viewport-tab) switches cut faces to the color of the object that was cut.
+
+In a Preview, a `%` or `#` face lying flat on a solid face tints it evenly, rather than flickering in stripes where the two meet.
 
 
 ---
