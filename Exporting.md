@@ -1,10 +1,22 @@
 # Exporting
 
-**File ▸ Export…** writes the last render's geometry to a file.
+**File ▸ Export…** (⌘E) writes the current model to a file.
 
-If nothing has been rendered yet, Export starts a render and tells you so; export again once it has finished.
+An export is always a [Render](Rendering#preview-and-render) — `$preview` false, `%` objects left out. If what's on screen is a Preview, or nothing has been rendered yet, Export makes a Render first and opens the save dialog once it lands. The viewport then shows the model as it was written.
 
-The dialog opens on the model's own name: the source file's basename, in the source file's directory. An untitled tab has no directory of its own, so its export starts in the folder a `.scad` file was last opened from or saved to (Documents if none). A script can override it by setting [`$export_name`](Language-Special-Variables#export-name-export_name), so a parametric part can name itself after the parameters it was built with.
+The dialog opens on the model's own name: the source file's basename, in the source file's directory. Export the same design again and it starts in the folder that design was last exported to instead, so a separate output folder is chosen once. An untitled tab has no directory of its own, so its export starts in the folder a `.scad` file was last opened from or saved to (Documents if none). A script can override the name by setting [`$export_name`](Language-Special-Variables#export-name-export_name), so a parametric part can name itself after the parameters it was built with.
+
+The format list opens on the format you exported last. Both are remembered between sessions.
+
+### Quick Export
+
+**File ▸ Quick Export…** (**F7**, or its toolbar button) is for exporting the same way again: the save dialog opens set to the last export's format, and the file is written with that format's options from last time, without asking for them. Like Export, it makes a Render first if needed. Before your first export, it is an ordinary Export….
+
+F7 is OpenSCAD's Export as STL key; here it is whatever format you used last.
+
+### Export as Image
+
+**File ▸ Export as Image…** saves the viewport exactly as it is now — Preview or Render, the camera you set up — as a PNG at the viewport's size. **Edit ▸ Copy Viewport Image** (⇧⌘C) puts the same image on the clipboard. Both keep the viewport's background colour; neither is transparent. For an image with its own size and camera, use the [command line](#images).
 
 ---
 
@@ -170,8 +182,9 @@ with nothing to choose:
 | 3MF, AMF, OBJ, PLY, VRML, X3D | What the print is for; separate pieces |
 | OFF, DXF, POV-Ray | *nothing — no dialog appears* |
 
-Your answers become the next export's defaults, so the second export of a
-session opens on what the first one used. Canceling the options cancels the
+Your answers become the next export's defaults, so the second export opens on
+what the first one used — and [Quick Export](#quick-export) uses them without
+asking. Canceling the options cancels the
 export.
 
 ### Multi-material or single-material?
@@ -205,12 +218,12 @@ separate parts, tedious when a tile has two hundred holes.
 
 ## What gets exported
 
-The geometry from the **last render**, exactly as shown in the viewport, minus display-only elements:
+The model as a **Render** shows it — which is why Export makes one first:
 
 | | Exported? |
 |---|---|
 | Normal geometry | yes |
-| `#` highlighted | **yes** — the highlight is display-only |
+| `#` highlighted | **yes** — the highlight is display-only; a Render draws it as an ordinary solid |
 | `%` background | no |
 | `*` disabled | no |
 | `!` show-only | that subtree only, since it restricts the render itself |
@@ -223,8 +236,9 @@ STL and OFF merge everything into one mesh, because neither format can say other
 
 ## Send to Slicer
 
-**Design ▸ Send to Slicer** (**F8**) opens the current render straight in your slicer — no save dialog, no file to find. It's BelfrySCAD's take on OpenSCAD's 3D Print: a printer prints G-code, not models, so the slicer is the step every print goes through, and PrusaSlicer, OrcaSlicer and Bambu Studio already send jobs on to your printer.
+**Design ▸ Send to Slicer** (**F8**) opens the current model straight in your slicer — no save dialog, no file to find. It's BelfrySCAD's take on OpenSCAD's 3D Print: a printer prints G-code, not models, so the slicer is the step every print goes through, and PrusaSlicer, OrcaSlicer and Bambu Studio already send jobs on to your printer.
 
+- Like Export, it makes a Render first if what's on screen is a Preview.
 - The model goes over as **3MF**, with the options your last 3MF export used, so colors and separate parts arrive intact. **PrusaSlicer, OrcaSlicer and Bambu Studio** read a multi-colored 3MF as multi-material, one filament per object, which is why they're listed first. Cura and others import the parts; assign filaments there by hand.
 - The first time, it asks which slicer to use. BelfrySCAD looks for PrusaSlicer, OrcaSlicer, Bambu Studio, UltiMaker Cura, SuperSlicer and Creality's slicers where they normally install; you can also pick **System Default App** (whatever opens `.3mf` files) or any other application. **Design ▸ Choose Slicer…** changes it later.
 - The file is named like an export would be (`$export_name`, else the script's name) and written to a temporary folder the slicer reads from. Save the project from the slicer if you want to keep it.
