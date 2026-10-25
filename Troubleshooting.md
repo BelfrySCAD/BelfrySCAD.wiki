@@ -4,16 +4,16 @@
 
 ## Nothing happens when I edit the code
 
-**There is no live preview.** Press **F6** to render. See [Rendering](Rendering).
+**Nothing re-renders as you type.** Press **F5** to preview, or **F6** for a full render. See [Rendering](Rendering).
 
 ---
 
 ## The viewport is blank
 
-- Nothing rendered yet — press **F6**.
+- Nothing rendered yet — press **F5**. If files never render as they open, **Render a file when it is opened** is off in [Preferences ▸ Render](Preferences#render-tab).
 - The model rendered but is off-screen — press **⇧⌘V** (View All).
 - The model produced no geometry — check the [Console](User-Interface#console), which reports it explicitly.
-- Everything is disabled with `*`, or backgrounded with `%`. Search your source for stray [modifier characters](Language-Modifier-Characters).
+- Everything is disabled with `*`, or backgrounded with `%` — and a Render (**F6**) does not draw `%` objects at all. Search your source for stray [modifier characters](Language-Modifier-Characters).
 - A black viewport on first launch means the OpenGL 3.3 core context failed. Check hardware acceleration, especially on a VM or remote desktop.
 
 ---
@@ -155,6 +155,12 @@ Press **Escape** to cancel a render that's taking too long. It works even when t
 
 ---
 
+## A file hangs BelfrySCAD as soon as it opens
+
+Opening a file renders it, so a script that takes forever, or floods the console with warnings, can make itself hard to open and fix. Untick **Render a file when it is opened** in [Preferences ▸ Render](Preferences#render-tab): files then open without rendering, and you preview with **F5** when you're ready.
+
+---
+
 ## `ERROR: Recursion detected calling module '…'`
 
 A module called itself, directly or through other modules, more than 16,384 levels deep. It is almost always recursion that never reaches its stopping case: check that every path through the module either stops calling itself or moves its argument toward the case that does.
@@ -188,7 +194,7 @@ Paths resolve relative to the `.scad` file, not the working directory.
 
 ## Go to Definition says to render first
 
-It uses the scope table built during evaluation. Press **F6** once; after that it works.
+It uses the scope table built during evaluation. Press **F5** or **F6** once; after that it works.
 
 ---
 
@@ -225,6 +231,28 @@ It shouldn't — only a script that **assigns** `$vpt`/`$vpr`/`$vpd`/`$vpf` move
 
 ---
 
+## BelfrySCAD crashed — is my work lost?
+
+Probably not, if you had rendered since your last edit. Every Preview or Render of a tab with unsaved changes first writes its text to a backup file, `<name>-backup-XXXXXXXX.scad`, and the console logs where (`Saved backup file: …`). There is one per tab, rewritten at each render, and it is deleted when the tab closes normally — so a backup is still there only after a crash or a forced quit, which is when you want one.
+
+They live in a `BelfrySCAD/backups` folder in your per-user data folder: `~/Library/Application Support` on macOS, `~/.local/share` on Linux, `AppData\Local` on Windows.
+
+---
+
+## The window stops responding to input
+
+On macOS and Linux, send the process `SIGUSR1`:
+
+```bash
+kill -USR1 <pid>
+```
+
+BelfrySCAD writes a snapshot of its window state to its terminal output and to `~/.cache/BelfrySCAD/crash.log`: any modal dialog or popup, which widget has the focus, every window and whether it is exposed (actually being drawn), the screens, the last mouse or key event it received, the recent window events, and every thread's Python stack. That is usually what tells a hidden dialog swallowing input apart from a window that has stopped being drawn. Attach it to a bug report.
+
+`crash.log` also records the traceback when BelfrySCAD dies outright, which is worth attaching too.
+
+---
+
 ## Something looks like a real bug
 
 Useful things to include in a report:
@@ -232,6 +260,7 @@ Useful things to include in a report:
 - The output of `belfryscad --info`
 - The smallest `.scad` file that reproduces it
 - The console output
+- For a crash or a hang, `~/.cache/BelfrySCAD/crash.log`
 - For a geometry difference, what real OpenSCAD produces for the same file
 
 [github.com/BelfrySCAD/BelfrySCAD/issues](https://github.com/BelfrySCAD/BelfrySCAD/issues)
