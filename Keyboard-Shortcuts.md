@@ -1,6 +1,18 @@
 # Keyboard Shortcuts
 
-Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ → Alt**.
+Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl**, **⌥ → Alt** and **⌃ → the Windows (Super) key**.
+
+These are the defaults. Almost any command's shortcut can be changed in
+**[Preferences ▸ Keyboard](Preferences#keyboard-tab)**: select a command, press the new key,
+or clear it. The standard ones — New, Open, Close, Save, Save As, Quit, Undo,
+Redo, Cut, Copy, Paste, Select All, Find, Preferences, Minimize and Next /
+Previous Tab — are fixed, and their keys can't be given to another command.
+
+On **Windows and Linux** every menu and menu command also has an Alt-key
+letter, underlined in the menu: Alt+F opens File, and a letter then picks the
+command. Where OpenSCAD has the same command, it uses OpenSCAD's letter. A few
+rarely used Edit commands share a letter; pressing it again moves to the next
+one. macOS has no menu mnemonics.
 
 ---
 
@@ -11,11 +23,12 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | ⌘N | New |
 | ⌘O | Open |
 | ⌘W | Close tab |
-| ⌘S | Save. Renders too, but only with **Design ▸ Automatic Reload and Render** on |
+| ⌘S | Save. Previews too, but only with **Design ▸ Automatic Reload and Preview** on |
 | ⇧⌘S | Save As |
 | ⌥⌘S | Save All |
-| ⌘R | Reload from disk (no render — **F4** does both) |
+| ⌘R | Reload from disk (no preview — **F4** does both) |
 | ⌘E | Export… |
+| **F7** | Quick Export… — the last export's format and options, asking only for the name |
 | ⌘Q | Quit |
 
 ## Edit
@@ -28,8 +41,8 @@ Shown with macOS modifiers. On Windows and Linux, **⌘ → Ctrl** and **⌥ →
 | Tab | Indents the selected lines to the next [indent stop](Code-Editor#indentation). With nothing selected it types spaces to the next stop from the cursor |
 | ⇧Tab | Undent the line or selection, selection or not |
 | ⌥↑ / ⌥↓ | Move the current line, or the selected lines, up or down |
-| ⌘/ | Comment |
-| ⇧⌘/ | Uncomment |
+| ⌘/ | Toggle Comment |
+| ⇧⌘/ | Uncomment (**Edit ▸ Comment**, which only ever adds, has no key) |
 | ⌘F | Find |
 | ⇧⌘F | Find & Replace (Ctrl+H also works on Windows and Linux) |
 | ⌘' | Jump to Next Error |
@@ -60,6 +73,8 @@ Act on the selected shape, with the viewport focused. See [Viewport ▸ Selectio
 | ⌃⌘↑ | Step the selection **outwards** along the call chain, toward top level |
 | ⌃⌘↓ | Step it **inwards**, toward the code that built the geometry |
 
+With nothing selected, the arrow keys (and Home, End, Page Up, Page Down) go to the editor instead and move its cursor.
+
 With the Rotate tool armed, ← turns counter-clockwise and → clockwise as you see it; ↑ and ↓ tip the model away from and toward you.
 
 Holding a modifier while **dragging** a gizmo handle changes its step the same way.
@@ -79,12 +94,13 @@ After **Adjust Value…** from the [right-click menu](Code-Editor#adjust-value).
 
 | Key | Action |
 |---|---|
-| **F4** | Reload and Render — reload the file if it changed on disk, then render |
-| **F6** | Render |
+| **F4** | Reload and Preview — reload the file if it changed on disk, then preview |
+| **F5** | [Preview](Rendering#preview-and-render) — `$preview` is true, `#` and `%` objects are shown |
+| **F6** | [Render](Rendering#preview-and-render) — the model as it exports |
 | **⇧F6** | Debug |
 | **F8** | Send to Slicer |
-| **F7** | Animate |
-| Escape | Cancel an in-progress render |
+| **F9** | Animate |
+| Escape | Cancel an in-progress preview or render |
 
 ## View
 
@@ -112,13 +128,15 @@ All View shortcuts are **application-wide** — they act on whichever viewport h
 
 | Key | Action |
 |---|---|
-| **F5** | Continue / Pause |
+| **F12** | Continue / Pause |
 | **F10** | Step Over |
 | **F11** | Step Into |
 | **⌘F11** | Step to Child |
 | **⇧F11** | Step Out |
-| ⌃⇧F5 | Restart |
-| ⇧F5 | Stop |
+| ⌃⇧F12 | Restart |
+| ⇧F12 | Stop |
+
+Continue was F5 before BelfrySCAD 1.86, when F5 became Preview, as in OpenSCAD.
 
 ## Window
 
