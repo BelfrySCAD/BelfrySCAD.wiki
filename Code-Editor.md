@@ -115,12 +115,20 @@ Both follow the light/dark theme, and are deliberately kept at the same low cont
 |---|---|
 | Tab | With lines selected, indent them to the next indent stop. With nothing selected, insert spaces up to the next stop **from the cursor's column** — it types, it does not move the line |
 | ⇧Tab | Undent the line or selection to the previous indent stop, selection or not |
-| Return | Auto-indent, adding one level if the line leaves any bracket unclosed |
+| Return | Keeps the line's indent exactly as written, adding one level if the line leaves any bracket unclosed |
 | Backspace in leading whitespace | Back to the previous indent stop |
 | `}` `]` `)` on a blank line | Lines up with the line that opened its block. With nothing for it to close, back to the previous indent stop |
 | Down arrow on the last line | Appends a new empty line and moves to it |
 
 Indent size is a preference and applies to every open tab immediately.
+
+Tab and ⇧Tab are **Edit ▸ Indent** and **Edit ▸ Undent**'s keys, and the editor follows those bindings. Move Indent to another key in [Preferences ▸ Keyboard](Preferences#keyboard-tab) and Tab only types; move Undent and ⇧Tab does nothing; give Tab or ⇧Tab to another command and it runs that command in the editor too.
+
+### Indent with tabs
+
+Indentation is measured in **columns**, with a tab reaching the next indent stop, so a file indented with tabs and one indented with spaces behave the same. Turn on **Indent with tabs** in [Preferences ▸ Editor](Preferences#editor-tab) and Tab, Indent, Return and templates write a tab character per level, and a Tab typed mid-line is a real tab, so aligned trailing comments stay aligned as the code before them grows.
+
+In either mode, an existing indent is kept as written: Return copies it, and Indent and Undent rewrite only the lines they change. Backspace takes a whole level only from a run of spaces; a tab goes one at a time.
 
 ### Everything moves to a stop, not by a fixed amount
 
@@ -157,6 +165,32 @@ Brackets inside strings and comments do not count.
 
 ---
 
+## Auto-closing brackets and quotes
+
+Off by default. Turn on **Typing a bracket or quote adds its closer** in [Preferences ▸ Editor](Preferences#editor-tab) and it behaves as VS Code does:
+
+- `(`, `[`, `{` and `"` add their closer only before whitespace, the end of the line or another closer — never inside a comment or a string, and a quote never right after a word.
+- Typing the closer it added steps over it. A closer you typed yourself is never swallowed.
+- Backspace between a pair it added deletes both.
+- Return between brackets puts the closer on its own line, with an indented line between.
+- An opener typed over a selection wraps the selection in the pair.
+
+---
+
+## Commenting
+
+| | |
+|---|---|
+| **Edit ▸ Toggle Comment** (⌘/) | Removes the comments if every line is already commented, otherwise comments them all |
+| **Edit ▸ Comment** (no key) | Only ever adds |
+| **Edit ▸ Uncomment** (⇧⌘/) | Only ever removes |
+
+These follow VS Code's rules. Commenting puts `// ` at the selection's smallest indent, so the comment markers line up. Uncommenting removes one `//`, and the space after it, from each line — `//// x` becomes `// x`. Blank lines are left alone unless every line is blank, and a selection that ends at the very start of a line does not include that line. The edited lines stay selected, so you can toggle again.
+
+Two preferences on the [Editor tab](Preferences#editor-tab), both on by default, adjust it: **Comment adds a space after //** and **Comment leaves blank lines alone**.
+
+---
+
 ## Down arrow at the end of the file
 
 By default the cursor stops at the last line, as it does in other editors.
@@ -178,7 +212,7 @@ Enter or Tab accepts, Escape dismisses. Tab only indents while the popup is clos
 
 ### Argument hints
 
-Typing `(` after a module or function name shows its argument list in a tooltip, such as `cube(size=1, center=false)`; `)` hides it. Built-ins (including `profile_time`) have their signatures written in; for your own modules and functions, and those reached through `include`/`use`, the declaration is read from its file, so you see exactly what the author wrote, defaults included. Those need a successful render first, as completion does. An unknown name shows nothing.
+Typing `(` after a module or function name shows its argument list under the `(`, such as `cube(size=1, center=false)`. It stays up while you type the arguments, and goes when the cursor leaves the call — past its `)` or before its `(` — or on Escape, or when the editor loses focus. Built-ins (including `profile_time`) have their signatures written in; for your own modules and functions, and those reached through `include`/`use`, the declaration is read from its file, so you see exactly what the author wrote, defaults included. Those need a successful render first, as completion does. An unknown name shows nothing.
 
 ---
 
@@ -200,10 +234,14 @@ This requires a successful render first, since it uses the scope table built dur
 
 The editor's context menu adapts to what is under the cursor.
 
+### On an `include` or `use` line
+
+- **Open "file"** — first in the menu, opens the included file in a tab. See [Opening an included file](#opening-an-included-file).
+
 ### Always
 
 - **Use Library…** — opens the [library picker](Libraries#using-an-installed-library) to insert an `include`/`use` line. Not offered on a read-only library file, which there is nothing to insert into.
-- **Insert Template…** — a list of named snippets to insert at the cursor. See [Templates](#templates). Not offered on a read-only file.
+- **Insert Template…** — a list of named snippets, opened where you clicked, and inserted there (or in place of the selection, if you clicked inside it). See [Templates](#templates). Not offered on a read-only file.
 - **Go to Definition of 'name'** (for any identifier, including `$`-prefixed ones). For a built-in such as `cube` or `$fn`, which has no definition to jump to, this is **OpenSCAD Manual for module 'cube'…** instead, opening that entry of the OpenSCAD manual in your browser.
 - **Edit Parameter 'name'…** — when the name is a [Customizer](Customizer) parameter, opens its definition for editing.
 
@@ -257,22 +295,27 @@ On a read-only file a grayed **Read Only Buffer** line marks where the editing i
 
 - **Reflow Comment…** — rewraps a comment block to a column you are asked for, repeating each line's own prefix. See [Reflowing a comment](#reflowing-a-comment) below.
 
-### On a numeric literal
+### On a literal
 
-- **View as…** — List, VNF, Grid, Path, Region
-- **Edit as…** — Path, Grid, Matrix, Affine, VNF, Region
+- **View as…** — Object, List, VNF, VNF Tile, Grid, Heightfield, Path, Region
+- **Edit as…** — Object, Path, Grid, Heightfield, Matrix, Affine Transform, VNF, VNF Tile, Region, Turtle Path, 3D Turtle Path
 
-These are **lexical** — they read the literal straight out of the source text, so they work with no render and no debug session. Each shape is matched independently, so clicking inside a grid row offers both *Edit as Path* (the row) and *Edit as Grid* (the whole structure).
+These are **lexical** — they read the literal straight out of the source text, so they work with no render and no debug session. Each shape is matched independently, so clicking inside a grid row offers both *Edit as Path* (the row) and *Edit as Grid* (the whole structure). Comments inside a literal, such as a commented-out point or turtle command, are ignored when reading it — but Save rewrites the whole literal, so they are not kept.
 
-An **Edit as…** dialog edits a copy with a live 3D preview; **Save** writes back to that exact span and triggers a render, **Cancel** discards. While it is open the source is locked read-only so the span can't move underneath it. See [Data Viewers](Data-Viewers).
+An **Edit as…** dialog edits a copy with a live 3D preview; **Save** writes back to that exact span and previews, **Cancel** discards. While it is open the source is locked read-only so the span can't move underneath it. See [Data Viewers](Data-Viewers).
 
-### On a half-typed assignment
+### Creating a shape
 
-- **Add data literal ▸ Object / Path / Region / Grid / Heightfield / Matrix / Affine Transform / VNF** — opens that editor on an empty starter value and writes the result in.
+- **New ▸ Object / 2D Path / 3D Path / Region / Turtle Path / 3D Turtle Path / Grid / Heightfield / Matrix / Affine Transform / VNF / VNF Tile** — opens that editor on a new value and writes the result in. Offered on every file you can edit.
 
-Offered when the line under the cursor is an assignment with **no value yet** — `foo =`, with or without the `;`. That is the one case *View as…* and *Edit as…* can never cover, since neither finds anything when there is nothing there: `foo =` is a syntax error, so there is no AST to ask, and the match is made on the text of the line the parser rejects.
+Draw the path or type the matrix in the dialog rather than working out the literal's punctuation by hand. A 2D path, a 3D path or a region starts **empty**: right-click off the path and choose **Add Vertex** to add a point where you clicked. The other shapes start from the smallest value of their kind.
 
-Draw the path or type the matrix in the dialog rather than working out the literal's punctuation by hand. Save replaces the **whole line**, so the indent, the `=` spacing and the terminating `;` come out consistent however the half-typed line was left — one undo step, and a render.
+Where the result goes depends on the line you right-clicked:
+
+- On an assignment with **no value yet** — `foo =`, with or without the `;` — Save replaces the **whole line**, so the indent, the `=` spacing and the terminating `;` come out consistent however the half-typed line was left. (`foo =` is a syntax error, so this works from the text of the line, not from a render.)
+- Anywhere else, the value is inserted where you clicked.
+
+Either way it is one undo step, and a preview.
 
 ### While the debugger is paused
 
@@ -349,9 +392,17 @@ would report syntax errors in the lines you have not finished writing.
 
 ## Templates
 
-**Edit ▸ Insert Template…** (Alt+Insert, or the right-click menu) lists named snippets and inserts the one you pick at the cursor. **Edit ▸ Manage Templates…** adds, edits and deletes them.
+**Edit ▸ Insert Template…** (Alt+Insert) lists named snippets and inserts the one you pick at the cursor. From the right-click menu, the list opens where you clicked and the template goes in there — or replaces the selection, if you clicked inside it — wherever the cursor happened to be. **Edit ▸ Manage Templates…** adds, edits and deletes them.
 
 The format and folder are OpenSCAD's, so templates written for either work in both: one JSON file per template, `{"key": "for", "content": "for (i = [^~^ : ]) {\n\t\n}"}`, where `key` is the name listed, `^~^` is where the cursor is left, and a tab is one indent level. Yours live in OpenSCAD's user folder (`~/Library/Application Support/OpenSCAD/templates` on macOS, `%LOCALAPPDATA%\OpenSCAD\templates` on Windows, `~/.config/OpenSCAD/templates` on Linux). A few built-ins ship with the app; editing one saves your own copy under the same name, which replaces it.
+
+---
+
+## Opening an included file
+
+**⌘-click** (Ctrl-click on Windows and Linux) on an `include <…>` or `use <…>` statement opens that file in a tab, as OpenSCAD's Ctrl-click does. Right-clicking one puts **Open "file"** first in the menu.
+
+The file is found the way a render finds it: beside the current file first, then in the [library folder](Libraries). A file from the library folder opens read-only, as Go to Definition's do. If the file can't be found, the status bar says so.
 
 ---
 
@@ -383,9 +434,27 @@ The parser is strict: a file either parses completely or not at all. While the s
 
 ---
 
+## Crash backups
+
+As in OpenSCAD, rendering a tab that has **unsaved edits** first writes its text to a backup file named `<name>-backup-XXXXXXXX.scad` (`unsaved-backup-…` for a tab never saved), and the Console says where: `Saved backup file: …`. There is one per tab, rewritten at each render and deleted when the tab or window closes — so a backup only outlives a crash.
+
+| Platform | Backup folder |
+|---|---|
+| macOS | `~/Library/Application Support/BelfrySCAD/backups` |
+| Windows | `BelfrySCAD\backups` under `%LOCALAPPDATA%` |
+| Linux | `~/.local/share/BelfrySCAD/backups` |
+
+---
+
 ## Syntax highlighting
 
 Keywords, types, numbers, strings and comments are colored. Multi-line `/* */` comments highlight correctly across lines.
+
+---
+
+## Selection
+
+The selection keeps its full color when the editor loses focus — while a right-click menu, the Find bar or a dialog is open — so it doesn't seem to vanish just as you act on it.
 
 ---
 
