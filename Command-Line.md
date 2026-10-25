@@ -10,7 +10,11 @@ With **no `-o`**, BelfrySCAD opens its window. Any files given open as tabs.
 belfryscad
 belfryscad model.scad
 belfryscad a.scad b.scad c.scad
+belfryscad --render model.scad
 ```
+
+Add `--preview` or `--render` to preview or render the file once it is open —
+see [below](#preview-or-render-from-another-program).
 
 With **`-o`**, it renders headlessly and exits — no window, no GUI. Options marked *(export only)* below have no effect without `-o`.
 
@@ -34,6 +38,42 @@ belfryscad -o part.stl model.scad
 belfryscad -o part.stl --export-format asciistl model.scad
 belfryscad -o part.3mf model.scad
 ```
+
+---
+
+## Preview or Render
+
+| Option | |
+|---|---|
+| `--preview` | For `.png` output, the default: `$preview` is true and `#` and `%` objects are shown, as in the GUI's [Preview](Rendering#preview-and-render) |
+| `--preview=throwntogether` | The same, with the backs of faces painted magenta, like `--view backfaces` |
+| `--render` | For `.png` output: `$preview` is false and the image shows the model as it exports |
+
+**Mesh and 2D exports are always a Render**, whichever you give, as in OpenSCAD.
+A value attaches only with `=`, so in `--render part.scad` the `part.scad` is
+still the input file.
+
+```bash
+belfryscad -o preview.png model.scad            # a Preview
+belfryscad -o final.png --render model.scad     # a Render
+```
+
+### Preview or Render from another program
+
+Without `-o`, `--preview FILE` and `--render FILE` open the file in the window
+and then preview or render it — whatever **Preferences ▸ Render ▸ Render a file
+when it is opened** says. This is for an external editor: save, then run
+`belfryscad --render FILE` to see the result.
+
+If BelfrySCAD is already running, the file goes to that window instead of a
+new one (unless **Preferences ▸ Editor ▸ Opening files** is off). A file it already has
+open is switched to and reloaded from disk first. Saving the file would also
+wake [Automatic Reload and Preview](Rendering#automatic-reload-and-preview);
+that Preview is dropped, so it can't land after, and replace, the Render you
+asked for.
+
+A BelfrySCAD 1.86.1 or older that is already running doesn't understand the
+request, and may report an error opening a file named `--render`.
 
 ---
 
@@ -76,7 +116,8 @@ Frames are named `{stem}{00000…N-1}{ext}` — `frame00000.png`, `frame00001.pn
 
 ## Image output
 
-Used when `-o`'s extension is `.png`.
+Used when `-o`'s extension is `.png`. The image is a Preview unless you give
+`--render` — see [above](#preview-or-render).
 
 | Option | Default | |
 |---|---|---|
@@ -254,10 +295,9 @@ terminal or a log. It needs a provider already configured in
 
 | Option | |
 |---|---|
-| `--render` | No effect. BelfrySCAD has no preview mode; headless export always fully renders |
 | `--backend NAME` | Must be `Manifold`. There is no CGAL backend |
 
-Both exist so OpenSCAD command lines run unmodified.
+It exists so OpenSCAD command lines run unmodified.
 
 ---
 
