@@ -4,7 +4,7 @@
 
 The dialog is **non-modal** and has no OK/Cancel — only **Close**. Every control saves and applies **immediately**, to every open tab and viewport, so you can leave it open and adjust things while looking at the result.
 
-It has four tabs: **Viewport** (selected when it opens), **Editor**, **Render** and **AI**.
+It has five tabs: **Viewport** (selected when it opens), **Editor**, **Render**, **AI** and **Keyboard**.
 
 ---
 
@@ -17,14 +17,18 @@ It has four tabs: **Viewport** (selected when it opens), **Editor**, **Render** 
 | Font family | `Menlo` | Any monospaced font |
 | Font size | `13` | Also ⌘+ / ⌘− in the editor |
 | Indent size | `4` | Applies to Tab, auto-indent and indent guides |
-| Show column guides | on | The faint vertical lines |
-| Column guide column(s) | `80` | One column, or several separated by commas — `67, 100` draws both |
+| Indent with tabs | off | On, Tab, Indent, Return and templates write a tab character per level, shown as wide as the indent size. Existing indents are kept as written either way. See [Code Editor](Code-Editor#indent-with-tabs) |
 | Down arrow at the last line adds a new line | off | Off stops at the end of the file, as other editors do. ⇧Down stops there either way |
 | Highlight the current line | on | |
+| Comment adds a space after // | on | Uncomment then takes that space off too. See [Code Editor](Code-Editor#commenting) |
+| Comment leaves blank lines alone | on | |
+| Typing a bracket or quote adds its closer | off | See [Code Editor](Code-Editor#auto-closing-brackets-and-quotes) |
 | A file opened from the desktop goes to the running BelfrySCAD as a new tab | on | Off gives each file its own window. Read once at launch |
 | Check for a new release when BelfrySCAD starts | on | **Help ▸ Check for Updates…** works either way |
 | Show the Welcome window when BelfrySCAD starts without a file | on | **Help ▸ Welcome Screen…** reopens it |
+| Reopen the files that were open when BelfrySCAD last quit | off | Only when BelfrySCAD starts without a file to open. The tabs come back in their order with the current one in front, and the Welcome window is not shown. Only the current tab renders (if **Render a file when it is opened** is on). Untitled tabs, and files that have since gone, are skipped. With several windows, the last one closed wins |
 | Coverage overlay also tints covered spans green | on | Off marks only what never ran (red). See [Testing and Coverage](Testing-and-Coverage#the-coverage-overlay) |
+| Column guide: Show at column | on, `80` | One column, or several separated by commas — `67, 100` draws both |
 
 Word Wrap lives in the **Edit** menu, not here — it's a per-window toggle.
 
@@ -42,6 +46,7 @@ Export options are not here either: they are asked when you export, for the form
 | Stereo depth scale | `0.75` | Comfort trim |
 | Color theme | `Cornfield` | See below |
 | Faces cut by `difference()` keep the color of the object they were cut from | off | Off paints a cut face with the *cutting* object's color, or green when it has none, as OpenSCAD does. Toggling it re-renders the current design |
+| Orientation | Orientation cube and reference axes | Or just the **Orientation cube** (top-right corner; click a face to look from that side), or just the **Reference axes, as in OpenSCAD** (lower-left corner) |
 
 The stereo settings only matter with **View ▸ Stereo** enabled. Eye separation is computed from your actual physical measurements and your monitor's DPI, rather than a fixed percentage — so the depth reads correctly at your real seating position.
 
@@ -53,7 +58,7 @@ The stereo settings only matter with **View ▸ Stereo** enabled. Eye separation
 
 | Setting | Default | |
 |---|---|---|
-| Render a file when it is opened | on | Off opens a file without rendering it, so a file that hangs the renderer, or floods the Console, can still be opened and fixed. Press **F6** to render |
+| Render a file when it is opened | on | Off opens a file without rendering it, so a file that hangs the renderer, or floods the Console, can still be opened and fixed. Press **F5** to preview or **F6** to render. `belfryscad --render FILE` or `--preview FILE` renders the file it opens whatever this says — see [Command Line](Command-Line) |
 | Stop rendering after | Never | Stop a render once it has produced this many warnings; nothing is drawn for a render stopped this way |
 
 ---
@@ -121,12 +126,31 @@ Everything is stored per service, so several can be configured at once and switc
 
 ---
 
+## Keyboard tab
+
+Every command and its shortcut: everything in the menus (listed by menu path, such as `Edit > Toggle Comment`), the toolbar's Debug and Animate, and the debugger's keys. A search box filters by command or by key.
+
+- **Double-click a row** (or select it and press Return), then press the new key in the Shortcut cell. The first key you press is the shortcut. **Delete** or **Backspace** removes it; **Escape**, or a click elsewhere, leaves it as it was.
+- Tab and ⇧Tab can be entered as keys, so Indent can be given Tab back after you move it.
+- If another command already has that key, you are asked before it moves. The other command is left with no shortcut; restoring the first command's default later gives the second its own default back, if that is free.
+- **Restore Default** puts the selected command back; **Restore All Defaults** puts back every one. Changed rows are shown in bold, with the default in the tooltip.
+- **Standard shortcuts are fixed**: New, Open, Close, Save, Save As, Quit, Undo, Redo, Cut, Copy, Paste, Select All, Find, Preferences, Minimize, and next/previous tab are grayed out. They can't be changed, and their keys can't be given to another command.
+
+Changes apply at once to every open window, like the rest of Preferences, and tooltips that name a key follow it.
+
+**Tab and ⇧Tab in the editor follow Edit ▸ Indent and Undent.** While those are still their keys, Tab and ⇧Tab behave as described in [Code Editor](Code-Editor#indentation). Give Indent another key and Tab only types; give Undent another key and ⇧Tab does nothing. Give Tab or ⇧Tab to some other command and it runs that command in the editor too.
+
+---
+
 ## What else persists
 
 Saved automatically, without a preferences entry:
 
 - Window geometry, dock positions, floating state, and which panes are visible
 - Word Wrap
+- **Design ▸ Automatic Reload and Preview** and **Design ▸ Preview After Drag**
+- The files open at the last quit, for **Reopen the files that were open when BelfrySCAD last quit** — recorded at every quit, so turning the option on picks up the session just ended
+- The folder each design was last exported to, and the last export format
 - Perspective / orthographic
 - Stereo on/off
 - Recent Files (stale entries pruned automatically)
