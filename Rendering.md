@@ -2,7 +2,31 @@
 
 **There is no live preview.** Nothing recomputes as you type. The viewport keeps showing the last render until you ask for a new one.
 
-This is deliberate. Every render is a full CSG evaluation through Manifold, so there is exactly one code path and one result — what you see is what you export.
+This is deliberate. Every render is a full CSG evaluation through Manifold — there is no quick approximate pass — so the geometry you see is the geometry you export.
+
+---
+
+## Preview and Render
+
+As in OpenSCAD, there are two modes, **Preview** (**F5**) and **Render** (**F6**). Both do the full CSG; they differ in `$preview` and in how the [modifier characters](Language-Modifier-Characters) are drawn:
+
+| | Preview (F5) | Render (F6) |
+|---|---|---|
+| `$preview` | `true` | `false` |
+| `#` highlighted | drawn see-through in red | an ordinary solid; a `#` operand's highlighted copy is gone |
+| `%` background | drawn as a translucent grey ghost | not drawn |
+
+**Render shows the model as it exports.** Preview is the working view: every
+automatic trigger below is a Preview, and only **Design ▸ Render** (F6, or the
+toolbar's Render button) makes a Render. The toolbar's two buttons look alike;
+Preview's cube is dotted, Render's is solid with one face shaded.
+
+**Export, Quick Export and Send to Slicer** need a Render, so when what is on
+screen is a Preview (or nothing has been rendered yet) they make one first and
+carry on once it lands. See [Exporting](Exporting).
+
+Scripts can branch on it, as in OpenSCAD — `if ($preview)` for cheap
+placeholders while you work, full detail in the file.
 
 ---
 
@@ -10,19 +34,21 @@ This is deliberate. Every render is a full CSG evaluation through Manifold, so t
 
 | Trigger | |
 |---|---|
-| **Design ▸ Render**, or **F6** | The main one |
-| **Design ▸ Reload and Render**, or **F4** | Reloads the file first if it changed on disk — see [below](#reload-and-render) |
-| **Saving a file** | Only with **Design ▸ Automatic Reload and Render** on. A plain ⌘S writes the file and renders nothing |
-| **Opening a file** | Renders once the tab is created, unless **Preferences ▸ Render ▸ Render a file when it is opened** is off — so a file that hangs the renderer can still be opened and fixed |
-| **A gizmo drag committing** | On mouse-up, after the source is rewritten |
-| **An arrow-key nudge** | The same rewrite and the same single undo step, with no gizmo armed |
+| **Design ▸ Preview**, or **F5** | The main one |
+| **Design ▸ Render**, or **F6** | The only trigger that makes a Render |
+| **Design ▸ Reload and Preview**, or **F4** | Reloads the file first if it changed on disk — see [below](#reload-and-preview) |
+| **Saving a file** | Only with **Design ▸ Automatic Reload and Preview** on. A plain ⌘S writes the file and renders nothing |
+| **Opening a file** | Previews once the tab is created, unless **Preferences ▸ Render ▸ Render a file when it is opened** is off — so a file that hangs the renderer can still be opened and fixed |
+| **`belfryscad --preview FILE`** or **`--render FILE`** | Opens the file and previews or renders it, whatever that preference says — see [Command Line](Command-Line#preview-or-render-from-another-program) |
+| **A gizmo drag committing** | On mouse-up, after the source is rewritten — unless **Design ▸ Preview After Drag** is off (see [below](#preview-after-drag)) |
+| **An arrow-key nudge** | The same rewrite and the same single undo step, with no gizmo armed; also skipped with **Preview After Drag** off |
 | **Stepping a value with [Adjust Value…](Code-Editor#adjust-value)** | Debounced — an arrow key repeats faster than any real model renders, so it waits until you stop |
 | **Saving an "Edit as…" literal** | The Save button in a [data-viewer editor](Data-Viewers) |
 | **Customizer edits settling** | Two seconds after you stop changing fields, with the pane's **Automatic update** box ticked |
 | **An animation frame advancing** | Each frame during playback |
 | **Accepting an AI proposal** | Same path as any other source edit |
 | **The AI's `render` tool** | For a script it hasn't changed itself — see [AI Chat](AI-Chat) |
-| **A watched file changing on disk** | Only with **Design ▸ Automatic Reload and Render** on |
+| **A watched file changing on disk** | Only with **Design ▸ Automatic Reload and Preview** on |
 | **Toggling Preferences ▸ Viewport ▸ Cut faces** | The rule is baked into the geometry, so the current design re-renders to show it |
 
 **Design ▸ Render with Profiling** is separate and explicitly opt-in — see below.
@@ -31,6 +57,16 @@ This is deliberate. Every render is a full CSG evaluation through Manifold, so t
 includes **Reformat Selection** and **Reflow Comment…**, which rewrite the
 text but only move whitespace and comment text — see
 [Code Editor](Code-Editor#selection).
+
+### Preview After Drag
+
+**Design ▸ Preview After Drag** is on by default, and remembered. Turn it off
+for a model slow enough that waiting after every drag gets in the way: a
+gizmo drag or an arrow-key nudge then edits the code without previewing, the
+moved part stays where you put it on screen, and the status bar reminds you
+to press **F5**. You can keep dragging the same part without a preview in
+between. **Undo and Redo still preview**, so the view never shows a part where
+the code no longer puts it.
 
 ## When the viewport empties
 
@@ -52,6 +88,12 @@ point into geometry that is gone.
 
 The **current editor buffer**, not the file on disk. Unsaved edits render. Relative `include`/`use` paths resolve as though from the real file's directory, so a work-in-progress file that includes a sibling still works.
 
+Rendering a buffer with unsaved edits also writes it to a backup file,
+`<name>-backup-XXXXXXXX.scad`, in a `backups` folder in BelfrySCAD's per-user
+data folder, and the console logs where — as OpenSCAD does. There is one per
+tab, rewritten at each render and deleted when the tab closes, so one is left
+behind only by a crash.
+
 ---
 
 ## While it runs
@@ -59,7 +101,7 @@ The **current editor buffer**, not the file on disk. Unsaved edits render. Relat
 Parsing and evaluation run on a background thread, so the UI never freezes.
 
 - An overlay in the viewport shows elapsed seconds with cycling dots.
-- The cursor becomes a wait cursor.
+- The cursor becomes a wait cursor (except during [animation](Animation) playback).
 - **Escape cancels**, as does the overlay's close box. The console logs `Render canceled.` It stops the script wherever it is, including one that loops without printing anything. The one thing it cannot interrupt is a single CSG operation already under way, such as one large `minkowski()`; the render stops as soon as that finishes.
 - Starting a new render supersedes an in-flight one.
 - **Preferences ▸ Render ▸ Stop rendering after N warnings** (default *Never*) stops a render once it has produced that many warnings; a render stopped this way draws nothing.
@@ -146,7 +188,7 @@ Double-click any row to jump to that call site; right-click also offers the decl
 
 Profiling adds overhead, so the absolute numbers are inflated; compare call sites against each other, not against an unprofiled render's total.
 
-Ordinary F6 renders are never instrumented.
+Profiling makes a Render. Ordinary Previews and Renders are never instrumented.
 
 To time one block without the full profiler, wrap it in [`profile_time()`](Language-Extensions#profile_time): each time it runs, the console prints a `PROFILE` line with how long it took — for a block of geometry, split into script time and geometry time.
 
@@ -182,17 +224,17 @@ The AST is the single source of truth — not the rendered mesh, not the editor 
 
 ---
 
-## Automatic Reload and Render
+## Automatic Reload and Preview
 
-**Design ▸ Automatic Reload and Render** watches your open, saved files and
+**Design ▸ Automatic Reload and Preview** watches your open, saved files and
 picks up changes made outside BelfrySCAD — editing in another editor, or a
-script that regenerates the file. The tab reloads and re-renders on its own.
+script that regenerates the file. The tab reloads and previews on its own.
 
 It also watches every file those tabs `use` or `include` (and the files *they*
 use or include, and any `import()`ed with a literal filename), so editing a
-library re-renders the model that relies on it. Only the current tab
-re-renders, and only if it reaches the changed file. A library rewritten
-file by file renders once, after the last change.
+library re-previews the model that relies on it. Only the current tab
+previews, and only if it reaches the changed file. A library rewritten
+file by file previews once, after the last change.
 The setting persists between sessions.
 
 Those files are found from the text **in the editor**, not the saved file, so
@@ -216,17 +258,17 @@ existing is dropped by the OS and never re-armed on its own.
 
 ---
 
-## Reload and Render
+## Reload and Preview
 
-**Design ▸ Reload and Render** (**F4**, OpenSCAD's Reload and Preview key)
-is for working with Automatic Reload off:
+**Design ▸ Reload and Preview** (**F4**, as in OpenSCAD) is for working with
+Automatic Reload off:
 
 - If the file changed on disk since BelfrySCAD last read or saved it, the tab
   reloads first. With unsaved edits it asks before replacing them, and
-  canceling renders nothing.
-- Then it renders — even when nothing reloaded, since what changed may be a
+  canceling previews nothing.
+- Then it previews — even when nothing reloaded, since what changed may be a
   file the model uses or includes. Those are always read fresh when they
   change, by any render.
 
-**F6** alone renders the editor's text and never reads the file from disk,
-as in OpenSCAD. **File ▸ Reload** (⌘R) reloads without rendering.
+**F5** and **F6** alone use the editor's text and never read the file from
+disk, as in OpenSCAD. **File ▸ Reload** (⌘R) reloads without rendering.
