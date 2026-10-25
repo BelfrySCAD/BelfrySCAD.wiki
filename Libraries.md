@@ -58,6 +58,15 @@ Files the entry point already brings in are deliberately absent — including th
 
 Files are listed by name; the exact statement being inserted is shown under the list.
 
+### Libraries you installed yourself
+
+A folder in the library directory that the catalog doesn't know — a library you cloned or unzipped there by hand — is offered too, after the catalog's libraries:
+
+- Every `.scad` file in it is listed, top-level files first. Hidden folders and `tests`, `examples`, `docs` and `tutorials` folders are skipped.
+- A top-level `NAME.scad`, `std.scad` or `main.scad` (where `NAME` is the folder's name) is taken as the entry point and listed first.
+- Each file is described by its opening `//` comment.
+- Every file is inserted as `include <NAME/file.scad>`. Nothing says which a hand-installed library wants, and `include` works for module and function libraries alike — and, unlike `use`, keeps their variables. Change it to `use` if that is what the library's documentation says.
+
 ---
 
 ## `include` vs `use`
@@ -88,7 +97,7 @@ Use `use <>` for your own helper files, so their example geometry doesn't render
 
 ## Read-only library files
 
-A file opened from the library directory — via **Use Library**, **Go to Definition**, or File ▸ Open — is marked **read-only**, and its tab shows `(ro)`.
+A file opened from the library directory — via **Go to Definition**, ⌘-clicking an `include`/`use` line, or File ▸ Open — is marked **read-only**, and its tab shows `(ro)`.
 
 This stops **Go to Definition** into BOSL2 from turning into an accidental edit of BOSL2. If you genuinely are developing the library, untick **Edit ▸ Read Only** for that tab.
 
