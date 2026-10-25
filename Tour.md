@@ -73,7 +73,7 @@ No guessing about which module costs you the wait.
 
 Right-click a list, path, matrix, grid, VNF or region in the editor and open it in a viewer built for that shape. Most of them are **editors**, not just viewers — drag a point, change a coordinate, hit Save, and the literal is rewritten in your source.
 
-A 2D path, with every point draggable and a Bezier toggle:
+A 2D path, with every point draggable and a mode menu for Bezier and NURBS paths:
 
 ![The path editor](images/path-editor.png)
 
@@ -95,7 +95,7 @@ A VNF, rendered as a solid alongside its vertex and face tables:
 
 ## Parameters without editing code
 
-Annotate variables the way you already do for the OpenSCAD Customizer and get a live form — sliders, dropdowns, checkboxes, grouped into tabs. Stop typing for two seconds and it re-renders. Save named presets, and load them from the command line with `-p` / `-P`.
+Annotate variables the way you already do for the OpenSCAD Customizer and get a live form — sliders, dropdowns, checkboxes, grouped into tabs. Stop typing for two seconds and it previews again. Save named presets, and load them from the command line with `-p` / `-P`.
 
 ![The Customizer](images/customizer.png)
 
@@ -109,7 +109,7 @@ A catalog of 27 OpenSCAD libraries — BOSL2, NopSCADlib, dotSCAD, BOLTS and the
 
 ![The Library Manager](images/library-manager.png)
 
-Design ▸ Use Library then lists every file each installed library offers, with a description of what it is for, and inserts the `include` or `use` statement for you.
+Design ▸ Use Library then lists every file each installed library offers — including libraries you put in the library folder yourself — with a description of what it is for, and inserts the `include` or `use` statement for you.
 
 → **[Libraries](Libraries)**
 
@@ -136,7 +136,7 @@ Oh, by the way — that Dalek above? It was created by Claude.
 - **Your libraries** — BOSL2, NopSCADlib, dotSCAD and friends run unmodified
 - **A compatible command line** — `-o`, `-D`, `-p`/`-P`, `-d`/`-m`, `--animate`, `--summary`, PNG export, STL/OBJ/3MF
 
-One deliberate difference: **there is no preview mode.** F6 renders, ⇧F6 debugs, and F5 is Continue in the debugger rather than OpenSCAD's preview. Every render is a full evaluation through Manifold, so there is one code path and one result — what you see in the viewport is what you export. Nothing recomputes as you type.
+The keys are OpenSCAD's: **F5** previews and **F6** renders, and ⇧F6 debugs. Both modes are a full evaluation through Manifold — Preview sets `$preview` to true and shows `#` and `%` objects, Render shows exactly what an export writes, and Export makes a Render first when the screen shows a Preview. Nothing recomputes as you type.
 
 → **[Language Reference](Language-Reference)** · **[Command Line](Command-Line)**
 

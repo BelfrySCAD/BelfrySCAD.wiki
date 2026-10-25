@@ -2,7 +2,7 @@
 
 This walks through building a small parametric part and using the features that make BelfrySCAD different from a plain text editor plus OpenSCAD.
 
-If you already know OpenSCAD, the one thing to internalize is: **there is no preview mode.** Nothing renders until you press **F6**. See [Rendering](Rendering).
+If you already know OpenSCAD, the keys are the ones you know: **F5** previews and **F6** renders. Both are full renders through the geometry kernel — Preview just sets `$preview` to true and shows `#` and `%` objects, while Render shows the model as it will export. Nothing renders as you type; a preview happens when you press F5, open a file, save with **Design ▸ Automatic Reload and Preview** on, or use the Customizer. See [Rendering](Rendering).
 
 ---
 
@@ -14,7 +14,7 @@ Launch the app. You get one blank untitled tab. Type:
 cube(20, center=true);
 ```
 
-Press **F6** (or **Design ▸ Render**). The cube appears in the viewport, and the [Console](User-Interface#console) reports its bounding box and the camera position.
+Press **F5** (or **Design ▸ Preview**). The cube appears in the viewport, and the [Console](User-Interface#console) reports its bounding box and the camera position.
 
 Drag with the left mouse button to orbit, right-drag to pan, turn the mouse wheel to zoom toward the cursor (a trackpad swipe pans — see [Viewport and Navigation](Viewport-and-Navigation#trackpad)). **⌘0** returns to the isometric view, **⇧⌘V** fits the model to the window.
 
@@ -29,7 +29,7 @@ difference() {
 }
 ```
 
-**F6** again.
+**F5** again.
 
 Note `h=30` on a 20 mm cube: a cutter should overhang the surfaces it cuts through. A cutter whose face sits exactly on the surface leaves a zero-thickness sliver.
 
@@ -42,7 +42,7 @@ difference() {
 }
 ```
 
-The cylinder is now drawn as a pink translucent overlay *in addition to* doing its job. See [Modifier Characters](Language-Modifier-Characters).
+In a Preview (**F5**) the cylinder is now drawn as a translucent overlay *in addition to* doing its job. A Render (**F6**) leaves it out, since `#` is a preview aid — the model is shown as it would export. See [Modifier Characters](Language-Modifier-Characters).
 
 ---
 
@@ -69,7 +69,7 @@ difference() {
 }
 ```
 
-Open **View ▸ Show Customizer**. Every top-level assignment with a simple literal value becomes a form control, and the `// [min:max]` comments turn the numeric ones into sliders. Drag a slider — the source updates immediately and a render fires two seconds after you stop moving.
+Open **Window ▸ Show Customizer**. Every top-level assignment with a simple literal value becomes a form control, and the `// [min:max]` comments turn the numeric ones into sliders. Drag a slider — the source updates immediately and a preview fires two seconds after you stop moving.
 
 The `// comment` line *above* an assignment becomes that control's description. See [Customizer](Customizer) for the full constraint syntax, tab groups, and saved presets.
 
@@ -107,7 +107,7 @@ Execution stops at the breakpoint. You now have:
 - a **variables panel** filtered into Local / Global / `$special` / CONST
 - a **live partial model** in the viewport that grows as you step
 
-Press **F10** to step over, **F11** to step into, **⌘F11** to step to the children of a module call, **F5** to continue.
+Press **F10** to step over, **F11** to step into, **⌘F11** to step to the children of a module call, **F12** to continue.
 
 Hover isn't needed — right-click any variable name in the editor while paused to print its value to the console, or open it in a [data viewer](Data-Viewers).
 
@@ -133,7 +133,7 @@ Library files open read-only, so **Go to Definition** into BOSL2 can't accidenta
 
 ## 7. Export
 
-**File ▸ Export…** writes 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D or POV-Ray (and SVG, PDF or DXF for a 2D model). 3MF is the default because it keeps your model's colors — which is what a multimaterial slicer needs; STL and OFF store geometry only. See [Exporting](Exporting). If nothing has been rendered yet, render first — export uses the last render's result.
+**File ▸ Export…** writes 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D or POV-Ray (and SVG, PDF or DXF for a 2D model). 3MF is the default because it keeps your model's colors — which is what a multimaterial slicer needs; STL and OFF store geometry only. See [Exporting](Exporting). Export writes a Render: if nothing has been rendered yet, or what is on screen is a Preview, it makes a Render first and then carries on. **File ▸ Quick Export…** (**F7**) repeats the last export's format and options, asking only for the name.
 
 For batch or scripted work, use the [command line](Command-Line):
 
