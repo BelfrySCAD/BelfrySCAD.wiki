@@ -2,7 +2,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ [New][Open][Save][Export] │ [Undo][Redo] │ [Render][Debug] │ views │tools │  toolbars
+│ New Open Save Export Quick │ Undo Redo │ Preview Render Debug │ views…    │  toolbars
 ├──────────────────────────────────────────────────────────────────────────┤
 │ [file1 ×][file2 ×][file3 ×]                                              │  tab bar
 ├──────────────────────┬─────────────────────────────┬─────────────────────┤
@@ -19,29 +19,34 @@
 
 Everything except the viewport is a dock — drag any pane to another edge, float it, or tab it with another. Your layout is saved and restored between sessions.
 
+The separators between docked panes are 6 px wide, so they are easy to find and drag. On Windows and Linux a floating pane is an ordinary window, with **minimize** and **maximize** buttons beside close, and the main window's shortcuts (Ctrl+F, F2, F5 and the rest) work in it as they do docked. **Window ▸ Dock All Panes** puts every floating pane back where it was docked, for when finding the drop spot is fiddly.
+
 ---
 
 ## Panes
 
 | Pane | Default | Toggle |
 |---|---|---|
-| **Code Editor** | visible, left | View ▸ Show Editor |
+| **Code Editor** | visible, left | Window ▸ Show Editor |
 | **3D Viewport** | always visible (central) | — |
-| **Console** | visible, bottom | View ▸ Show Console |
-| **Debugger** | visible, right top | View ▸ Show Debugger |
-| **Animate** | hidden, right bottom | View ▸ Show Animate, or **F7** |
-| **Customizer** | hidden, right bottom | View ▸ Show Customizer |
-| **AI Chat** | hidden, right bottom | View ▸ Show AI Chat |
-| **Testing** | hidden, right bottom | View ▸ Show Testing, or Design ▸ Run Tests… |
-| **Docs** | hidden, right bottom | View ▸ Show Docs |
+| **Console** | visible, bottom | Window ▸ Show Console |
+| **Debugger** | visible, right top | Window ▸ Show Debugger |
+| **Animate** | hidden, right bottom | Window ▸ Show Animate, or **F9** |
+| **Customizer** | hidden, right bottom | Window ▸ Show Customizer |
+| **AI Chat** | hidden, right bottom | Window ▸ Show AI Chat |
+| **Testing** | hidden, right bottom | Window ▸ Show Testing, or Design ▸ Run Tests… |
+| **Docs** | hidden, right bottom | Window ▸ Show Docs |
+| **Color List** | hidden, right bottom | Window ▸ Show Color List, or Help ▸ Color List — see [Colors](Colors) |
 
-Animate, Customizer, AI Chat, Testing and Docs share one tabbed dock.
+Animate, Customizer, AI Chat, Testing, Docs and Color List share one tabbed dock.
 
 ### Viewport
 
 One viewport, shared by every tab — it always shows the result of the last render, whichever file that was. It does not change when you switch tabs; it changes when you render.
 
-A **view cube** in the corner sets the view angle by clicking a face. A small **perspective/orthographic button** in the upper-left toggles projection and always shows the current mode.
+A **view cube** in the top-right corner sets the view angle by clicking a face; double-click it for the isometric view, or right-click it for a menu of the standard views. Small **reference axes** sit in the lower-left corner, as OpenSCAD draws them. **Preferences ▸ Viewport ▸ Orientation** shows the cube, the axes, or both. A small **perspective/orthographic button** in the upper-left toggles projection and always shows the current mode.
+
+Clicking the viewport gives it the keyboard, for the arrow keys. Start typing and the text goes to the editor, at the caret it already had; with nothing selected in the view, the arrow keys and Home/End/Page Up/Page Down also go back to the editor.
 
 See [Viewport and Navigation](Viewport-and-Navigation).
 
@@ -87,6 +92,10 @@ Right-click any of the four camera fields for **Copy $vp\*** (that one) or **Cop
 
 ## Menus
 
+The shortcuts below are the defaults. Any command's shortcut can be changed in [Preferences ▸ Keyboard](Preferences#keyboard-tab).
+
+On Windows and Linux every menu and menu item has an **Alt-key mnemonic**, the underlined letter, following OpenSCAD's where the commands overlap: Alt+F opens File, and so on. The Edit menu has more items than the alphabet has letters, so a few share one, and pressing a shared letter moves between them. macOS does not use mnemonics.
+
 ### File
 
 | Item | |
@@ -96,11 +105,12 @@ Right-click any of the four camera fields for **Copy $vp\*** (that one) or **Cop
 | Open Recent ▸ | stale entries are pruned automatically; **Clear Menu** at the bottom |
 | Examples ▸ | scripts that ship with BelfrySCAD, grouped as Basics, Functions and Advanced |
 | Close | ⌘W |
-| Save | ⌘S — renders too, but only with **Automatic Reload and Render** on |
+| Save | ⌘S — previews too, but only with **Automatic Reload and Preview** on |
 | Save As… | ⇧⌘S |
 | Save All | ⌥⌘S — every modified tab in the window; an untitled one asks for a name, and canceling stops the rest |
-| Reload | ⌘R — re-reads the current file from disk (asks first if that would discard edits); does not render — **Design ▸ Reload and Render** (F4) does both |
-| Export… | ⌘E — 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, POV-Ray, and SVG / PDF / DXF for 2D — see [Exporting](Exporting) |
+| Reload | ⌘R — re-reads the current file from disk (asks first if that would discard edits); does not render — **Design ▸ Reload and Preview** (F4) does both |
+| Export… | ⌘E — 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, POV-Ray, and SVG / PDF / DXF for 2D — see [Exporting](Exporting). If what is on screen is a Preview, it makes a Render first |
+| Quick Export… | **F7** — the save dialog already set to the format you exported last, written with that format's saved options and no options dialog. Before your first export it is a full Export… |
 | Export as Image… | saves the viewport as a PNG |
 | Quit | ⌘Q — prompts per modified tab |
 
@@ -112,7 +122,8 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 |---|---|
 | Expand / Contract Selection | grow or shrink the selection by syntactic unit |
 | Indent / Undent | Tab / ⇧Tab |
-| Comment / Uncomment | ⌘/ and ⇧⌘/ |
+| Toggle Comment | ⌘/ — see [Code Editor](Code-Editor#commenting) |
+| Comment / Uncomment | no key, and ⇧⌘/ |
 | Move Line Up / Down | ⌥↑ / ⌥↓ |
 | Convert Tabs to Spaces | |
 | Insert Template… / Manage Templates… | Alt+Ins (Macs have no Insert key, so there it is menu-only) — see [Code Editor](Code-Editor#templates) |
@@ -135,8 +146,9 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | AI Chat Setup Guide | how to connect a provider — see [AI Chat](AI-Chat) |
 | Report an Issue… | opens the issue tracker in your browser |
 | Check for Updates… | asks whether a newer release is out |
+| Show Release Notes… | what changed in this release |
 | Font List… | every font `text()` can use, with the `font=` spec to copy — see [Fonts](Fonts) |
-| Color List… | every color name `color()` accepts — Web, XKCD or your own palettes — sortable and filterable, with the name to copy. See [Colors](Colors) |
+| Color List | opens the Color List pane: every color name `color()` accepts — Web, XKCD or your own palettes — sortable and filterable, with the name to copy or insert. See [Colors](Colors) |
 | Welcome Screen… | reopens the welcome window |
 | Show Library Folder | opens the folder installed libraries live in (`~/Documents/OpenSCAD/libraries`, or `~/.local/share/OpenSCAD/libraries` on Linux), creating it if needed |
 
@@ -144,41 +156,42 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 
 | Item | |
 |---|---|
-| Automatic Reload and Render | re-render when an open file, or a file it uses or includes, changes on disk — and make ⌘S render too |
-| Reload and Render | **F4** — reload the file if it changed on disk, then render. See [Rendering](Rendering#reload-and-render) |
-| Render | **F6** |
+| Automatic Reload and Preview | preview when an open file, or a file it uses or includes, changes on disk — and make ⌘S preview too |
+| Preview After Drag | checkable, on by default and remembered. Off, a gizmo drag edits the code but does not preview; the moved part stays where you dropped it until you press F5 — for a model slow to preview. Undo and Redo of a drag still preview |
+| Reload and Preview | **F4** — reload the file if it changed on disk, then preview. See [Rendering](Rendering#reload-and-preview) |
+| Preview | **F5** — `$preview` is true, and `#` and `%` objects are shown |
+| Render | **F6** — `$preview` is false, and the model is shown as it exports |
 | Render with Profiling | per-call-site timing for one render |
 | Show Profile Report… | opens the last profiling result |
 | Send to Slicer | **F8** — opens the current render in your slicer as a 3MF, colors and parts intact — see [Exporting](Exporting#send-to-slicer) |
 | Choose Slicer… | which slicer Send to Slicer uses |
 | Run Tests… | pick a directory of `.scadtest` files and open the Testing pane — see [Testing and Coverage](Testing-and-Coverage) |
+| Measure ▸ | Distance Between Two Points, Angle Between Three Points, Clear Measurements — see [Viewport and Navigation](Viewport-and-Navigation#measuring) |
 | Check Validity | checks the last render's mesh — each part, and the merged mesh an export would write — and reports problems to the Console |
 | Dump CSG Tree to Console | the resolved CSG tree, as text |
 | Flush Caches | discards the geometry cache — for benchmarking, or if you suspect a stale result |
-| Measure / Clear Measurements | the viewport measuring tool — see [Viewport and Navigation](Viewport-and-Navigation#measuring) |
-| Insert Primitive ▸ | Cube, Sphere, Cylinder, Cone |
-| Boolean Operation ▸ | Union, Difference, Intersection |
 | Use Library… | pick an installed library and one of its files; inserts the `include` or `use` line |
 | Manage Libraries… | see [Libraries](Libraries) |
 
-### View
+Every automatic render — opening a file, saving with Automatic Reload and Preview on, a gizmo drag, the Customizer, animation, the AI — is a Preview. Export, Quick Export and Send to Slicer make a Render first when what is on screen is a Preview, then carry on once it lands.
 
-Show Editor Toolbar / Show 3D View Toolbar / Show Tools Toolbar, Show Tab Bar, Show Status Bar and the pane toggles (above), then:
+### View
 
 | Group | Items |
 |---|---|
 | View presets | Top ⌘4, Bottom ⌘5, Left ⌘6, Right ⌘7, Front ⌘8, Back ⌘9, Isometric ⌘0, View All ⇧⌘V, Center ⇧⌘0 |
 | Layout | Reset Panel Layout |
 | Zoom | Zoom In ⌘], Zoom Out ⌘[ |
-| Modes | Spin ⌃⌘1, Perspective ⌃⌘2, Stereo (Cross-eye) ⌃⌘3 |
-| Display | Show Edges ⌘1, Show Axes ⌘2, Show Crosshairs ⌘3, Show Grid ⌘G, Show Scale Markers |
-| X-ray | X-ray Flashlight ⇧⌘X — see [Viewport and Navigation](Viewport-and-Navigation#x-ray-flashlight) |
+| Modes | Spin ⌃⌘1, Perspective ⌃⌘2, Stereo ⌃⌘3 (which kind of stereo is **Preferences ▸ Viewport ▸ Stereo mode**) |
+| Display | Show Edges ⌘1, X-ray Flashlight ⇧⌘X (see [Viewport and Navigation](Viewport-and-Navigation#x-ray-flashlight)), Show Axes ⌘2, Show Grid ⌘G, Show Scale Markers, Show Crosshairs ⌘3 |
 
 These shortcuts are application-wide: they work while a [data viewer](Data-Viewers) dialog has focus, driving *that* dialog's viewport.
 
 ### Window
 
-Minimize ⌘M, Zoom, New Window ⇧⌘N, Open in New Window…, Move Tab to New Window, Show Next Tab / Show Previous Tab (⇧⌘] / ⇧⌘[, or ⌃Tab / ⌃⇧Tab), Bring All to Front.
+Minimize ⌘M, Zoom, New Window ⇧⌘N, Open in New Window…, Move Tab to New Window, Show Next Tab / Show Previous Tab (⇧⌘] / ⇧⌘[, or ⌃Tab / ⌃⇧Tab), Bring All to Front, Dock All Panes.
+
+Then what is shown: Show Editor Toolbar, Show 3D View Toolbar, Show Tools Toolbar, Show Tab Bar, the pane toggles (above), Show Status Bar and Show Testing.
 
 Multiple windows stay in sync: the same file open in two windows shares its text as you type, including unsaved changes.
 
@@ -199,15 +212,17 @@ They open **read-only**, because they live inside the application itself — edi
 
 ## Toolbar
 
-Three toolbars, each movable and each hidden on its own from the View menu:
+Three toolbars, each movable and each hidden on its own from the Window menu:
 
-- **Editor** — New · Open · Save · Export | Undo · Redo | Render · Debug
+- **Editor** — New · Open · Save · Export · Quick Export | Undo · Redo | Preview · Render · Debug
 - **3D View** — Top, Bottom, Left, Right, Front, Back, Isometric, View All, Center
 - **Tools** — Perspective · Spin · Stereo · Animate | Measure Distance · Measure Angle
 
 The [transform gizmo](Viewport-and-Navigation#transform-gizmos) tools — Translate, Rotate, Scale — are not on a toolbar: they appear in the viewport, down its left edge, once geometry is selected.
 
-The tab bar can be hidden the same way.
+Preview's icon is a cube drawn dotted; Render's is a solid cube with a shaded face.
+
+The toolbars, and the tab bar, are hidden from the **Window** menu.
 
 ---
 
@@ -221,4 +236,4 @@ The tab bar spans the full window width, independently of how wide the editor do
 - Opening a file while the only tab is an empty untitled one replaces it rather than adding a second.
 - **Window ▸ Move Tab to New Window** tears a tab off.
 
-Files open by: **File ▸ Open**, Recent Files, drag-and-drop onto the window, double-click in Finder (macOS), or as command-line arguments.
+Files open by: **File ▸ Open**, Recent Files, drag-and-drop onto the window, double-click in Finder (macOS), as command-line arguments, or Cmd-click on an `include`/`use` line (see [Code Editor](Code-Editor#opening-an-included-file)). With **Reopen the files that were open when BelfrySCAD last quit** on ([Preferences ▸ Editor](Preferences#editor-tab)), a launch with no file brings back the last session's tabs.
