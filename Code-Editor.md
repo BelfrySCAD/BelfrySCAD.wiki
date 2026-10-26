@@ -27,6 +27,13 @@ guide, and fold markers in the gutter beside every foldable block.
 
 Fold markers (`▼` open, `▶` folded) sit in the right side of the line-number gutter. Click one to fold.
 
+Two commands do the same from the keyboard or a menu, in **Edit** and on the editor's right-click menu:
+
+- **Fold/Unfold** folds or unfolds the innermost block around the cursor's line (from the right-click menu, the line you clicked).
+- **Fold/Unfold All**, as in OpenSCAD: if the first top-level block is open, it folds every top-level block; otherwise it unfolds everything.
+
+Neither has a key by default, as in OpenSCAD; give them one in [Preferences ▸ Keyboard](Preferences#keyboard-tab). If folding hides the line the cursor is on, the cursor moves to the fold's first line.
+
 Regions come from two sources:
 
 1. **Delimiter pairs** — `{ }`, `( )`, `[ ]` spanning more than one line
