@@ -61,6 +61,8 @@ One running log per window (not per tab). It shows:
 
 Multi-line entries are **collapsible** — click the `▼` to fold a long block.
 
+In a failed `assert()`, the **message** is in bold and the condition is dimmed, since the message is what you can act on and the condition is usually a library's internals. Every line of the error is banded, including a message that starts on a line of its own, as BOSL2's do.
+
 A **warning** raised inside a library names both where it happened and the line of *your* script that reached it (the `from` clause), followed by a `TRACE:` chain of the frames in between. **Errors** have always carried that chain, but name only where they were raised:
 
 ```
@@ -133,6 +135,8 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Jump to Next Error | ⌘' — puts the cursor on the syntax error the editor has marked |
 | Toggle Bookmark | ⌘F2 — marks the cursor's line; its number gets a blue pill in the gutter |
 | Next / Previous Bookmark | F2 / ⇧F2 — jump between marked lines, wrapping round the file (on a Mac keyboard, add fn unless the F-keys are set to act as standard function keys) |
+| Fold/Unfold | the innermost foldable block around the cursor; no default key — see [Code folding](Code-Editor#code-folding) |
+| Fold/Unfold All | folds every top-level block, or unfolds everything if the first one is folded; no default key |
 | Word Wrap | checkable, persisted |
 | Read Only | checkable — reflects and overrides the current tab's state |
 | Preferences… | ⌘, (in the application menu on macOS) |
