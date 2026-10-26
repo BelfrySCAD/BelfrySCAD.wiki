@@ -322,11 +322,15 @@ The 3D path editor, the 3D turtle editor and the VNF viewer (in viewer mode too)
 | **Move Image** | Until Esc or Return, drag the image across its plane; **⇧**-drag moves it along its normal and **⌥**-drag turns it about its anchor. Right and middle drags still turn and pan the view |
 | **Face This Image** | Look straight at it, upright |
 | **Plane ▸** | XY, XZ or YZ |
+| **Move This Point To…** | Only when you right-clicked on the image: type where the clicked point should be, and the image moves so it lands there |
+| **Scale from This Point…** | Only when you right-clicked on the image: click a second point on it, then type the real distance between the two; the image is resized about the first point, which stays put. Esc cancels |
 | **Move Anchor To…**, **Set Image Size…**, **Placement…** | Type the anchor's position, the size, or the whole placement (position, normal, rotation, width) |
 | **Image Anchor ▸**, **Align Image ▸** | As for the 2D image: the nine anchor points; Anchor to Origin, Anchor to Path's *anchor*, Fit to Path |
 | **Hide / Show**, **Remove** | |
 
 **A model** — **Load Model…** reads an STL, OBJ, OFF, 3MF, AMF or X3D file, or **Use Current Render** takes the main window's last render. It is drawn half-transparent blue, and its **Model:** submenu has **Move Anchor To…**, **Placement…** (position, rotation, scale), **Model Anchor ▸** (the nine points at each of Top, Center and Bottom heights), **Align Model ▸**, **Hide / Show** and **Remove**, much as an image does. One model at a time.
+
+Every change to the references — adding or removing an image or the model, moving, sizing, anchoring, placement, showing or hiding — is **undoable** on the editor's own undo stack, alongside your edits to the path. A Move Image drag is one step.
 
 References are always drawn behind the path, so it is never hidden. **They also decide where clicks land**:
 
