@@ -198,6 +198,8 @@ The whole chain is recorded, not just your frame, so you can step through the li
 
 Stepping inwards opens the library file in a tab as it goes. You start at the last frame in your own script, which is the level you want nearly always.
 
+**Right-click** a shape — without dragging, since a right-drag pans — for the whole chain at once, as OpenSCAD's right-click after F5 shows it: every call behind the shape, outermost first, each as `name (file:line)`, with library files shown as `library BOSL2/…`. Choose one to select the shape at that level and show its line, exactly as stepping there with ⌃⌘↑/↓ would.
+
 > These files open **read-only**, and a read-only tab gets **selection only** — no gizmos, no nudging. There is nothing useful about editing BOSL2 from a drag. Turn read-only off for the tab if you really mean to.
 
 ---
