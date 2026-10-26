@@ -845,8 +845,9 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 | `linear-solve` | [`linear_solve()`](#linear_solve) |
 | `levelset` | [`levelset()`](#levelset) |
 | `profile-time` | [`profile_time()`](#profile_time) |
+| `alpha-wrap` | [`alpha_wrap()`](#alpha_wrap) |
 
-Everything listed is at level `1` today. Sixteen names in all — every extension on this page has one.
+Everything listed is at level `1` today. Seventeen names in all — every extension on this page has one.
 
 The useful shape is an assert, which turns a silent wrong render into a clear stop:
 
