@@ -1,6 +1,6 @@
 # Language Extensions
 
-Thirteen things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
+Fourteen things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
 else on the [language pages](Language-Reference) behaves as OpenSCAD does;
 where it falls short instead, that is a
 [difference](Language-Reference#differences-from-openscad) rather than an
@@ -15,6 +15,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`minkowski_difference()`](#minkowski_difference) | Erosion — the inverse of `minkowski()` | `minkowski-diff` |
 | [`simplify()`](#simplify) | Cut a mesh's triangle count | `simplify-op` |
 | [`mesh_repair()`](#mesh_repair) | Make an almost-closed mesh into a solid | `mesh-repair` |
+| [`alpha_wrap()`](#alpha_wrap) | Shrink-wrap geometry in a closed skin | `alpha-wrap` |
 | [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) | Build a solid straight from mesh data | `polyhedron-vnf` |
 | [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* | `expr-import` |
 | [`import(svg, class=)`](#importsvg-class) | Import every SVG element carrying a class | `svg-class` |
@@ -177,6 +178,43 @@ any geometry.
 out watertight but ugly.
 
 Full reference: [Other Modules ▸ mesh_repair](Language-Other-Modules#mesh_repair).
+
+---
+
+## `alpha_wrap()`
+
+> Feature name **`alpha-wrap`** — `supported_feature("alpha-wrap")` is `1` here, `0` where it is missing.
+
+**The problem it solves:** a simplified outer shell of a complex model — a "space claim" for an
+engine, without its bolts and fins — or a closed solid around geometry too broken to use, could not
+be made with anything in the language. `minkowski()` with a sphere grows a shape but keeps every
+hole and slot, and it needs a valid solid to start from.
+
+```openscad
+alpha_wrap(alpha=3, offset=0.5) bracket();
+alpha_wrap() import("scan.stl");        // defaults scale with the model
+```
+
+Wraps all its 3D children together in one closed, manifold skin, as if shrink-wrapped:
+
+- **`alpha`** — the skin follows any hollow a ball of this radius can get into, and bridges any gap,
+  slot or hole narrower than that. Large: close to the convex hull. Small: follows fine detail.
+- **`offset`** — every point of the skin is this far outside the input, so the result is also a
+  rounded outward offset. Keep it small next to `alpha`; small keeps sharp features crisper.
+
+With no arguments, `alpha` is 1/20 of the children's bounding-box diagonal and `offset` is
+`alpha/30`. The skin's triangles are sized by `alpha`, not taken from the input, so a small `alpha`
+on a big model makes a dense mesh and takes longer: a simple part wraps in milliseconds; detailed
+text at a fine `alpha` in a few seconds.
+
+It wraps geometry Manifold cannot use — an **open `polyhedron()`**, or shapes that overlap without
+a `union()` — into one valid solid, so it doubles as a heavy-handed repair. A hole narrower than
+`alpha` can be wrapped from both sides, giving a thin shell around a sheet. 2D children are left
+alone, with a warning.
+
+It only ever grows the shape, and edges and corners come out rounded. This is BelfrySCAD's own
+implementation of the method in Portaneri et al., *Alpha Wrapping with an Offset* (SIGGRAPH 2022),
+which CGAL also implements.
 
 ---
 

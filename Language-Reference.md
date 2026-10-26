@@ -63,8 +63,8 @@ Calling them without BOSL2 included warns `Ignoring unknown function '...'` and 
 
 ## Extensions beyond OpenSCAD
 
-Thirteen things this language can do that OpenSCAD's cannot — measuring your own
-geometry, erosion, mesh decimation, and more. Each with an example and why it
+Fourteen things this language can do that OpenSCAD's cannot — measuring your own
+geometry, erosion, mesh decimation, shrink-wrapping, and more. Each with an example and why it
 exists, plus how a script can **detect** which of them are available:
 
 **→ [Language Extensions](Language-Extensions)**
