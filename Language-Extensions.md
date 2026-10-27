@@ -197,8 +197,10 @@ alpha_wrap() import("scan.stl");        // defaults scale with the model
 
 Wraps all its 3D children together in one closed, manifold skin, as if shrink-wrapped:
 
-- **`alpha`** — the skin follows any hollow a ball of this radius can get into, and bridges any gap,
-  slot or hole narrower than that. Large: close to the convex hull. Small: follows fine detail.
+- **`alpha`** — the radius of a ball rolled over the input from outside. The skin follows any
+  hollow the ball can get into, and bridges any gap, slot or hole it cannot pass through, so the
+  width that matters is about **twice** `alpha`. Large: close to the convex hull. Small: follows
+  fine detail.
 - **`offset`** — every point of the skin is this far outside the input, so the result is also a
   rounded outward offset. Keep it small next to `alpha`; small keeps sharp features crisper.
 
@@ -207,9 +209,15 @@ With no arguments, `alpha` is 1/20 of the children's bounding-box diagonal and `
 on a big model makes a dense mesh and takes longer: a simple part wraps in milliseconds; detailed
 text at a fine `alpha` in a few seconds.
 
+The cut-off between bridged and open is not sharp. A gap up to about 1.5 × `alpha` wide is bridged
+cleanly, and one of about 2 × `alpha` + `offset` or more stays open; in between it may be bridged
+only partly, leaving thin strands across it. That is the method, not a fault: CGAL's reference
+implementation leaves the same strands. Choose `alpha` clear of that band for the gaps you care
+about.
+
 It wraps geometry Manifold cannot use — an **open `polyhedron()`**, or shapes that overlap without
 a `union()` — into one valid solid, so it doubles as a heavy-handed repair. A hole narrower than
-`alpha` can be wrapped from both sides, giving a thin shell around a sheet. 2D children are left
+twice `alpha` can be wrapped from both sides, giving a thin shell around a sheet. 2D children are left
 alone, with a warning.
 
 It only ever grows the shape, and edges and corners come out rounded. This is BelfrySCAD's own
