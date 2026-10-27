@@ -207,7 +207,9 @@ Wraps all its 3D children together in one closed, manifold skin, as if shrink-wr
 With no arguments, `alpha` is 1/20 of the children's bounding-box diagonal and `offset` is
 `alpha/30`. The skin's triangles are sized by `alpha`, not taken from the input, so a small `alpha`
 on a big model makes a dense mesh and takes longer: a simple part wraps in milliseconds; detailed
-text at a fine `alpha` in a few seconds.
+text at a fine `alpha` in a few seconds. The skin's flat sides are merged into as few triangles as
+their shape allows (from 1.91.4); a `simplify()` with a tolerance near `offset` goes further by
+flattening the narrow rounded strips along the edges, at a small cost in volume.
 
 The cut-off between bridged and open is not sharp. A gap up to about 1.5 × `alpha` wide is bridged
 cleanly, and one of about 2 × `alpha` + `offset` or more stays open; in between it may be bridged
