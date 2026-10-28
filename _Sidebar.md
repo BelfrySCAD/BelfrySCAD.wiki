@@ -30,6 +30,7 @@
 
 **Language reference**
 - [Overview](Language-Reference)
+- [Cheat Sheet](Cheat-Sheet)
 - [Syntax](Language-Syntax)
 - [3D Primitives](Language-3D-Primitives)
 - [2D Primitives](Language-2D-Primitives)

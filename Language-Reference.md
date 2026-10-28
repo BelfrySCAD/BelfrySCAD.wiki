@@ -6,6 +6,7 @@ This reference documents the language *as BelfrySCAD implements it* — where be
 
 ## Pages
 
+- **[Cheat Sheet](Cheat-Sheet)** — everything on one page, with arguments
 - **[Syntax](Language-Syntax)** — values, variables, operators, control flow, modules, functions, list comprehensions, `include`/`use`
 - **[3D Primitives](Language-3D-Primitives)** — `cube` `sphere` `cylinder` `polyhedron`
 - **[2D Primitives](Language-2D-Primitives)** — `circle` `square` `polygon` `text`
@@ -79,7 +80,7 @@ is a gap rather than an addition:
 | Area | BelfrySCAD |
 |---|---|
 | CSG backend | Manifold only; no CGAL. `--backend` on the CLI must be `Manifold`. |
-| Preview mode | None. Every render is a full CSG render (see [Rendering](Rendering)). |
+| Preview | Preview (F5) and Render (F6) both do the full CSG; there is no OpenCSG-style quick preview. They differ only in `$preview` and in how `#` and `%` are drawn (see [Rendering](Rendering#preview-and-render)). |
 | `roof(method=)` | Only `"voronoi"` is implemented. `"straight"` warns and falls back to voronoi. |
 | `render`, `profile_time` | **Reserved words**, so neither can be a variable, module, function, argument or member name. Needed to make their [expression forms](Language-Extensions) unambiguous. |
 | `polyhedron()` | Coincident vertices are welded and degenerate triangles dropped before building the solid, so library-generated VNFs with seam/pole duplicates don't fail as non-manifold. An **open** mesh renders as a surface with a warning rather than producing nothing. Bad input otherwise follows OpenSCAD's rules and warnings — a bad point is `[0,0,0]`, a bad or out-of-range index is skipped. |
