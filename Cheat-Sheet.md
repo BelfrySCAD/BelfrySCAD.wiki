@@ -129,6 +129,7 @@ Every statement, function and special variable on one page, with its arguments. 
 | `mesh_repair(tolerance) { ... }` † | [Weld and close](Language-Extensions#mesh_repair) a broken mesh |
 | `alpha_wrap(alpha, offset) { ... }` † | [Shrink-wrap](Language-Extensions#alpha_wrap) the children in one closed skin, bridging gaps narrower than about `2*alpha` |
 | `profile_time("label") { ... }`  `x = profile_time("label") expr;` † | [Time](Language-Extensions#profile_time) the script and geometry inside |
+| `export_as("name") { ... }` † | [Name the part](Language-Extensions#export_as) as its own object in an exported 3MF, OBJ or AMF |
 
 ## Modifier characters
 

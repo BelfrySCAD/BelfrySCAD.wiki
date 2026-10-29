@@ -1,6 +1,6 @@
 # Language Extensions
 
-Fourteen things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
+Fifteen things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
 else on the [language pages](Language-Reference) behaves as OpenSCAD does;
 where it falls short instead, that is a
 [difference](Language-Reference#differences-from-openscad) rather than an
@@ -20,6 +20,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`import()` in expressions](#import-in-expressions) | Load JSON, meshes and outlines as *data* | `expr-import` |
 | [`import(svg, class=)`](#importsvg-class) | Import every SVG element carrying a class | `svg-class` |
 | [`$export_name`](#export_name) | Let the model name its own export file | `export-name` |
+| [`export_as()`](#export_as) | Name the parts in an exported file | `export-as` |
 | [`sphere(style=)`](#spherestyle) | Choose the sphere's tessellation | `sphere-styles` |
 | [`linear_solve()`](#linear_solve) | Solve a linear system, and get its determinant | `linear-solve` |
 | [`levelset()`](#levelset) | Build a shape or solid from a field of values, or a function | `levelset` |
@@ -296,6 +297,61 @@ and used as the default filename when you [Export](Exporting). A parametric
 part can name itself after the parameters it was built with.
 
 Full reference: [Special Variables ▸ $export_name](Language-Special-Variables#export-name-export_name).
+
+---
+
+## `export_as()`
+
+> Feature name **`export-as`** — `supported_feature("export-as")` is `1` here, `0` where it is missing.
+
+**The problem it solves:** a file holding several parts gives them no names, and
+splits them by color — so two touching parts in the same color weld into one,
+and a slicer lists what is left as `Object 1`, `Object 2`.
+
+```openscad
+export_as("jar") jar();
+export_as("lid") translate([80, 0, 0]) lid();
+```
+
+Exported as 3MF, OBJ or AMF, that is two objects named `jar` and `lid`,
+whatever their colors and however they touch. The other formats have no object
+names, and write the geometry as they always have.
+
+- **A named part is always split into its connected pieces.** A part that comes
+  out as several objects — disconnected pieces, or several colors — is numbered
+  `jar_1`, `jar_2`, ...
+- **Geometry outside any `export_as()`** is split and named as before.
+- **The name survives** transforms, `color()`, the modifier characters,
+  `render()` and your own modules. An `export_as()` inside another one keeps its
+  own name; the outer one names whatever is left.
+- **A boolean, `hull()` or an extrude loses it**, because it merges the part
+  with its neighbors into new geometry. That warns:
+
+  ```
+  WARNING: export_as("jar") is inside union(), which merges it with its siblings, so the name is lost
+  ```
+
+  Put `export_as()` outside the operation instead: `export_as("jar") difference() { ... }`.
+- **The same name twice** warns, and the two become one part.
+- In 3MF the name is the object's `name`, in OBJ its `o` line (spaces become
+  `_`), in AMF its `name` metadata.
+
+**In OpenSCAD**, `export_as()` is an unknown module: it warns and draws nothing
+inside it. A script meant for both guards it:
+
+```openscad
+module part(name) {
+    if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("export-as"))
+        export_as(name) children();
+    else
+        children();
+}
+
+part("jar") jar();
+part("lid") translate([80, 0, 0]) lid();
+```
+
+See [Exporting](Exporting#naming-the-parts).
 
 ---
 
@@ -845,6 +901,7 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 | `minkowski-diff` | [`minkowski_difference()`](#minkowski_difference) |
 | `sphere-styles` | [`sphere(style=)`](#spherestyle) |
 | `export-name` | [`$export_name`](#export_name) |
+| `export-as` | [`export_as()`](#export_as) |
 | `simplify-op` | [`simplify()`](#simplify) |
 | `mesh-repair` | [`mesh_repair()`](#mesh_repair), and `import(..., tolerance=)` |
 | `expr-import` | [`import()` in expressions](#import-in-expressions) |
@@ -857,7 +914,7 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 | `profile-time` | [`profile_time()`](#profile_time) |
 | `alpha-wrap` | [`alpha_wrap()`](#alpha_wrap) |
 
-Everything listed is at level `1` today. Seventeen names in all — every extension on this page has one.
+Everything listed is at level `1` today. Eighteen names in all — every extension on this page has one.
 
 The useful shape is an assert, which turns a silent wrong render into a clear stop:
 

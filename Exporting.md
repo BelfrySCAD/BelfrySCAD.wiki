@@ -59,6 +59,22 @@ two.
 OBJ, PLY, VRML and X3D carry color too, so any of them round-trips a colored
 model into a renderer or DCC tool.
 
+### Naming the parts
+
+Without names, an export is split by color, and then (if you ask) into
+separate pieces: two touching parts in one color weld into a single object,
+and a slicer calls whatever comes out `Object 1`, `Object 2`.
+[`export_as()`](Language-Extensions#export_as) names a part instead:
+
+```openscad
+export_as("jar") jar();
+export_as("lid") translate([80, 0, 0]) lid();
+```
+
+3MF, OBJ and AMF then hold one object per name, `jar` and `lid`, whatever their
+colors and however they touch. A named part is always split into its connected
+pieces, numbered `jar_1`, `jar_2`, ... when there are several.
+
 **POV-Ray** is a scene rather than a mesh for a machine: one solid `mesh2` per
 object, in its colors, with a camera matching the viewport **at the moment you
 chose Export** — so a POV-Ray render shows what was on screen. From the command
