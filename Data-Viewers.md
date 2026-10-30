@@ -242,6 +242,19 @@ Calibrating by **Move This Point To…** and **Scale from This Point…** is the
 
 Image changes are **undoable** on the editor's own undo stack, alongside your edits to the shape, and a whole drag is one step. A point pick (Scale from This Point and the like) takes the next click even while adjusting or on top of a path point, since a traced path sits right on the image.
 
+### A model behind the shape
+
+The same editors can also show **a 3D model to trace over**: right-click and choose **Choose BG Model…** (STL, OBJ, OFF, 3MF, AMF or X3D) or **Use Current Render as BG Model**. The model is sliced, and where the slice cuts it is drawn as an orange outline over a faint blue view of the whole model. Slice a tube down its middle and both walls show, so you can lay its centre line between them.
+
+| | |
+|---|---|
+| **Seen From ▸** | **Above (XY)**, **Front (XZ)** or **Right (YZ)**: which side of the model faces you. Seen from the front, the model's X and Z become the editor's X and Y |
+| **Cut at Y = …** | Where the slice is, along the axis you're looking down. A new model, or a new side, starts sliced through the middle |
+| **Placement…** | Where the model's origin sits, and its scale. A model starts at its own size and position, so a path traced over it is in the model's own units |
+| **Hide / Show**, **Remove** | |
+
+Clicks don't snap to the model, because a 2D point is already on the plane. Like the image, the model is never written into the script, is kept for the session per editor, and every change to it can be undone. Choosing another model keeps the old one's side and placement.
+
 The 3D editors take images on any plane and a reference model instead — see [Reference geometry in 3D](#reference-geometry-in-3d).
 
 ---
