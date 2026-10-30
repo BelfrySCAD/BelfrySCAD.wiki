@@ -330,15 +330,29 @@ The 3D path editor, the 3D turtle editor and the VNF viewer (in viewer mode too)
 
 **A model** — **Load Model…** reads an STL, OBJ, OFF, 3MF, AMF or X3D file, or **Use Current Render** takes the main window's last render. It is drawn half-transparent blue, and its **Model:** submenu has **Move Anchor To…**, **Placement…** (position, rotation, scale), **Model Anchor ▸** (the nine points at each of Top, Center and Bottom heights), **Align Model ▸**, **Hide / Show** and **Remove**, much as an image does. One model at a time.
 
-Every change to the references — adding or removing an image or the model, moving, sizing, anchoring, placement, showing or hiding — is **undoable** on the editor's own undo stack, alongside your edits to the path. A Move Image drag is one step.
+**A work plane** — **Work Plane ▸** sets a plane that every click and drag lands on, from any view, ignoring the model's surface. It is for tracing *inside* a model: the centre line of a curved tube, say, which a click on the model would always put on its wall.
+
+| | |
+|---|---|
+| **None** | No work plane: clicks land as described below |
+| **XY**, **XZ**, **YZ** | An axis plane, through the origin at first (or through wherever the plane already is) |
+| **Through Selected Points** | One selected point: the plane moves there, keeping its turn. Three or more: the plane that fits them best |
+| **Same as Faced Image** | The plane of the image you are looking at nearly square-on |
+| **Placement…** | Type a point the plane passes through, and its normal |
+| **Flatten Selection onto Plane** | Move the selected points straight onto the plane, as one undo step. Not in the turtle editor |
+
+The plane is drawn as a faint orange square, and **where it cuts the model, the model's outline is drawn on it in orange** — for a tube, its two walls, so you place points between them. Dragging a point that is off the plane moves it onto the plane, and the arrow keys move points across it. The drag note names it, as *Plane: XZ at Y = 0*.
+
+Every change to the references — adding or removing an image or the model, moving, sizing, anchoring, placement, showing or hiding, the work plane — is **undoable** on the editor's own undo stack, alongside your edits to the path. A Move Image drag is one step.
 
 References are always drawn behind the path, so it is never hidden. **They also decide where clicks land**:
 
-- on the model's surface, when you click on it;
+- on the work plane, whenever one is set;
+- otherwise, on the model's surface, when you click on it;
 - otherwise, when you are looking at a shown image nearly square-on, on a plane parallel to it — so place a point in one view, turn to face another image, and drag it to its depth;
 - otherwise, on the axis plane facing you, as with no references at all.
 
-That covers adding and dragging points in the 3D path editor, dragging vertices in the VNF editor and drawing in the 3D turtle editor. **Arrow-key nudges** follow a faced image too, moving across its plane.
+That covers adding and dragging points in the 3D path editor, dragging vertices in the VNF editor and drawing in the 3D turtle editor. **Arrow-key nudges** follow the work plane or a faced image too, moving across its plane.
 
 ---
 
