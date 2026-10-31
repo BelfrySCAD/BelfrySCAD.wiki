@@ -44,7 +44,9 @@ The wait cursor isn't shown during playback, so the controls stay usable while f
 
 ## Exporting frames
 
-Tick **Dump Pictures** before pressing Play. You'll be asked once per window for a destination folder (starting in the script's own folder), before the first frame is rendered; cancelling stops playback. Then each frame of one full cycle is written as `frameNNNN.png`. While dumping, each frame waits for its render, so playback runs at render speed rather than the FPS set.
+Tick **Dump Pictures** before pressing Play, and playback starts from the first frame. You'll be asked for a destination folder each time (starting in the last dump's folder, else the script's own), before the first frame is rendered; cancelling stops playback. Then each frame of one full cycle is written as `frameNNNN.png`.
+
+You can also tick it **while the animation is playing**: playback holds while you pick the folder, then one full cycle is saved starting from the frame it was on (at `$t` = 0.4 with 10 steps, `frame0004.png` comes first) and ending back at that frame. Cancelling the folder unticks the box and lets playback carry on; unticking it part-way through stops the dump there. While dumping, each frame waits for its render, so playback runs at render speed rather than the FPS set.
 
 After the last frame, as in OpenSCAD, **Dump Pictures unticks itself** and playback carries on at the set FPS without writing any more frames. Pause when you've seen enough; tick it again to dump another cycle.
 
