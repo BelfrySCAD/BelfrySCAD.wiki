@@ -181,13 +181,13 @@ That makes the exported filename a property of the model rather than something t
 
 ### Characters that survive
 
-Letters, digits, underscore, dash, plus and period are kept. **Everything else becomes an underscore**, one per character, so the length still reads:
+Letters, digits, spaces, underscore, dash, plus and period are kept, and spaces at either end are dropped. **Everything else becomes an underscore**, one per character, so the length still reads:
 
 ```openscad
-$export_name = "Lid / Rev 3 (final)";        // -> Lid___Rev_3__final_
+$export_name = "Lid / Rev 3 (final)";        // -> Lid _ Rev 3 _final_
 ```
 
-Path separators are included in that, so the name can never point somewhere else — `"../../etc/passwd"` becomes `.._.._etc_passwd`.
+Both path separators, `/` and `\`, are included in that, so the name can never point somewhere else — `"../../etc/passwd"` becomes `.._.._etc_passwd`.
 
 ### The details
 
