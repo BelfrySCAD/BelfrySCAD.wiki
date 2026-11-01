@@ -223,7 +223,7 @@ For laying out something whose length along the path matters, such as a tube or 
 - **Right-click a point ▸ Pin** keeps that point where it is. Pinned points and the first point are drawn as diamonds. Dragging a point between two pins bends only that span, and the point stops once the span is pulled straight. A span can't be pulled out further than straight, so two pins can't end up further apart than the length between them.
 - **Option-drag** (Alt on Windows/Linux) slides a point along the path. Its two neighbouring pieces trade length and their total stays the same. The readout at the bottom shows how far along the path the point is. The ends and pinned points can't slide.
 
-Pins are viewer-only, like corners, and aren't saved.
+Pins are never written into the script. When you click **Save**, the editor remembers them with the points you saved, so reopening **Edit as Path** on that path brings them back. Points you change by typing in the code open without pins, and pins are forgotten when you quit.
 
 What "length" means depends on the mode:
 
