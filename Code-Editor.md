@@ -7,6 +7,19 @@ guide, and fold markers in the gutter beside every foldable block.
 
 ---
 
+## Split editor
+
+To see two parts of one file at once, use **View ▸ Split Right** (⌘\\) or **Split Below** (⇧⌘\\). Both are also in the editor's right-click menu. Either one opens another view of the same file beside or below the one you're working in. Each tab keeps its own splits.
+
+- **Nesting:** a split can be split again in either direction, so any layout works. Drag the dividers to resize, down to a few lines or about 30 columns.
+- **Edits:** typing in any split changes the file, and every split shows the change straight away.
+- **Per split:** each split has its own caret, scroll position, folds and word-wrap width. Menu commands, Find and Undo act on the split you're in, and typing in two splits makes two undo steps.
+- **Same in every split:** syntax colouring, Find matches, error highlights, coverage colouring and the code picked out by a viewport selection. So are bookmarks and breakpoints; click any split's gutter to add or remove a breakpoint.
+- **Debugger:** every split shows the paused line, but only the split you last worked in scrolls to it. A split you've parked elsewhere for reference stays where it is.
+- **Closing:** **View ▸ Close Split**, or **Close Split** on a split's right-click menu, closes the split you're in. The tab's original view can't be closed. Splits aren't saved when you quit.
+
+---
+
 ## Find and Replace
 
 ![Find and Replace](images/find-replace.png)

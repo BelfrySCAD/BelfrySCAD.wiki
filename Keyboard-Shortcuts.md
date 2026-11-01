@@ -121,6 +121,7 @@ After **Adjust Value…** from the [right-click menu](Code-Editor#adjust-value).
 | ⌃⌘1 | Toggle Spin |
 | ⌃⌘2 | Toggle Perspective |
 | ⌃⌘3 | Toggle Stereo (which kind is set in [Preferences](Preferences#viewport-tab)) |
+| ⌘\\ / ⇧⌘\\ | Split the editor right / below (see [Code Editor](Code-Editor#split-editor); these act on the editor, not a viewport) |
 
 All View shortcuts are **application-wide** — they act on whichever viewport has focus, including one embedded in a [data viewer](Data-Viewers) dialog.
 
