@@ -214,6 +214,30 @@ The corners show under the view as `corners=[3, 5]`, with **Copy** to put that o
 
 Opened on the points of a **`nurbs_interp()` call** — its first argument or `points=`, also inside `nurbs_curve()` — the editor starts in this mode with that call's degree, `closed=` and `corners=` where they are literals, and **Save writes the corners back into the call** along with the points: replacing `corners=`, adding it, or removing it when none are left. A `corners=` the script works out is left alone. Corners follow their points as points are added and deleted.
 
+### Fixed Length
+
+For laying out something whose length along the path matters, such as a tube or a cable, the path editor can hold the path's lengths as you drag. It works on open 2D paths in every mode.
+
+- **Length** shows the path's total length. Type a new one to scale the whole path about its first point. This works with or without Fixed Length.
+- **Fixed Length**: tick it, and dragging or nudging a point keeps every piece of the path at its length. The first point never moves, and the rest of the path trails behind the point you drag.
+- **Right-click a point ▸ Pin** keeps that point where it is. Pinned points and the first point are drawn as diamonds. Dragging a point between two pins bends only that span, and the point stops once the span is pulled straight. A span can't be pulled out further than straight, so two pins can't end up further apart than the length between them.
+- **Option-drag** (Alt on Windows/Linux) slides a point along the path. Its two neighbouring pieces trade length and their total stays the same. The readout at the bottom shows how far along the path the point is. The ends and pinned points can't slide.
+
+Pins are viewer-only, like corners, and aren't saved.
+
+What "length" means depends on the mode:
+
+| Mode | What is kept | Option-drag |
+|---|---|---|
+| **Path** | each straight segment's length | slides the point; only that point moves |
+| **Bezier Path** (cubic, whole segments) | each segment's length along the curve | slides an on-curve point along the curve; only its two segments change |
+| **NURBS Interpolated Path** | the length along the curve between each pair of neighbouring points | slides the point along the curve; not at a corner |
+| **NURBS Path** | each knot span's length along the curve | none, because the points aren't on the curve |
+
+In **Bezier Path**, dragging an on-curve point keeps smooth points smooth. Dragging a handle reshapes the curves next to it without moving any on-curve point. A span pulled past where its chords would be straight keeps going: its curves straighten out to give the extra length, and stop once they're fully straight. They bow again when the span goes slack.
+
+In **NURBS Interpolated Path**, interpolation shapes the whole curve at once. Other points can therefore shift slightly to keep their own lengths, even beyond a pin, although the pin itself never moves. For tone holes on a tube, this is the mode to use: lay the points out straight, pin them, then drag the points between pins to bend each span.
+
 ---
 
 ## Tracing over a background image
