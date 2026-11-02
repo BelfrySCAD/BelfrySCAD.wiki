@@ -123,7 +123,7 @@ uv run briefcase build linux appimage
 uv run briefcase package linux appimage
 
 # Linux (.flatpak) -- needs flatpak and flatpak-builder, plus the runtime:
-#   flatpak install flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+#   flatpak install flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08
 uv run briefcase create linux flatpak
 uv run briefcase build linux flatpak
 uv run briefcase package linux flatpak
