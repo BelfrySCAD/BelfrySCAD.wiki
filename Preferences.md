@@ -40,7 +40,7 @@ Export options are not here either: they are asked when you export, for the form
 
 | Setting | Default | |
 |---|---|---|
-| Stereo mode | Cross-eyed Stereo | What **View ▸ Stereo** turns on: Cross-eyed Stereo, Wall-eyed Stereo, Grayscale Anaglyph or Color Anaglyph |
+| Stereo mode | Cross-eyed Stereo | What **View ▸ Stereo** turns on: Cross-eyed Stereo, Wall-eyed Stereo, Grayscale Anaglyph or Color Anaglyph. **Calibrate Anaglyph Colors…** beside it matches Grayscale Anaglyph's red and cyan to your glasses ([how](Viewport-and-Navigation#display-options)) |
 | Eye separation (IPD) | `65.0` mm | Your interpupillary distance |
 | Screen distance | `600.0` mm | Eye-to-screen distance |
 | Stereo depth scale | `0.75` | Comfort trim |

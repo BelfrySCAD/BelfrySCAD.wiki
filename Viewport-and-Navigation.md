@@ -12,7 +12,7 @@ That result is either a **Preview** (**F5**, and what every automatic render mak
 |---|---|
 | **Left drag** | Orbit — turntable |
 | **⇧ + left drag** | Orbit — trackball |
-| **⌥ + left drag** | Rotate the lighting |
+| **⌥ + left drag** | Move the light to the pointer |
 | **Right drag** | Pan |
 | **Scroll** | Zoom toward the cursor |
 | **⇧ + scroll** | Field of view, 1°–120° |
@@ -127,6 +127,19 @@ All in the **View** menu:
 **Scale markers** thin themselves out as an axis swings toward end-on to the camera, and disappear within 5° of it, so labels never pile up illegibly.
 
 **Stereo** has four modes, chosen with **Stereo mode** in [Preferences ▸ Viewport](Preferences#viewport-tab): **Cross-eyed** (the default; side-by-side panels, the left panel is the right eye), **Wall-eyed** (side by side, eyes not swapped), and **Grayscale** or **Color Anaglyph** (red/cyan, full width). Eye separation is computed from your measured IPD and screen distance, set in [Preferences ▸ Viewport](Preferences#viewport-tab). Reduce **Stereo depth scale** if it's uncomfortable.
+
+The anaglyphs put the whole model just behind the screen, as if seen through a window. Zooming in magnifies its depth along with its size until the model fills the view, and no further, so a close-up stays easy to fuse.
+
+**Calibrate Anaglyph Colors…**, next to Stereo mode in [Preferences ▸ Viewport](Preferences#viewport-tab), tunes **Grayscale Anaglyph**'s red and cyan to your own glasses, so each eye sees only its own picture. Like a display calibrator, it gives one setting per screen. For each screen, look through the lens it names, with the other eye closed, and move the slider until the pattern **just disappears**:
+
+1. **Red brightness**: through the red lens, raise it until the red pattern vanishes into the white, then stop.
+2. **Red tint**: from Magenta to Orange, wherever the pattern is hardest to see.
+3. **Cyan brightness**: the same through the cyan lens.
+4. **Cyan tint**: from Green to Blue. Red/blue glasses usually want it well towards Blue.
+5. **Ghosting**: through each lens, the *other* colour's pattern should vanish into the black. Whatever still shows leaks into the wrong eye; go back and lower that colour's brightness or move its tint.
+6. **Try it**: a ring that should float in front of a frame as one clean shape, with a checkbox to compare against plain red and cyan.
+
+Every change shows in the viewport at once. **Cancel** puts the colours back, **Done** keeps them, and **Reset to Factory Defaults** returns both to pure red and cyan. Brightness past 100% mixes in white, for lenses that let through a little of the other colours. **Color Anaglyph** uses fixed red/cyan matrices and is not affected by the calibration.
 
 Both eyes share the view's own up direction, so the pair stays level and fuses even looking straight down — the Top and Bottom views included.
 
@@ -314,7 +327,7 @@ It is **display-only** — read it as you drag, then release to commit.
 
 Blinn-Phong shading with a key light, fill light and specular highlights. By default the key light follows the camera.
 
-**⌥ + left-drag** aims the light. The adjustment is made relative to your point of view, so the light stays put on screen as you orbit — useful for bringing out a shallow surface detail that the default lighting flattens.
+**⌥ + left-drag** puts the light where the pointer is: in front of the screen, at the pointer's position in the viewport, shining back at the model. It moves there as soon as you press and follows the drag. The pointer at the centre lights the model head-on, and a corner rakes light across it from that side, which is useful for bringing out a shallow surface detail that the default lighting flattens. The light stays put on screen as you orbit. The default light is where the pointer would be up and to the right of centre.
 
 ---
 

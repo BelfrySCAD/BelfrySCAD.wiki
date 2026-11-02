@@ -157,7 +157,7 @@ Continue was F5 before BelfrySCAD 1.86, when F5 became Preview, as in OpenSCAD.
 |---|---|
 | Left drag | Orbit (turntable — world Z stays up) |
 | ⇧ + left drag | Orbit (trackball — free tumble; grab the outer 20% to roll) |
-| ⌥ + left drag | Rotate the lighting |
+| ⌥ + left drag | Move the light to the pointer |
 | Right drag | Pan |
 | Mouse wheel | Zoom toward the cursor |
 | ⇧ + scroll | Adjust field of view (1°–120°) |
