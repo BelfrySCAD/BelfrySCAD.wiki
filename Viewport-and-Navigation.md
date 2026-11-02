@@ -134,7 +134,7 @@ Both eyes share the view's own up direction, so the pair stays level and fuses e
 
 **View ▸ Aspect Ratio** resizes the main window so the viewport is **1:1**, **4:3**, **3:2**, **16:10**, **16:9** or **2:1**. Use it to frame a model for a screenshot, a video or an animation at a set shape.
 
-- **How the window changes:** the viewport keeps its width and its height changes to fit. If the new height won't fit on screen, it keeps its height and its width changes instead. A maximized window is restored first.
+- **How the window changes:** the viewport keeps its longer side and the shorter one changes to fit. If that would make the window bigger than the screen, the viewport is shrunk to the largest size of that shape that fits. A maximized window is restored first.
 - **Afterwards:** this is a one-off resize. You can resize the window freely afterwards, and the choice isn't saved.
 - **Checking it:** the status bar's size readout shows the viewport's exact pixel size.
 - **Images:** Save Image, Copy Image and animation frames all come out at the chosen shape.
