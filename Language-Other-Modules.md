@@ -85,7 +85,7 @@ difference() {
 
 **3D only.** For 2D, `offset(r=-N)` already erodes.
 
-There is no way to write this in the OpenSCAD language: `minkowski()` only ever sums, and there is no minkowski-difference module to pair with it. That is the whole reason this exists — a *positive* 3D offset needs no new module, since `minkowski() { X; sphere(r); }` already is one.
+There is no way to write this in the OpenSCAD language: `minkowski()` only ever sums, and there is no minkowski-difference module to pair with it. That is the whole reason this exists. To shrink a solid by a ball, cube or octahedron, [`offset()` of a solid](Language-Extensions#offset-of-a-solid) is simpler; this one erodes by any shape.
 
 Eroding by a `cube()` is exact. Eroding by a `sphere()` leaves the result very slightly large, because a polyhedral sphere's inradius falls a little short of `r` — raise `$fn` to close the gap. Same cost profile as `minkowski()`: cheap on convex bodies, and rising with how concave the input is.
 

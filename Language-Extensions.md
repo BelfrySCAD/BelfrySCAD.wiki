@@ -1,6 +1,6 @@
 # Language Extensions
 
-Fifteen things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
+Sixteen things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
 else on the [language pages](Language-Reference) behaves as OpenSCAD does;
 where it falls short instead, that is a
 [difference](Language-Reference#differences-from-openscad) rather than an
@@ -13,6 +13,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`render()` as an expression](#render-as-an-expression) | Measure geometry you just built | `render-expr` |
 | [`children(separate=true)`](#childrenseparatetrue) | Splice forwarded children in as separate statements | `separate-children` |
 | [`minkowski_difference()`](#minkowski_difference) | Erosion — the inverse of `minkowski()` | `minkowski-diff` |
+| [`offset()` of a solid](#offset-of-a-solid) | Grow or shrink a solid: rounded, sharp or chamfered | `offset-3d` |
 | [`simplify()`](#simplify) | Cut a mesh's triangle count | `simplify-op` |
 | [`mesh_repair()`](#mesh_repair) | Make an almost-closed mesh into a solid | `mesh-repair` |
 | [`alpha_wrap()`](#alpha_wrap) | Shrink-wrap geometry in a closed skin | `alpha-wrap` |
@@ -134,9 +135,51 @@ minkowski_difference() {
 ```
 
 The first child is the body; each child after it is eroded away from it in
-turn. 3D only — for 2D, `offset(r=-N)` already erodes.
+turn. 3D only — for 2D, `offset(r=-N)` already erodes. To shrink a solid by a
+ball, cube or octahedron, [`offset()` of a solid](#offset-of-a-solid) is simpler;
+this one erodes by any shape.
 
 Full reference: [Other Modules ▸ minkowski_difference](Language-Other-Modules#minkowski_difference).
+
+---
+
+## `offset()` of a solid
+
+> Feature name **`offset-3d`** — `supported_feature("offset-3d")` is `1` here, `0` where it is missing.
+
+<img src="images/lang/offset-3d.png" width="260">
+
+**The problem it solves:** `minkowski()` with a sphere grows a solid with rounded edges, but
+nothing in OpenSCAD grows one with its edges kept **sharp** or **chamfered**, and nothing
+shrinks one at all. `offset()` does all of it, with the arguments it already takes in 2D:
+
+```openscad
+offset(delta = 2)                 block();   // every face out 2, edges and corners sharp
+offset(delta = 2, chamfer = true) block();   // edges and corners cut flat
+offset(r = 2, $fn = 24)           block();   // rounded
+offset(delta = -0.2) peg();                  // a clearance fit, sharp edges kept
+```
+
+- **`delta`** keeps edges and corners sharp, with no miter limit, as in 2D: a sharp edge's
+  corner reaches further than `delta`. Use `chamfer = true` to cut it instead.
+- **`chamfer = true`**: on a box, the same as `minkowski()` with an octahedron.
+- **`r`** rounds with a faceted ball whose corners lie on the true sphere. Its sides come from
+  `$fn`/`$fa`/`$fs` as in 2D, so with the defaults `r = 1` gets only five sides: **set `$fn`**.
+- A **negative** value shrinks: anything thinner than twice the distance disappears, and a
+  part can split in two. A positive one can close a slot or seal a cavity. Both are kept.
+
+The first real child decides between 2D and 3D, as for a boolean, and a child of the other kind
+is ignored with a warning. Cost grows with the triangle count, around 2 s for a 32-segment
+sphere, so it is meant for parts, not for dense scanned meshes.
+
+OpenSCAD ignores a solid inside `offset()` (with a warning) and draws nothing, so guard it:
+
+```openscad
+assert(!is_undef($_SUPPORTED_FEATURE) && supported_feature("offset-3d"),
+       "needs BelfrySCAD: OpenSCAD's offset() is 2D only");
+```
+
+Full reference: [Transformations ▸ offset](Language-Transformations#offset).
 
 ---
 
@@ -913,8 +956,9 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 | `levelset` | [`levelset()`](#levelset) |
 | `profile-time` | [`profile_time()`](#profile_time) |
 | `alpha-wrap` | [`alpha_wrap()`](#alpha_wrap) |
+| `offset-3d` | [`offset()` of a solid](#offset-of-a-solid) |
 
-Everything listed is at level `1` today. Eighteen names in all — every extension on this page has one.
+Everything listed is at level `1` today. Nineteen names in all — every extension on this page has one.
 
 The useful shape is an assert, which turns a silent wrong render into a clear stop:
 
@@ -936,6 +980,3 @@ module frame() {
 
 ---
 
-Note that a *positive* 3D offset needs no extension —
-`minkowski() { X; sphere(r); }` already is one, which is why `offset()`
-remains 2D-only exactly as in OpenSCAD.

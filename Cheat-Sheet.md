@@ -61,7 +61,7 @@ Every statement, function and special variable on one page, with its arguments. 
 | `text(text, size = 10, font, halign, valign, spacing, direction, language, script, em)` | [Text](Language-2D-Primitives#text). See [Fonts](Fonts) |
 | `import("file.svg"/"file.dxf", …)` | [2D import](Language-Other-Modules#import) |
 | `projection(cut = false)` | [Flatten](Language-2D-to-3D#projection) a 3D shape to 2D |
-| `offset(r = …)`  `offset(delta = …, chamfer = false)` | [Grow or shrink](Language-Transformations#offset) a 2D shape |
+| `offset(r = …)`  `offset(delta = …, chamfer = false)` | [Grow or shrink](Language-Transformations#offset) a 2D shape, or † a solid |
 | `fill()` | [Fill](Language-Other-Modules#fill) a 2D shape's holes |
 
 ## 3D

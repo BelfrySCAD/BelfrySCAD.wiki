@@ -36,6 +36,7 @@ SPEC = {
     "hull": ("3d", None), "minkowski": ("3d", None),
     "intersection-for": ("3d", None),
     "minkowski-difference": ("3d", None),
+    "offset-3d": ("3d", None),             # delta=, chamfer=, r= side by side
     "linear-extrude": ("3d", None), "linear-extrude-twist": ("3d", None),
     "rotate-extrude": ("3d", None),
     "roof": ("3d", None), "roof-complex": ("3d", None), "roof-letter": ("3d", None),

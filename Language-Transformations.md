@@ -199,7 +199,7 @@ offset(r = ...)         // rounded offset
 offset(delta = ..., chamfer = false)    // straight offset
 ```
 
-**2D only.**
+A 2D shape or, as a [BelfrySCAD extension](Language-Extensions#offset-of-a-solid), a solid.
 
 | Argument | Positional | Default | Meaning |
 |---|---|---|---|
@@ -221,6 +221,24 @@ difference() { offset(r=1) circle(10); circle(10); }
 ```
 
 `r` wins if both are given, with OpenSCAD's warning. A bare `offset()` — or one whose `r` is not a number — means `offset(r = 1)`, not a pass-through.
+
+### Offsetting a solid
+
+<img src="images/lang/offset-3d.png" width="260">
+
+The same three modes work on a 3D child: every face moves the distance along its normal, `delta`
+keeps edges and corners sharp, `chamfer = true` cuts them flat, and `r` rounds them.
+
+```openscad
+offset(delta = 2)                 block();   // sharp
+offset(delta = 2, chamfer = true) block();   // edges cut flat
+offset(r = 2, $fn = 24)           block();   // rounded
+offset(delta = -1) my_part();               // shrink: thin walls vanish
+```
+
+The first real child decides whether the offset is 2D or 3D, as for a boolean; a child of the
+other kind is ignored with a warning. OpenSCAD has no 3D offset and ignores a solid here, so see
+[the extension](Language-Extensions#offset-of-a-solid) for details and how to guard a script.
 
 > BelfrySCAD 1.67 and earlier had `delta` and `chamfer` swapped — a plain `delta` offset came out chamfered and `chamfer = true` sharp — and cut a sharp corner off at twice the offset.
 
