@@ -184,7 +184,7 @@ Every automatic render — opening a file, saving with Automatic Reload and Prev
 | Group | Items |
 |---|---|
 | View presets | Top ⌘4, Bottom ⌘5, Left ⌘6, Right ⌘7, Front ⌘8, Back ⌘9, Isometric ⌘0, View All ⇧⌘V, Center ⇧⌘0 |
-| Editor | Split Right ⌘\\, Split Below ⇧⌘\\, Close Split (see [Code Editor](Code-Editor#split-editor)) |
+| Editor | Split Editor Right ⌘\\, Split Editor Below ⇧⌘\\, Close Editor Split (see [Code Editor](Code-Editor#split-editor)) |
 | Layout | Aspect Ratio ▸ 1:1, 4:3, 3:2, 16:10, 16:9, 2:1 (resizes the window to fit the viewport; see [Viewport and Navigation](Viewport-and-Navigation#aspect-ratio)), Reset Panel Layout |
 | Zoom | Zoom In ⌘], Zoom Out ⌘[ |
 | Modes | Spin ⌃⌘1, Perspective ⌃⌘2, Stereo ⌃⌘3 (which kind of stereo is **Preferences ▸ Viewport ▸ Stereo mode**) |

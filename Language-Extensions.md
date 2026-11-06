@@ -227,7 +227,7 @@ Full reference: [Other Modules ▸ mesh_repair](Language-Other-Modules#mesh_repa
 
 ## `alpha_wrap()`
 
-> Feature name **`alpha-wrap`** — `supported_feature("alpha-wrap")` is `1` here, `0` where it is missing.
+> Feature name **`alpha-wrap`** — `supported_feature("alpha-wrap")` is `2` here (`1` before `points=`), `0` where it is missing.
 
 **The problem it solves:** a simplified outer shell of a complex model — a "space claim" for an
 engine, without its bolts and fins — or a closed solid around geometry too broken to use, could not
@@ -237,6 +237,7 @@ hole and slot, and it needs a valid solid to start from.
 ```openscad
 alpha_wrap(alpha=3, offset=0.5) bracket();
 alpha_wrap() import("scan.stl");        // defaults scale with the model
+alpha_wrap(alpha=2, points=scan_points); // a point cloud
 ```
 
 Wraps all its 3D children together in one closed, manifold skin, as if shrink-wrapped:
@@ -269,6 +270,21 @@ alone, with a warning.
 It only ever grows the shape, and edges and corners come out rounded. This is BelfrySCAD's own
 implementation of the method in Portaneri et al., *Alpha Wrapping with an Offset* (SIGGRAPH 2022),
 which CGAL also implements.
+
+### Wrapping a point cloud
+
+`alpha_wrap(alpha, offset, points=[[x,y,z], ...]);` wraps a list of points with no faces, such as a
+scan or photogrammetry, into one closed solid:
+
+```openscad
+alpha_wrap(alpha=2, points=scan_points);
+vnf = render() { alpha_wrap(points=scan_points); };   // the wrapped mesh, as a value
+```
+
+Give `points=` or children, not both: both together is an error. A list that isn't all `[x, y, z]`
+numbers warns and wraps nothing. With no `alpha`, a point cloud gets the larger of 1/20 of its
+bounding-box diagonal and 1.5 × the median distance between neighbouring points: with an `alpha`
+smaller than the points' spacing, the wrap falls apart into one speck per point.
 
 ---
 
@@ -958,7 +974,7 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 | `alpha-wrap` | [`alpha_wrap()`](#alpha_wrap) |
 | `offset-3d` | [`offset()` of a solid](#offset-of-a-solid) |
 
-Everything listed is at level `1` today. Nineteen names in all — every extension on this page has one.
+Everything listed is at level `1` today, except `alpha-wrap`, which is at `2` since `points=`. Nineteen names in all — every extension on this page has one.
 
 The useful shape is an assert, which turns a silent wrong render into a clear stop:
 

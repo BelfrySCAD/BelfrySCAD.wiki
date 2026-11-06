@@ -184,7 +184,7 @@ foo() foo();                                // child-passing -> child
 
 ### Reading it
 
-Double-click any row to jump to that call site; right-click also offers the declaration. **Export CSV…** writes whichever tab you are looking at — the tree export carries a depth column and the caller chain, so rows stay meaningful once a spreadsheet sorts the nesting away.
+Double-click any row to jump to that call site; right-click also offers the declaration. **Export CSV…**, in the gear menu, writes whichever tab you are looking at — the tree export carries a depth column and the caller chain, so rows stay meaningful once a spreadsheet sorts the nesting away.
 
 Profiling adds overhead, so the absolute numbers are inflated; compare call sites against each other, not against an unprofiled render's total.
 

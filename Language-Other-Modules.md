@@ -278,6 +278,9 @@ ERROR: Unsupported file format while trying to import file '"part.xyz"', import(
   are merged, not canceled.
 - **Curves:** Béziers use at least 20 segments, or `$fn` if larger. Arcs and
   circles follow `$fn`/`$fa`/`$fs` like `circle()`.
+- **Pictures:** an SVG whose only content is an embedded bitmap (an
+  `<image>`, no shapes) imports nothing, with a warning. Trace it into paths
+  first, for example with Inkscape's **Path ▸ Trace Bitmap**.
 
 **DXF** joins loose segments into outlines as OpenSCAD does.
 - **Points:** every point is snapped to a 1/1024 grid.

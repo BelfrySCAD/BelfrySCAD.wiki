@@ -8,7 +8,7 @@ The pairing is the point: the table and the picture are the same data, and a
 selection in one is a selection in the other — here row 2 is selected in the
 table and the matching vertex is picked out in red on the star.
 
-Choose **Bezier Path** from the mode menu and a point list is read as cubic control points instead. A
+Choose **Bezier Path** from **Path Type** in the gear menu and a point list is read as cubic control points instead. A
 different path below — twelve points, not the star — because a star's corners
 are not meaningful control data. The anchors sit on the curve and the handles
 reach off it, so you can see what each point is doing; row 1 is selected, and
@@ -82,6 +82,33 @@ Dialogs are non-modal — leave several open side by side. The drawing editors �
 
 ---
 
+## The gear menu
+
+Every viewer keeps its options behind a **gear button at the bottom left**. The bottom row holds only **Reset**, **Cancel** and **Save** (**Dismiss** in a read-only viewer), plus a status readout where a window has one, such as the VNF validation result or the tile seam check.
+
+- A checkbox is a ticked entry.
+- A dropdown is a submenu.
+- A number is a submenu of values, or asks in a dialog when the range is wide, as **Length** does.
+- A button is a plain entry.
+
+An option that only applies sometimes appears only then. **Degree**, for example, is there only in the Bezier and NURBS modes.
+
+| Viewer | In the gear menu |
+|---|---|
+| Grid | Display Mode, Degree u/v (NURBS modes), Wrap, Show Vertices, Drag Snap |
+| Path (2D and 3D) | Show Vertices, Close Path, Fixed Length, Length, Path Type, Degree, Copy corners |
+| Region | Show Vertices, Fill |
+| Affine | Show Vertices, Reset to Identity |
+| Matrix | Reset to Identity |
+| VNF | Show Vertices, Validate |
+| VNF Tile | Show Vertices, Validate, Show tiling |
+| Heightfield | Style, Show points, Show tiling, Z Scale, Import Image…, Normalize… |
+| Profile results | Export CSV… |
+
+Controls that act on a table stay beside it: the **+**/**–** and **Add Face** buttons, **Add Key**/**Delete Key**, **Add Command**, the Grid's **Row** and the Region's **Path** selectors, and the affine editor's tool tabs.
+
+---
+
 ## Selecting and viewing
 
 Selected vertices blink red/white as dodecahedron markers, sized to stay about 9 px on screen regardless of zoom or projection. Hovering one shows its index and coordinates.
@@ -106,9 +133,9 @@ Table and viewport selection stay in sync in both directions.
 Opened via **Edit as…**, a viewer gains Save and Cancel.
 
 - Type into a table cell — invalid input reverts, the 3D preview updates live.
-- **Drag a vertex** in the viewport to move it — press on the marker and drag; a drag that starts off every vertex turns or pans the view as usual. In VNFViewer a plain drag grabs a vertex only while **Show Vertices** is on, so a mesh with them hidden still orbits; **⌘ + drag** grabs one either way. A bottom overlay shows the plane you're constrained to (`Plane: XY`), chosen automatically as the two axes most perpendicular to your view — the third can't be controlled by a 2D mouse anyway.
+- **Drag a vertex** in the viewport to move it — press on the marker and drag; a drag that starts off every vertex turns or pans the view as usual. In VNFViewer a plain drag grabs a vertex only while **Show Vertices** is on, so a mesh with them hidden still orbits; **⌘ + drag** grabs one either way. A bottom overlay shows the plane you're constrained to (`Plane: XY`), chosen automatically as the two axes most perpendicular to your view — the third can't be controlled by a 2D mouse anyway. Drag a vertex to the edge of the view and the view scrolls gently to follow it; an arrow-key nudge keeps the vertex fully in view.
 - **Arrow keys** nudge every selected vertex, snapping to one axis at a time so a press always reads as one changed coordinate. Default step 1.0; **⌘** gives 0.1, **⇧** gives 10.
-- **Reset** restores the value you opened with. Matrix viewers also offer **Reset to Identity**.
+- **Reset** restores the value you opened with. Matrix viewers also offer **Reset to Identity** in the gear menu.
 - **⌘Z / ⇧⌘Z** undo within the dialog. A whole drag or nudge gesture is one undo step, not one per frame.
 
 **Save** writes the edited value back to that exact source span and triggers a render, as one undo step on the main editor's stack. **Cancel** discards everything. Nothing is written until you press Save.
@@ -167,7 +194,7 @@ Pause in the debugger, right-click `part`, and **View as VNF…** shows the mesh
 Beyond vertex editing:
 
 - **Close Path** connects the last vertex back to the first.
-- **The mode menu** says how the point list is read — see below. Like Close Path, it is a way of *looking* at the points: the literal is the same list in every mode, so the mode is never written back.
+- **Path Type** says how the point list is read — see below. Like Close Path, it is a way of *looking* at the points: the literal is the same list in every mode, so the mode is never written back.
 - **Right-click a line segment ▸ Add Vertex** inserts a point exactly where you clicked. Right-click off the path and **Add Vertex** appends a point there instead — how an empty new path is built. In 3D the point lands on the plane facing you through the last point.
 - **Right-click a vertex ▸ Delete Vertex**, or select and press Delete/Backspace.
 
@@ -176,15 +203,17 @@ Beyond vertex editing:
 | Mode | The points are… |
 |---|---|
 | **Path** | joined by straight segments |
-| **Bezier Path** | Bezier control points, of the **Degree** beside the menu — BOSL2's `bezier_path()` |
+| **Bezier Path** | Bezier control points, of the **Degree** in the gear menu — BOSL2's `bezier_path()` |
 | **NURBS Path** | the control points of a NURBS curve — `nurbs_curve(points, degree)`, with the control polygon drawn in grey under it |
 | **NURBS Interpolated Path** | points the curve passes *through* — `nurbs_curve(nurbs_interp(points, degree))` |
 
-**Degree** applies to the Bezier and NURBS modes. It is capped at one less than the number of points, and lowered automatically if you delete points below that, so the curve never breaks. Where BOSL2 would refuse the points (a repeated neighbour, say), the plain polyline is drawn instead, so the points never vanish.
+**Degree** applies to the Bezier and NURBS modes. It is capped at one less than the number of points, so deleting points lowers it and the curve never breaks. Add points again and it comes back to the degree you chose, or the degree of the `bezier_path()` or NURBS call you opened. Where BOSL2 would refuse the points (a repeated neighbour, say), the plain polyline is drawn instead, so the points never vanish.
 
 ### Bezier paths
 
 Every N+1 points form one segment of degree N (default 3), sharing endpoints. Open paths need N·k+1 points, closed paths N·k; points that don't complete a segment are left out. Each curve tessellates to 32 segments.
+
+**Add Vertex** off the end of the path completes the unfinished segment: a path that isn't a whole number of segments gets only the points it needs, and a complete one gets a whole new segment. The point you click is the new segment's end.
 
 **Cubic (degree 3)** gets full Bezier editing:
 
@@ -210,7 +239,7 @@ Types are detected automatically from the existing handle geometry when you swit
 
 In **NURBS Interpolated Path**, **right-click a point ▸ Corner** lets the curve turn sharply there instead of passing through smoothly; a corner is drawn as a diamond. An open curve's two end points can't be corners — they are already.
 
-The corners show under the view as `corners=[3, 5]`, with **Copy** to put that on the clipboard, ready to paste into a `nurbs_interp()` call.
+The gear menu's **Copy corners=[3, 5]** entry puts the corners on the clipboard, ready to paste into a `nurbs_interp()` call.
 
 Opened on the points of a **`nurbs_interp()` call** — its first argument or `points=`, also inside `nurbs_curve()` — the editor starts in this mode with that call's degree, `closed=` and `corners=` where they are literals, and **Save writes the corners back into the call** along with the points: replacing `corners=`, adding it, or removing it when none are left. A `corners=` the script works out is left alone. Corners follow their points as points are added and deleted.
 
@@ -218,8 +247,8 @@ Opened on the points of a **`nurbs_interp()` call** — its first argument or `p
 
 For laying out something whose length along the path matters, such as a tube or a cable, the path editor can hold the path's lengths as you drag. It works on open 2D paths in every mode.
 
-- **Length** shows the path's total length. Type a new one to scale the whole path about its first point. This works with or without Fixed Length.
-- **Fixed Length**: tick it, and dragging or nudging a point keeps every piece of the path at its length. The first point never moves, and the rest of the path trails behind the point you drag.
+- **Fixed Length**: tick it in the gear menu, and dragging or nudging a point keeps every piece of the path at its length. The first point never moves, and the rest of the path trails behind the point you drag.
+- **Length** shows the path's total length, in the gear menu while Fixed Length is on. Set a new one to scale the whole path about its first point.
 - **Right-click a point ▸ Pin** keeps that point where it is. Pinned points and the first point are drawn as diamonds. Dragging a point between two pins bends only that span, and the point stops once the span is pulled straight. A span can't be pulled out further than straight, so two pins can't end up further apart than the length between them.
 - **Option-drag** (Alt on Windows/Linux) slides a point along the path. Its two neighbouring pieces trade length and their total stays the same. The readout at the bottom shows how far along the path the point is. The ends and pinned points can't slide.
 
@@ -405,7 +434,7 @@ A splitter with the mesh on the left and **Vertices** / **Faces** tabs on the ri
 
 Winding isn't inferred from geometry, so a new face may come out backwards. Reverse it if the magenta backface is showing.
 
-**Validate** checks the mesh for holes, flipped faces, T-joints, faces passing through each other and overlapping coplanar faces, highlights what it finds on the solid, and sums it up beside the button. It runs only when you press it, since the face-against-face tests are the slow part and a mesh is usually opened to look at rather than to audit.
+**Validate** checks the mesh for holes, flipped faces, T-joints, faces passing through each other and overlapping coplanar faces, highlights what it finds on the solid, and sums it up in the bottom row. It runs only when you press it, since the face-against-face tests are the slow part and a mesh is usually opened to look at rather than to audit.
 
 The viewport's right-click **Reference** menu adds images and a model to compare against or trace over — see [Reference geometry in 3D](#reference-geometry-in-3d).
 
@@ -413,7 +442,7 @@ The viewport's right-click **Reference** menu adds images and a model to compare
 
 A VNF whose X and Y all lie in the unit square is also offered as a **VNF Tile** — the shape of a BOSL2 `texture=` tile. It is the VNFViewer plus three things a lone mesh cannot show:
 
-- **Show tiling** draws the tile's eight neighbors around it in gray, so the seams between copies are visible. The neighbors can't be picked.
+- **Show tiling**, in the gear menu, draws the tile's eight neighbors around it in gray, so the seams between copies are visible. The neighbors can't be picked.
 - A live **seam check** reads *Tiles cleanly*, or *Won't tile* with what BOSL2 would reject: vertices outside the unit square, or edge vertices with no twin at the same height on the opposite edge.
 - Dragging or typing an **edge vertex moves its twin** on the opposite edge with it, so a seam that matched keeps matching.
 
@@ -425,12 +454,18 @@ A VNF whose X and Y all lie in the unit square is also offered as a **VNF Tile**
 
 Editing row 0 of a 9-column control net: the whole row is highlighted in the
 table and its points are picked out in the viewport, so a drag and a typed
-coordinate are interchangeable. **Grid Faces** and the wrap mode control how
+coordinate are interchangeable. **Display Mode** and **Wrap** control how
 the net is closed into a surface.
 
 **GridViewer** handles a list of lists of points — a surface control net, a set of profile rings. **RegionViewer** handles a list of closed paths, the shape `import()` returns for SVG and DXF, and what `polygon(paths=…)` describes. Both use the same selection, dragging, nudging and add/delete conventions as PathViewer, with the table showing one row or path at a time.
 
-The grid's surface menu offers **Grid Only** (the net alone), **Grid Faces** (flat quads, the default), **Bezier Patch** (a smooth bicubic patch, offered only for an exact 4×4 grid), and, for any rectangular grid, **NURBS Surface** (the grid as a NURBS control net — BOSL2's `nurbs_patch_points()`) and **NURBS Interpolated Surface** (a surface passing through every point — `nurbs_interp_surface()`). The NURBS modes add **Degree u/v**: u runs down the rows, v along each. The wrap menu — **No Wrap**, **Wrap Columns**, **Wrap Rows**, **Wrap Both** — closes the net, or the surface, in either direction. Like the path editor's mode, none of this is written back.
+**Display Mode**, first in the gear menu, offers **Grid Only** (the net alone), **Grid Faces** (flat quads, the default), **Bezier Patch** (a smooth bicubic patch, offered only for an exact 4×4 grid), and, for any rectangular grid, **NURBS Surface** (the grid as a NURBS control net — BOSL2's `nurbs_patch_points()`) and **NURBS Interpolated Surface** (a surface passing through every point — `nurbs_interp_surface()`). The NURBS modes add **Degree u/v**: u runs down the rows, v along each. Like the path's Degree, each is capped by the number of points and comes back to your choice when there are enough again. **Wrap** — **No Wrap**, **Wrap Columns**, **Wrap Rows**, **Wrap Both** — closes the net, or the surface, in either direction. Like the path editor's mode, none of this is written back.
+
+In the grid editor:
+
+- **Drag Snap** — **Off**, **10**, **1** or **0.1** — makes a dragged vertex land on multiples of that step, the same steps the arrow keys move by. Only the two coordinates you are dragging snap; the third keeps its value. **Off**, the default, drags freely. Your choice carries over to the next grid editor you open in the session.
+- **Set X/Y/Z of a row or column** gives one coordinate of many points the same value. Right-click a table cell for **Set Z of Row r…** and **Set Z of Column c…** (for that cell's axis). Right-click an X, Y or Z column heading to set that axis for the row shown, or a point number to set an axis along that column. It asks once, starting from the first point's value, and is one undo step. It works in **Bezier Patch** mode too, which makes flattening a patch's edge quick.
+- After an arrow-key nudge the vertex stays selected.
 
 In the region editor, right-clicking off every line offers **Add Vertex**, which appends a point to the path the table is showing, and **Add Path**, which starts a new one there as a small rectangle. A new, empty region is built that way, and can be traced over a [background image](#tracing-over-a-background-image) like a path.
 
@@ -466,16 +501,16 @@ table and the viewport keep each other's selection in step either way.
 **Right-clicking a row or column header** offers Duplicate and Delete for that
 line.
 
-**Z scale** exaggerates the preview only, never the stored heights. A height
+**Z Scale**, in the gear menu, exaggerates the preview only, never the stored heights. A height
 map's values are often a small fraction of its width and render as a flat
-sheet; 15%–400% are offered as presets and anything positive can be typed.
+sheet; 15%–400% are offered as presets, and **Other…** takes any positive percentage.
 
 A 3×3 array of numbers legitimately offers **Heightfield**, **Matrix** *and*
 **Path** at once — each is a true reading of the same literal.
 
 ### Building a field from an image
 
-**Import Image…** replaces the field with one sampled from a picture's
+**Import Image…**, in the gear menu, replaces the field with one sampled from a picture's
 brightness — a grayscale terrain map, a logo to emboss, a texture.
 
 ![Importing a heightfield from an image](images/heightfield-import.png)
@@ -498,7 +533,7 @@ one that comes out wrong is ⌘Z away rather than something to be careful about.
 
 ### Normalize…
 
-Rescales every height into a range you give — 0 to 1 by default — **keeping
+**Normalize…**, in the gear menu, rescales every height into a range you give — 0 to 1 by default — **keeping
 the shape of the field**. The dialog shows the field's current range first, so
 you can see what is being replaced.
 
@@ -510,7 +545,7 @@ here.
 
 ## Matrix viewers
 
-**MatrixViewer** shows a square matrix, 2×2 to 5×5; **AffineMatrixViewer** shows a 3×3 (2D) or 4×4 (3D) affine transform with a live preview of what it does to a reference square or cube — the first corner marked red, so a mirroring transform is obvious. Both are editable with Save/Cancel and offer **Reset to Identity** alongside **Reset**.
+**MatrixViewer** shows a square matrix, 2×2 to 5×5; **AffineMatrixViewer** shows a 3×3 (2D) or 4×4 (3D) affine transform with a live preview of what it does to a reference square or cube — the first corner marked red, so a mirroring transform is obvious. Both are editable with Save/Cancel, and the gear menu offers **Reset to Identity**.
 
 In the editor, **Translate**, **Rotate**, **Scale** and **Skew** tabs compose a new operation onto the matrix with **Apply**, applied after what is already there, rather than making you work out the numbers. Rotate and Scale take a centre, filled in from the matrix's current translation, so turning or scaling in place needs no typing.
 
