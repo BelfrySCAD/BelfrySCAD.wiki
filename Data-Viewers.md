@@ -78,7 +78,7 @@ Every 3D viewer embeds the **same viewport** the main window uses. Perspective/o
 
 Viewers showing 3D data — VNF, heightfield, and a 3D path, grid, turtle or affine transform — also get the main window's [view cube](Viewport-and-Navigation#the-view-cube). Click a face to turn to it, **right-click** it for a menu of the named views (Top, Bottom, Left, Right, Front, Back, Isometric, View All, Center, with their shortcuts), and **double-click** it for Isometric. The 2D viewers have none: their view is locked top-down.
 
-Dialogs are non-modal — leave several open side by side. The drawing editors — path, region and turtle — open at **90% of the screen**, centred, with a maximize button, since tracing over anything needs the room.
+Dialogs are non-modal — leave several open side by side. The drawing editors — path, region, turtle and grid — open at **90% of the screen** the first time, centred, with a maximize button, since tracing over anything needs the room. After that each kind reopens at the size and place it was last closed.
 
 ---
 
@@ -275,7 +275,9 @@ In **NURBS Interpolated Path**, interpolation shapes the whole curve at once. Ot
 
 The 2D path, region and turtle editors can show **a picture under the shape** — a scan, a photo, a drawing — to trace over. Here the turtle has gone three-quarters of the way round a sketched outline; the image's own line still shows at the corner it has yet to reach. Row 3 is selected in the table, and the arc it drew is picked out in red; the green arrow is where the turtle starts, the blue dots are the joints you can drag, and the black arrowhead is where it ends up facing.
 
-The image is drawn at half strength under the shape, and a region's fill turns see-through while one is showing. It is **never written into the script**. It is kept for the session per editor — by the name of the literal — so closing the editor and opening it again, or saving from **New ▸** and reopening with **Edit as…**, finds it where you left it.
+The image is drawn at half strength under the shape, and a region's fill turns see-through while one is showing. It is **never written into the script**. It is kept for the session per editor — by the name of the literal — so closing the editor and opening it again, or saving from **New ▸** and reopening with **Edit as…**, finds it where you left it. The same picture loaded in another editor starts at the same size, place and rotation, so several shapes can be traced over one scan.
+
+While **Adjust BG Image…** is on, a label in the bottom-left corner gives the image's size, where its anchor sits, any rotation, and its **scale**: 100% is one pixel of the file to one unit.
 
 Everything is on the viewport's right-click menu:
 
@@ -466,6 +468,8 @@ In the grid editor:
 - **Drag Snap** — **Off**, **10**, **1** or **0.1** — makes a dragged vertex land on multiples of that step, the same steps the arrow keys move by. Only the two coordinates you are dragging snap; the third keeps its value. **Off**, the default, drags freely. Your choice carries over to the next grid editor you open in the session.
 - **Set X/Y/Z of a row or column** gives one coordinate of many points the same value. Right-click a table cell for **Set Z of Row r…** and **Set Z of Column c…** (for that cell's axis). Right-click an X, Y or Z column heading to set that axis for the row shown, or a point number to set an axis along that column. It asks once, starting from the first point's value, and is one undo step. It works in **Bezier Patch** mode too, which makes flattening a patch's edge quick.
 - After an arrow-key nudge the vertex stays selected.
+- The gear menu's settings are remembered per grid, by the name of the variable it is assigned to, for the session. A grid not opened yet starts with the settings last used, even after a restart.
+- A surface's back is drawn magenta, as in the main viewport, so a stretch wound inside-out shows.
 
 In the region editor, right-clicking off every line offers **Add Vertex**, which appends a point to the path the table is showing, and **Add Path**, which starts a new one there as a small rectangle. A new, empty region is built that way, and can be traced over a [background image](#tracing-over-a-background-image) like a path.
 

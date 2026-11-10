@@ -241,13 +241,15 @@ They live in a `BelfrySCAD/backups` folder in your per-user data folder: `~/Libr
 
 ## The window stops responding to input
 
+If the window still responds but has stopped updating on screen (common on macOS after reconnecting a display), try **Window ▸ Redraw Window**, or **Window ▸ Move Tab to New Window**, which also works on a window's last tab.
+
 On macOS and Linux, send the process `SIGUSR1`:
 
 ```bash
 kill -USR1 <pid>
 ```
 
-BelfrySCAD writes a snapshot of its window state to its terminal output and to `~/.cache/BelfrySCAD/crash.log`: any modal dialog or popup, which widget has the focus, every window and whether it is exposed (actually being drawn), the screens, the last mouse or key event it received, the recent window events, and every thread's Python stack. That is usually what tells a hidden dialog swallowing input apart from a window that has stopped being drawn. Attach it to a bug report.
+(If the menus still work, **Help ▸ Write Diagnostic Report…** does the same.) BelfrySCAD writes a snapshot of its window state to its terminal output and to `~/.cache/BelfrySCAD/crash.log`: any modal dialog or popup, which widget has the focus, every window and whether it is exposed (actually being drawn), the screens, the last mouse or key event it received, the recent window events, and every thread's Python stack. That is usually what tells a hidden dialog swallowing input apart from a window that has stopped being drawn. Attach it to a bug report.
 
 `crash.log` also records the traceback when BelfrySCAD dies outright, which is worth attaching too.
 

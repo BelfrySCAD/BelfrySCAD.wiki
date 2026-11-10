@@ -1,0 +1,89 @@
+# Demo Scripts
+
+A demo script types code into the editor at a steady pace and drives the 3D view, for a live demo or a screen recording. You never have to type in front of an audience, and every take of a recording comes out the same.
+
+**File ▸ Play Demo Script…** plays one. **File ▸ Record Demo Script** writes one from what you do.
+
+---
+
+## Writing one
+
+A demo script is plain text, usually saved with a `.demo` extension. Each line is one of these:
+
+- **Code:** any line not starting with `@` is typed into the editor, followed by a newline.
+- **A directive:** a line starting with `@`. It may end in a `//` comment.
+- **Code starting with `@`:** write `@@` to type a line that begins with `@`.
+
+```
+@new
+@rate 12                // characters per second
+include <BOSL2/std.scad>
+
+cuboid([30, 20, 10], rounding=2);
+@preview
+@pause key              // wait for the presenter
+@rotate 30 20 over 1.5s
+@zoom 2 over 1s
+```
+
+| Directive | Does |
+|---|---|
+| `@new` | opens a new tab to type into |
+| `@tab 2` | switches to the second tab. A tab that doesn't exist is reported on the console and skipped |
+| `@rate 8` | typing speed in characters per second, from that line on (default 8) |
+| `@speed 1.5` | plays everything after it 1.5 times as fast: typing, pauses and camera moves |
+| `@type TEXT` | types TEXT exactly as written, spaces and `//` included, with no newline after it |
+| `@goto 3 5` | moves the cursor to line 3, column 5 |
+| `@goto start` / `@goto end` | moves the cursor to the start or end of the text |
+| `@delete 4` | deletes the 4 characters after the cursor, one at a time |
+| `@scroll 40` | scrolls the editor so line 40 is at the top (`over 1s` sets how long; 0.3 s if left off) |
+| `@pause 3` | waits 3 seconds |
+| `@pause key` | waits until you press Space (or a presenter remote's "next") |
+| `@preview` / `@render` | runs Preview (F5) or Render (F6), and waits until the result is on screen |
+| `@view front` | goes to a View-menu view: `top`, `bottom`, `left`, `right`, `front`, `back`, `iso`, `all` or `center` |
+| `@rotate 30 20 over 1.5s` | swings the camera to azimuth 30, elevation 20 (1 s if `over` is left off) |
+| `@zoom 1.5 over 1s` | zooms in 1.5 times; below 1 zooms out (0.5 s if `over` is left off) |
+| `@zoom 2 at 10 0 5` | zooms, ending centred on the point [10, 0, 5] |
+
+The whole script is checked before anything plays. A line it can't read is reported on the console by its line number, and nothing runs.
+
+Text is inserted directly, not as key presses, so auto-indent and bracket closing never change what the script types.
+
+---
+
+## Playing one
+
+**File ▸ Play Demo Script…** asks for a script and plays it into the tab in front, at the cursor. If the tab in front is itself a demo script (a recording, or an open `.demo` file), it plays that one, unsaved edits included, without asking. In that case it never types into the script itself: it starts on the script's opening `@new` or `@tab`, or in a new tab if there is neither.
+
+While a demo plays:
+
+| Key | |
+|---|---|
+| Space, PageDown, → | pause and resume, wherever the demo is, mid-word or mid-camera move. Also continues a `@pause key` |
+| ↑ / ↓ | faster or slower, by a quarter each press, between 0.25× and 4×. The speed shows in the status bar |
+| Esc | stops the demo, keeping what it typed |
+
+A presenter remote works as a clicker: its "next" button is PageDown or →. The demo owns the keyboard while it plays, so every other plain key is ignored, menu shortcuts included. A remote's other buttons, F5 for "start slideshow" or B for a black screen, change nothing. Keys with ⌘, Ctrl or Alt still work, so you can always quit.
+
+---
+
+## Recording one
+
+Choose **File ▸ Record Demo Script**, work as usual, then choose it again to stop. The script opens in a new tab named `demo.demo`, ready to tidy up and play. **Save As…** on it keeps the `.demo` name.
+
+Recording starts in the tab in front, and the script begins with a `@tab` naming it, so playing it back types into that same tab.
+
+It records **what** you did, not how fast you did it:
+
+- **Typing** becomes lines of code, `@type`, `@delete` and `@goto`. The demo types at its own `@rate`, however fast or slowly you typed.
+- **Moving the cursor** by clicking or with the arrow keys becomes a `@goto`.
+- **Scrolling the editor** by hand becomes a `@scroll`. Scrolling that typing or a cursor move caused is left out, since playing those back scrolls the same way.
+- **Switching tabs** becomes `@tab`, and **File ▸ New** becomes `@new`.
+- **Preview and Render** become `@preview` and `@render`.
+- **View-menu views** become `@view`.
+- **Turning and zooming** the camera become `@rotate` and `@zoom` once the camera has been still for 0.4 s. A zoom toward the pointer also moves the view's centre, which is written as `at X Y Z`.
+- **A gap of a second or more** becomes a `@pause`, rounded to the half second.
+
+Cursor moves, scrolls and camera moves are written once they have been still for 0.4 s, so a run of arrow keys or a long drag is one line.
+
+Panning isn't recorded, since there is no directive to play it back. A pan does show up in the next zoom's `at`, so the view catches up there. `@pause key` is never recorded either: add it where you want to stop and talk.

@@ -454,6 +454,24 @@ The parser is strict: a file either parses completely or not at all. While the s
 
 ---
 
+## Dropping files
+
+Drop a file on the window, or paste one copied in Finder or Explorer:
+
+- A `.scad` file opens in a tab.
+- A mesh or drawing (`.stl .obj .off .3mf .amf .x3d .wrl .svg .dxf`) inserts an `import("...");` line.
+- An image (`.png .jpg .jpeg .gif .bmp`) inserts a `surface(file="...");` line.
+
+Each file gets its own line, above the line you drop on (or the cursor's line, for a drop anywhere else in the window), at that line's indent. The path is relative to the tab's file, as OpenSCAD reads it; it is absolute in an unsaved tab. One drop is one Undo.
+
+---
+
+## Files changed by another program
+
+When another program changes a file you have open, BelfrySCAD reloads it by itself if **Design ▸ Automatic Reload and Preview** is on and the tab has no unsaved edits. Otherwise it asks, once per change: **Reload** or **Keep Mine**. If BelfrySCAD isn't the active app it waits until you come back to it.
+
+---
+
 ## Crash backups
 
 As in OpenSCAD, rendering a tab that has **unsaved edits** first writes its text to a backup file named `<name>-backup-XXXXXXXX.scad` (`unsaved-backup-…` for a tab never saved), and the Console says where: `Saved backup file: …`. There is one per tab, rewritten at each render and deleted when the tab or window closes — so a backup only outlives a crash.

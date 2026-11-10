@@ -108,12 +108,14 @@ On Windows and Linux every menu and menu item has an **Alt-key mnemonic**, the u
 | Examples ▸ | scripts that ship with BelfrySCAD, grouped as Basics, Functions and Advanced |
 | Close | ⌘W |
 | Save | ⌘S — previews too, but only with **Automatic Reload and Preview** on |
-| Save As… | ⇧⌘S |
+| Save As… | ⇧⌘S — refused onto a file another tab or window has open: close that one first |
 | Save All | ⌥⌘S — every modified tab in the window; an untitled one asks for a name, and canceling stops the rest |
 | Reload | ⌘R — re-reads the current file from disk (asks first if that would discard edits); does not render — **Design ▸ Reload and Preview** (F4) does both |
 | Export… | ⌘E — 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, POV-Ray, and SVG / PDF / DXF for 2D — see [Exporting](Exporting). If what is on screen is a Preview, it makes a Render first |
 | Quick Export… | **F7** — the save dialog already set to the format you exported last, written with that format's saved options and no options dialog. Before your first export it is a full Export… |
 | Export as Image… | saves the viewport as a PNG |
+| Play Demo Script… | types a script into the editor and drives the view, for a live demo or a recording — see [Demo Scripts](Demo-Scripts) |
+| Record Demo Script | checkable: writes a demo script from what you do, until chosen again |
 | Quit | ⌘Q — prompts per modified tab |
 
 ### Edit
@@ -145,16 +147,18 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 
 | Item | |
 |---|---|
-| About BelfrySCAD | version, license, and the versions of the libraries under it (in the application menu on macOS) |
 | Documentation | opens this wiki in your browser |
+| Cheat Sheet | the language on one page, BelfrySCAD's extensions included — see [Cheat Sheet](Cheat-Sheet) |
 | AI Chat Setup Guide | how to connect a provider — see [AI Chat](AI-Chat) |
-| Report an Issue… | opens the issue tracker in your browser |
-| Check for Updates… | asks whether a newer release is out |
-| Show Release Notes… | what changed in this release |
 | Font List… | every font `text()` can use, with the `font=` spec to copy — see [Fonts](Fonts) |
 | Color List | opens the Color List pane: every color name `color()` accepts — Web, XKCD or your own palettes — sortable and filterable, with the name to copy or insert. See [Colors](Colors) |
-| Welcome Screen… | reopens the welcome window |
 | Show Library Folder | opens the folder installed libraries live in (`~/Documents/OpenSCAD/libraries`, or `~/.local/share/OpenSCAD/libraries` on Linux), creating it if needed |
+| Welcome Screen… | reopens the welcome window |
+| Show Release Notes… | what changed in each release |
+| Check for Updates… | asks whether a newer release is out |
+| Report an Issue… | opens the issue tracker in your browser |
+| Write Diagnostic Report… | adds a snapshot of the window state to `~/.cache/BelfrySCAD/crash.log`, to attach to a bug report — see [Troubleshooting](Troubleshooting#the-window-stops-responding-to-input) |
+| About BelfrySCAD | version, license, and the versions of the libraries under it (in the application menu on macOS) |
 
 ### Design
 
@@ -194,11 +198,15 @@ These shortcuts are application-wide: they work while a [data viewer](Data-Viewe
 
 ### Window
 
-Minimize ⌘M, Zoom, New Window ⇧⌘N, Open in New Window…, Move Tab to New Window, Show Next Tab / Show Previous Tab (⇧⌘] / ⇧⌘[, or ⌃Tab / ⌃⇧Tab), Bring All to Front, Dock All Panes.
+Minimize ⌘M, Zoom, New Window ⇧⌘N, Open in New Window…, Move Tab to New Window, Redraw Window, Show Next Tab / Show Previous Tab (⇧⌘] / ⇧⌘[, or ⌃Tab / ⌃⇧Tab), Bring All to Front, Dock All Panes.
 
 Then what is shown: Show Editor Toolbar, Show 3D View Toolbar, Show Tools Toolbar, Show Tab Bar, the pane toggles (above), Show Status Bar and Show Testing.
 
 Multiple windows stay in sync: the same file open in two windows shares its text as you type, including unsaved changes.
+
+**Move Tab to New Window** moves unsaved edits with the tab, without asking to save. Moving a window's last tab closes that window.
+
+**Redraw Window** rebuilds the window in place, keeping its tabs, panes and unsaved edits. It is for a window that has stopped updating on screen, which can happen on macOS after displays are disconnected and reconnected. On macOS every window also does this by itself, two seconds after the displays stop changing. See [Troubleshooting](Troubleshooting#the-window-stops-responding-to-input).
 
 
 ### Examples
@@ -237,8 +245,10 @@ The tab bar spans the full window width, independently of how wide the editor do
 
 - Drag to reorder.
 - A modified tab is marked `*`; a read-only tab (a library file) is marked `(ro)`.
+- Tab names leave off `.scad` (a file with any other extension keeps it). [Preferences ▸ Editor](Preferences#editor-tab) can turn this off.
+- When the tabs don't all fit, the longest names shrink first, cut in the middle, until every tab is the same width. Short names stay whole. No name gets shorter than about 12 characters; past that the bar scrolls, with arrows at its ends.
 - **Hover a tab to see the file's full path.** The label is only the basename, so two files of the same name in different directories look identical until you hover. A buffer never saved says so rather than showing a path it does not have.
 - Opening a file while the only tab is an empty untitled one replaces it rather than adding a second.
 - **Window ▸ Move Tab to New Window** tears a tab off.
 
-Files open by: **File ▸ Open**, Recent Files, drag-and-drop onto the window, double-click in Finder (macOS), as command-line arguments, or Cmd-click on an `include`/`use` line (see [Code Editor](Code-Editor#opening-an-included-file)). With **Reopen the files that were open when BelfrySCAD last quit** on ([Preferences ▸ Editor](Preferences#editor-tab)), a launch with no file brings back the last session's tabs.
+Files open by: **File ▸ Open**, Recent Files, dropping a `.scad` file onto the window, double-click in Finder (macOS), as command-line arguments, or Cmd-click on an `include`/`use` line (see [Code Editor](Code-Editor#opening-an-included-file)). With **Reopen the files that were open when BelfrySCAD last quit** on ([Preferences ▸ Editor](Preferences#editor-tab)), a launch with no file brings back the last session's tabs.

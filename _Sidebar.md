@@ -16,6 +16,7 @@
 - [Debugger](Debugger)
 - [Customizer](Customizer)
 - [Animation](Animation)
+- [Demo Scripts](Demo-Scripts)
 - [Data Viewers](Data-Viewers)
 - [AI Chat](AI-Chat)
 - [Libraries](Libraries)
