@@ -92,7 +92,7 @@ A presenter remote works as a clicker: its "next" button is PageDown or →. The
 
 Choose **File ▸ Record Demo Script**, work as usual, then choose it again to stop. The script opens in a new tab named `demo.demo`, ready to tidy up and play. **Save As…** on it keeps the `.demo` name.
 
-Recording starts in the tab in front, and the script begins with a `@tab` naming it, so playing it back types into that same tab.
+Recording starts in the tab in front, and the script begins with a `@tab` naming it, so playing it back types into that same tab, then `@mainwin` lines giving the window's size and position, so it plays back at the same size.
 
 It records **what** you did, not how fast you did it:
 
@@ -100,7 +100,7 @@ It records **what** you did, not how fast you did it:
 - **Moving the cursor** by clicking or with the arrow keys becomes a `@goto`.
 - **Scrolling the editor** by hand becomes a `@scroll`. Scrolling that typing or a cursor move caused is left out, since playing those back scrolls the same way.
 - **Opening a file** becomes `@open`, with its path relative to the folder of the file in front when you started recording. Save As offers that folder for the script, so the paths stay right.
-- **Switching tabs** becomes `@tab`, **File ▸ New** becomes `@new`, **closing a tab** becomes `@close`, **showing or hiding a pane** becomes `@show` or `@hide`, **resizing or moving the window** becomes `@mainwin`, **scrolling a pane** becomes `@scroll` with a percentage, **changing a Customizer control** becomes `@set` (not typing, though the code changes too), and **exporting** becomes `@export`. An export made outside the recording's folder is written with its bare name, and the original path in a comment.
+- **Switching tabs** becomes `@tab`, **File ▸ New** becomes `@new`, **closing a tab** becomes `@close`, **showing or hiding a pane** becomes `@show` or `@hide`,  **scrolling a pane** becomes `@scroll` with a percentage, **changing a Customizer control** becomes `@set` (not typing, though the code changes too), and **exporting** becomes `@export`. An export made outside the recording's folder is written with its bare name, and the original path in a comment.
 - **Preview and Render** become `@preview` and `@render`.
 - **View-menu views** become `@view`.
 - **Turning and zooming** the camera become `@rotate` and `@zoom` once the camera has been still for 0.4 s. A zoom toward the pointer also moves the view's centre, which is written as `at X Y Z`.
