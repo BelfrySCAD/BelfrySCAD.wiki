@@ -35,6 +35,9 @@ cuboid([30, 20, 10], rounding=2);
 | `@close` | closes the tab in front, without asking to save. A tab with unsaved edits of your own, made before the demo reached it, is left open instead, so a demo never throws away your work |
 | `@export out/part.stl` | makes a Render if what's on screen is a Preview, then exports it, in the format the name gives, with the options you used last for that format. See [Opening files](#opening-files) |
 | `@show customizer` / `@hide console` | shows or hides a docked pane: `editor`, `console`, `customizer`, `debugger`, `animate`, `ai`, `testing`, `docs` or `colors` |
+| `@show customizer 300` | shows the pane 300 pixels wide (high, for a pane docked at the top or bottom). It can't grow past the room the rest of the window leaves |
+| `@mainwin size 1280 800` | resizes the main window, for a recording at a set size |
+| `@mainwin position 100 100` | moves the main window |
 | `@scroll customizer 40%` | scrolls a pane 40% of the way down; `end` is the bottom (`over 1s` sets how long) |
 | `@set width 30` | sets a Customizer parameter, as moving its control would: the control moves, the code changes, and the preview follows if Automatic update is on. The value is written as in the code: `30`, `true`, `"text"`, `[1, 2, 3]` |
 | `@tab 2` | switches to the second tab. A tab that doesn't exist is reported on the console and skipped |
@@ -97,7 +100,7 @@ It records **what** you did, not how fast you did it:
 - **Moving the cursor** by clicking or with the arrow keys becomes a `@goto`.
 - **Scrolling the editor** by hand becomes a `@scroll`. Scrolling that typing or a cursor move caused is left out, since playing those back scrolls the same way.
 - **Opening a file** becomes `@open`, with its path relative to the folder of the file in front when you started recording. Save As offers that folder for the script, so the paths stay right.
-- **Switching tabs** becomes `@tab`, **File ▸ New** becomes `@new`, **closing a tab** becomes `@close`, **showing or hiding a pane** becomes `@show` or `@hide`, **scrolling a pane** becomes `@scroll` with a percentage, **changing a Customizer control** becomes `@set` (not typing, though the code changes too), and **exporting** becomes `@export`. An export made outside the recording's folder is written with its bare name, and the original path in a comment.
+- **Switching tabs** becomes `@tab`, **File ▸ New** becomes `@new`, **closing a tab** becomes `@close`, **showing or hiding a pane** becomes `@show` or `@hide`, **resizing or moving the window** becomes `@mainwin`, **scrolling a pane** becomes `@scroll` with a percentage, **changing a Customizer control** becomes `@set` (not typing, though the code changes too), and **exporting** becomes `@export`. An export made outside the recording's folder is written with its bare name, and the original path in a comment.
 - **Preview and Render** become `@preview` and `@render`.
 - **View-menu views** become `@view`.
 - **Turning and zooming** the camera become `@rotate` and `@zoom` once the camera has been still for 0.4 s. A zoom toward the pointer also moves the view's centre, which is written as `at X Y Z`.
