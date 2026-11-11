@@ -31,6 +31,7 @@ cuboid([30, 20, 10], rounding=2);
 |---|---|
 | `@enter` | types a Return |
 | `@new` | opens a new tab to type into |
+| `@open parts/gear.scad` | opens a file, or switches to its tab if it is already open. See [Opening files](#opening-files) |
 | `@tab 2` | switches to the second tab. A tab that doesn't exist is reported on the console and skipped |
 | `@rate 8` | typing speed in characters per second, from that line on (default 8) |
 | `@speed 1.5` | plays everything after it 1.5 times as fast: typing, pauses and camera moves |
@@ -50,6 +51,14 @@ cuboid([30, 20, 10], rounding=2);
 The whole script is checked before anything plays. A line it can't read is reported on the console by its line number, and nothing runs.
 
 Text is inserted directly, not as key presses, so auto-indent and bracket closing never change what the script types.
+
+### Opening files
+
+`@open` takes a path relative to the folder the demo script is in, such as `@open gear.scad` or `@open parts/gear.scad`. Quotes around the name are optional, and spaces in it are fine.
+
+The file has to be inside the script's folder or a folder within it. Absolute paths, `~`, and paths that lead out of the folder (with `..` or through a link) are refused. That way a demo script someone sends you can only open files that came with it, never put another file of yours on screen. A refused or missing file stops the demo with a message on the console.
+
+A recording that hasn't been saved yet opens files from the folder it was recorded in.
 
 ---
 
@@ -80,12 +89,13 @@ It records **what** you did, not how fast you did it:
 - **Typing** becomes lines of code, `@enter` for an empty line, `@type`, `@delete` and `@goto`. The demo types at its own `@rate`, however fast or slowly you typed.
 - **Moving the cursor** by clicking or with the arrow keys becomes a `@goto`.
 - **Scrolling the editor** by hand becomes a `@scroll`. Scrolling that typing or a cursor move caused is left out, since playing those back scrolls the same way.
+- **Opening a file** becomes `@open`, with its path relative to the folder of the file in front when you started recording. Save As offers that folder for the script, so the paths stay right.
 - **Switching tabs** becomes `@tab`, and **File ▸ New** becomes `@new`.
 - **Preview and Render** become `@preview` and `@render`.
 - **View-menu views** become `@view`.
 - **Turning and zooming** the camera become `@rotate` and `@zoom` once the camera has been still for 0.4 s. A zoom toward the pointer also moves the view's centre, which is written as `at X Y Z`.
 - **A gap of a second or more** becomes a `@pause`, rounded to the half second.
 
-Cursor moves, scrolls and camera moves are written once they have been still for 0.4 s, so a run of arrow keys or a long drag is one line.
+Cursor moves, scrolls and camera moves are written once they have been still for 0.4 s, so a run of arrow keys or a long drag is one line. Several `@goto` or `@scroll` lines in a row become the last of them, `@pause` lines in a row one pause of their total, and `@type` lines in a row one.
 
 Panning isn't recorded, since there is no directive to play it back. A pan does show up in the next zoom's `at`, so the view catches up there. `@pause key` is never recorded either: add it where you want to stop and talk.
