@@ -13,12 +13,13 @@ A demo script is plain text, usually saved with a `.demo` extension. Each line i
 - **Code:** any line not starting with `@` is typed into the editor, followed by a newline.
 - **A directive:** a line starting with `@`. It may end in a `//` comment.
 - **Code starting with `@`:** write `@@` to type a line that begins with `@`.
+- **A blank line** types nothing, so you can space a script out to read it. To type an empty line, write `@enter`.
 
 ```
 @new
 @rate 12                // characters per second
 include <BOSL2/std.scad>
-
+@enter
 cuboid([30, 20, 10], rounding=2);
 @preview
 @pause key              // wait for the presenter
@@ -28,6 +29,7 @@ cuboid([30, 20, 10], rounding=2);
 
 | Directive | Does |
 |---|---|
+| `@enter` | types a Return |
 | `@new` | opens a new tab to type into |
 | `@tab 2` | switches to the second tab. A tab that doesn't exist is reported on the console and skipped |
 | `@rate 8` | typing speed in characters per second, from that line on (default 8) |
@@ -75,7 +77,7 @@ Recording starts in the tab in front, and the script begins with a `@tab` naming
 
 It records **what** you did, not how fast you did it:
 
-- **Typing** becomes lines of code, `@type`, `@delete` and `@goto`. The demo types at its own `@rate`, however fast or slowly you typed.
+- **Typing** becomes lines of code, `@enter` for an empty line, `@type`, `@delete` and `@goto`. The demo types at its own `@rate`, however fast or slowly you typed.
 - **Moving the cursor** by clicking or with the arrow keys becomes a `@goto`.
 - **Scrolling the editor** by hand becomes a `@scroll`. Scrolling that typing or a cursor move caused is left out, since playing those back scrolls the same way.
 - **Switching tabs** becomes `@tab`, and **File ▸ New** becomes `@new`.
