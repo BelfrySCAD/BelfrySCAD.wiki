@@ -245,8 +245,8 @@ The tab bar spans the full window width, independently of how wide the editor do
 
 - Drag to reorder.
 - A modified tab is marked `*`; a read-only tab (a library file) is marked `(ro)`.
-- Tab names leave off `.scad` (a file with any other extension keeps it). [Preferences ▸ Editor](Preferences#editor-tab) can turn this off.
-- When the tabs don't all fit, the longest names shrink first, cut in the middle, until every tab is the same width. Short names stay whole. No name gets shorter than about 12 characters; past that the bar scrolls, with arrows at its ends.
+- When the tabs don't all fit, `.scad` is left off every tab name first (a file with any other extension keeps it), and comes back once there is room.
+- If they still don't fit, the longest names shrink first, cut in the middle, until every tab is the same width. Short names stay whole. No name gets shorter than about 8 characters; past that the bar scrolls, with arrows at its ends.
 - **Hover a tab to see the file's full path.** The label is only the basename, so two files of the same name in different directories look identical until you hover. A buffer never saved says so rather than showing a path it does not have.
 - Opening a file while the only tab is an empty untitled one replaces it rather than adding a second.
 - **Window ▸ Move Tab to New Window** tears a tab off.

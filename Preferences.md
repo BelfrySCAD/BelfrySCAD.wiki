@@ -20,7 +20,6 @@ It has five tabs: **Viewport** (selected when it opens), **Editor**, **Render**,
 | Indent with tabs | off | On, Tab, Indent, Return and templates write a tab character per level, shown as wide as the indent size. Existing indents are kept as written either way. See [Code Editor](Code-Editor#indent-with-tabs) |
 | Down arrow at the last line adds a new line | off | Off stops at the end of the file, as other editors do. ⇧Down stops there either way |
 | Highlight the current line | on | |
-| Leave .scad off tab names | on | The tooltip and dialogs still give the full name. A file with another extension keeps it |
 | Comment adds a space after // | on | Uncomment then takes that space off too. See [Code Editor](Code-Editor#commenting) |
 | Comment leaves blank lines alone | on | |
 | Typing a bracket or quote adds its closer | off | See [Code Editor](Code-Editor#auto-closing-brackets-and-quotes) |
