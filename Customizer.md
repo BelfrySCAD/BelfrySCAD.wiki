@@ -6,7 +6,7 @@ Open it with **Window ▸ Show Customizer**.
 
 <img src="images/customizer.png" width="330" align="right">
 
-Parameters are grouped into tabs by their `/* [Section] */` comments, and each
+Parameters are grouped into sections by their `/* [Section] */` comments, and each
 control's label comes from the description comment beside the variable — not
 from the variable name, so the form reads as prose rather than as identifiers.
 
@@ -40,7 +40,7 @@ scaled = width * 2;   // ✗ — an expression, not a literal
 $vpr   = [55, 0, 25]; // ✗ — a camera variable
 ```
 
-**Special variables appear as parameters.** OpenSCAD's own Customizer hides them, but a script that sets `$fn = 32;` at the top is tuning the model with it exactly as it does with `wall = 2;` — so it gets a control, takes a description comment and a `// [8:128]` range like anything else, and belongs to whatever tab group it sits in. A `$fn` set inside a module is nested, so it is skipped as usual. **Add Parameter…** still won't create one; only `$vars` the script already declares show up.
+**Special variables appear as parameters.** OpenSCAD's own Customizer hides them, but a script that sets `$fn = 32;` at the top is tuning the model with it exactly as it does with `wall = 2;` — so it gets a control, takes a description comment and a `// [8:128]` range like anything else, and belongs to whatever group it sits in. A `$fn` set inside a module is nested, so it is skipped as usual. **Add Parameter…** still won't create one; only `$vars` the script already declares show up.
 
 **The camera variables are the exception.** `$vpr`, `$vpt`, `$vpd` and `$vpf` say where the viewport is looking, not what the model is, and the camera is already both ends of that conversation: every render is handed the live camera as `$vp*`, and whatever the script evaluates them to is applied back to it. A control for one would be editing a value the next render overrides.
 
@@ -55,7 +55,7 @@ A `//` comment on the line **above** an assignment becomes that control's descri
 od = 40;
 ```
 
-A `/* [Name] */` block comment on its own line starts a **tab group**; everything after it goes on that tab until the next group.
+A `/* [Name] */` block comment on its own line starts a **group**; everything after it goes in that group until the next one. Groups are shown as sections in one scrolling list. Click a group's title to close or open it; BelfrySCAD remembers which are closed, by name, for the rest of the session. A file with only one group shows no titles.
 
 ```openscad
 /* [Dimensions] */
@@ -73,10 +73,10 @@ Two group names are special:
 
 | Group | Effect |
 |---|---|
-| `[Global]` | Its parameters are prepended to **every** tab, rather than getting a tab of their own. All copies stay in sync. |
+| `[Global]` | Its parameters are added at the top of **every** group, rather than getting a section of their own. All copies stay in sync. |
 | `[Hidden]` | Suppresses every parameter from there to the next group. |
 
-If `[Global]` is the only group, its parameters just fill the single default tab.
+If `[Global]` is the only group, its parameters just fill the single default group.
 
 ---
 
@@ -127,7 +127,7 @@ Unticked, the write-back still happens but nothing renders until you ask: what y
 
 **F5** (Preview) and **F6** (Render) still work immediately at any time.
 
-If the source changes but the *set* of parameters (names, tabs, descriptions, constraints) is unchanged, only the widget values update — the form isn't rebuilt underneath you.
+If the source changes but the *set* of parameters (names, groups, descriptions, constraints) is unchanged, only the widget values update — the form isn't rebuilt underneath you.
 
 Parameters are found by parsing the file, so an assignment is recognized wherever it validly sits rather than only where a line-by-line reading would spot it. Values keep the spelling you gave them: `1` stays an integer, `1.0` stays a float. While the source does not parse — mid-edit, most of the time — the pane falls back to a line-based scan, so the form keeps working instead of emptying out on every keystroke.
 
@@ -141,13 +141,13 @@ You don't have to write the comment syntax by hand.
 - **Right-click any parameter row** for **Edit Parameter…** and **Delete Parameter…**.
 - In the code editor, right-click a parameter's name (anywhere it is used) for **Edit Parameter 'name'…**.
 
-The Parameter Editor covers the name, type, default, description, tab group, and the constraint — including a table for building dropdown option/label pairs. Saving writes the assignment and its comments into the source in the right place; deleting removes them.
+The Parameter Editor covers the name, type, default, description, group, and the constraint — including a table for building dropdown option/label pairs. Saving writes the assignment and its comments into the source in the right place; deleting removes them.
 
 ---
 
 ## Presets
 
-A **Presets** combo box with **`+`**, **`−`** and **Update** (disk icon) buttons sits above the tabs.
+A **Presets** combo box with **`+`**, **`−`** and **Update** (disk icon) buttons sits above the parameters.
 
 | Button | |
 |---|---|
@@ -185,7 +185,7 @@ belfryscad -o out.stl -p model.json -P Large model.scad
 
 ## Tips
 
-- Put the parameters you actually adjust in a `[Global]` group so they're visible from every tab.
+- Put the parameters you actually adjust in a `[Global]` group so they're visible in every group.
 - Use `[Hidden]` for derived constants and fudge factors — they clutter the form and shouldn't be edited by hand.
 - Constrain aggressively. A slider with a sensible range is a much better interface than a bare spin box that accepts `-1` — and you lose nothing by it, since every slider comes with a spin box anyway for the values between its steps.
 - Presets are a good way to keep the handful of real configurations you build (`M3`, `M4`, `M5`) rather than remembering numbers.
