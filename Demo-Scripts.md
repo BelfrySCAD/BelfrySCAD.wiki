@@ -33,6 +33,7 @@ cuboid([30, 20, 10], rounding=2);
 | `@new` | opens a new tab to type into |
 | `@open parts/gear.scad` | opens a file, or switches to its tab if it is already open. See [Opening files](#opening-files) |
 | `@close` | closes the tab in front, without asking to save. A tab with unsaved edits of your own, made before the demo reached it, is left open instead, so a demo never throws away your work |
+| `@export out/part.stl` | makes a Render if what's on screen is a Preview, then exports it, in the format the name gives, with the options you used last for that format. See [Opening files](#opening-files) |
 | `@tab 2` | switches to the second tab. A tab that doesn't exist is reported on the console and skipped |
 | `@rate 8` | typing speed in characters per second, from that line on (default 8) |
 | `@speed 1.5` | plays everything after it 1.5 times as fast: typing, pauses and camera moves |
@@ -59,7 +60,9 @@ Text is inserted directly, not as key presses, so auto-indent and bracket closin
 
 The file has to be inside the script's folder or a folder within it. Absolute paths, `~`, and paths that lead out of the folder (with `..` or through a link) are refused. That way a demo script someone sends you can only open files that came with it, never put another file of yours on screen. A refused or missing file stops the demo with a message on the console.
 
-A recording that hasn't been saved yet opens files from the folder it was recorded in.
+`@export` follows the same rules, and the name must also end in a format Export writes, such as `.stl` or `.3mf`, in a folder that already exists. So a demo can only write model files beside itself, and can never overwrite a `.scad`. An existing file of that name is replaced. A refused export is reported on the console, and the demo carries on.
+
+A recording that hasn't been saved yet opens and exports files in the folder it was recorded in.
 
 ---
 
@@ -91,7 +94,7 @@ It records **what** you did, not how fast you did it:
 - **Moving the cursor** by clicking or with the arrow keys becomes a `@goto`.
 - **Scrolling the editor** by hand becomes a `@scroll`. Scrolling that typing or a cursor move caused is left out, since playing those back scrolls the same way.
 - **Opening a file** becomes `@open`, with its path relative to the folder of the file in front when you started recording. Save As offers that folder for the script, so the paths stay right.
-- **Switching tabs** becomes `@tab`, **File ▸ New** becomes `@new`, and **closing a tab** becomes `@close`.
+- **Switching tabs** becomes `@tab`, **File ▸ New** becomes `@new`, **closing a tab** becomes `@close`, and **exporting** becomes `@export`. An export made outside the recording's folder is written with its bare name, and the original path in a comment.
 - **Preview and Render** become `@preview` and `@render`.
 - **View-menu views** become `@view`.
 - **Turning and zooming** the camera become `@rotate` and `@zoom` once the camera has been still for 0.4 s. A zoom toward the pointer also moves the view's centre, which is written as `at X Y Z`.
