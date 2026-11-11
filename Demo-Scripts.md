@@ -32,6 +32,7 @@ cuboid([30, 20, 10], rounding=2);
 | `@enter` | types a Return |
 | `@new` | opens a new tab to type into |
 | `@open parts/gear.scad` | opens a file, or switches to its tab if it is already open. See [Opening files](#opening-files) |
+| `@close` | closes the tab in front, without asking to save. A tab with unsaved edits of your own, made before the demo reached it, is left open instead, so a demo never throws away your work |
 | `@tab 2` | switches to the second tab. A tab that doesn't exist is reported on the console and skipped |
 | `@rate 8` | typing speed in characters per second, from that line on (default 8) |
 | `@speed 1.5` | plays everything after it 1.5 times as fast: typing, pauses and camera moves |
@@ -90,7 +91,7 @@ It records **what** you did, not how fast you did it:
 - **Moving the cursor** by clicking or with the arrow keys becomes a `@goto`.
 - **Scrolling the editor** by hand becomes a `@scroll`. Scrolling that typing or a cursor move caused is left out, since playing those back scrolls the same way.
 - **Opening a file** becomes `@open`, with its path relative to the folder of the file in front when you started recording. Save As offers that folder for the script, so the paths stay right.
-- **Switching tabs** becomes `@tab`, and **File ▸ New** becomes `@new`.
+- **Switching tabs** becomes `@tab`, **File ▸ New** becomes `@new`, and **closing a tab** becomes `@close`.
 - **Preview and Render** become `@preview` and `@render`.
 - **View-menu views** become `@view`.
 - **Turning and zooming** the camera become `@rotate` and `@zoom` once the camera has been still for 0.4 s. A zoom toward the pointer also moves the view's centre, which is written as `at X Y Z`.
