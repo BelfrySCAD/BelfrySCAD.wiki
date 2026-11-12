@@ -104,8 +104,7 @@ It records **what** you did, not how fast you did it:
 - **Preview and Render** become `@preview` and `@render`.
 - **View-menu views** become `@view`.
 - **Turning and zooming** the camera become `@rotate` and `@zoom` once the camera has been still for 0.4 s. A zoom toward the pointer also moves the view's centre, which is written as `at X Y Z`.
-- **A gap of a second or more** becomes a `@pause`, rounded to the half second.
 
-Cursor moves, scrolls and camera moves are written once they have been still for 0.4 s, so a run of arrow keys or a long drag is one line. Several `@goto` or `@scroll` lines in a row become the last of them, `@pause` lines in a row one pause of their total, and `@type` lines in a row one.
+Cursor moves, scrolls and camera moves are written once they have been still for 0.4 s, so a run of arrow keys or a long drag is one line. Several `@goto` or `@scroll` lines in a row become the last of them, and `@type` lines in a row one.
 
-Panning isn't recorded, since there is no directive to play it back. A pan does show up in the next zoom's `at`, so the view catches up there. `@pause key` is never recorded either: add it where you want to stop and talk.
+Panning isn't recorded, since there is no directive to play it back. A pan does show up in the next zoom's `at`, so the view catches up there. Pauses are never recorded either, since how long you stopped while recording is rarely how long the demo should. Add `@pause 2` or `@pause key` where you want them.
