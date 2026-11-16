@@ -513,7 +513,7 @@ Accepted for OpenSCAD compatibility and passes its children through unchanged. I
 
 ### As an expression — measuring your own geometry
 
-> **BelfrySCAD extension** — feature name `render-expr`. Detect it with [`supported_feature("render-expr")`](Language-Extensions#feature-detection). Guard this one especially: it changes what *parses*, so an unguarded script is a syntax error in OpenSCAD rather than a wrong render.
+> **BelfrySCAD extension** — feature name `render-expr`. Detect it with [`supported_feature("render-expr")`](Language-Extensions#feature-detection). Unlike most extensions, it changes what *parses*, and **no guard can help with that**: OpenSCAD reads the whole file before running any of it, so a file holding this form anywhere, even inside an `if` that never runs, does not load there at all. Keep it in files only BelfrySCAD will open; a library that must also load in OpenSCAD cannot use it.
 
 In expression position, `render()` builds its children's geometry, measures it, and **discards the geometry** — nothing is drawn. It evaluates to an [object](Language-Functions#objects) holding both the measurements and the mesh itself.
 

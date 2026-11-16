@@ -33,7 +33,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 
 ## `render()` as an expression
 
-> Feature name **`render-expr`** — `supported_feature("render-expr")` is `1` here, `0` where it is missing. Worth guarding: this one changes what *parses*, so an unguarded script is a syntax error in OpenSCAD rather than a wrong render.
+> Feature name **`render-expr`** — `supported_feature("render-expr")` is `1` here, `0` where it is missing. Unlike the other extensions, it changes what *parses*, and **no guard can help with that**: OpenSCAD reads the whole file before running any of it, so a file holding this form anywhere, even inside an `if` that never runs, does not load there at all. Keep it in files only BelfrySCAD will open; a library that must also load in OpenSCAD cannot use it.
 
 **The problem it solves:** a script can build a shape but cannot ask anything
 about it. Volume, surface area, whether it is watertight, where its bounding
@@ -830,7 +830,7 @@ filling it, therefore ends on a flat face rather than a torn one.
 
 ## `profile_time()`
 
-> Feature name **`profile-time`** — `supported_feature("profile-time")` is `1` here, `0` where it is missing. The expression form changes what *parses*, so guard a script that uses it.
+> Feature name **`profile-time`** — `supported_feature("profile-time")` is `1` here, `0` where it is missing. The statement form is safe behind a guard, but the expression form (`x = profile_time(...) expr;`) changes what *parses*: a file holding it anywhere does not load in OpenSCAD at all, guarded or not.
 
 **The problem it solves:** finding out which part of a slow model is slow,
 without commenting things out and re-rendering.
@@ -930,6 +930,8 @@ matches nothing.
 ## Feature detection
 
 **The problem it solves:** the extensions above fail differently in OpenSCAD, and the quiet failures are the dangerous ones. An unknown module is an error you will see. An unknown *argument* is silently dropped — `children(separate=true)` renders the wrong shape there with no warning at all.
+
+**What it cannot do:** guard new *syntax*. Two forms are not ordinary calls — [`render()` as an expression](#render-as-an-expression) and the expression form of [`profile_time()`](#profile_time) — and OpenSCAD rejects a file holding either before any check runs, even one inside an `if` that is never taken. Detection works for everything else on this page, which OpenSCAD parses as plain calls and arguments.
 
 Three things to ask with, all readable from OpenSCAD as well, so the same file works in both:
 
