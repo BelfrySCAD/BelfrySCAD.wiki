@@ -35,6 +35,7 @@ cuboid([30, 20, 10], rounding=2);
 | `@close` | closes the tab in front, without asking to save. A tab with unsaved edits of your own, made before the demo reached it, is left open instead, so a demo never throws away your work |
 | `@export out/part.stl` | makes a Render if what's on screen is a Preview, then exports it, in the format the name gives, with the options you used last for that format. See [Opening files](#opening-files) |
 | `@show customizer` / `@hide console` | shows or hides a docked pane: `editor`, `console`, `customizer`, `debugger`, `animate`, `ai`, `testing`, `docs` or `colors` |
+| `@show edges` / `@hide axes` | turns a View-menu display on or off: `edges`, `axes` or `crosshairs` (⌘1, ⌘2, ⌘3) |
 | `@show customizer 300` | shows the pane 300 pixels wide (high, for a pane docked at the top or bottom). It can't grow past the room the rest of the window leaves |
 | `@mainwin size 1280 800` | resizes the main window, for a recording at a set size |
 | `@mainwin position 100 100` | moves the main window |
@@ -47,11 +48,12 @@ cuboid([30, 20, 10], rounding=2);
 | `@goto 3 5` | moves the cursor to line 3, column 5 |
 | `@goto start` / `@goto end` | moves the cursor to the start or end of the text |
 | `@delete 4` | deletes the 4 characters after the cursor, one at a time |
+| `@remove 3 rounding=2, ` | deletes the first `rounding=2, ` on line 3, one character at a time, and leaves the cursor there, ready to type its replacement. The text is everything after the line number and its one space, taken exactly as with `@type`, so it may hold spaces and `//`. A line without it is reported on the console and skipped |
 | `@scroll 40` | scrolls the editor so line 40 is at the top (`over 1s` sets how long; 0.3 s if left off) |
 | `@pause 3` | waits 3 seconds |
 | `@pause key` | waits until you press Space (or a presenter remote's "next") |
 | `@preview` / `@render` | runs Preview (F5) or Render (F6), and waits until the result is on screen |
-| `@view front` | goes to a View-menu view: `top`, `bottom`, `left`, `right`, `front`, `back`, `iso`, `all` or `center` |
+| `@view front` | goes to a View-menu view: `top`, `bottom`, `left`, `right`, `front`, `back`, `iso`, `all` or `center`. `@view top over 2s` swings there at that pace (`all` and `center` glide rather than cut) |
 | `@rotate 30 20 over 1.5s` | swings the camera to azimuth 30, elevation 20 (1 s if `over` is left off) |
 | `@zoom 1.5 over 1s` | zooms in 1.5 times; below 1 zooms out (0.5 s if `over` is left off) |
 | `@zoom 2 at 10 0 5` | zooms, ending centred on the point [10, 0, 5] |
@@ -100,7 +102,7 @@ It records **what** you did, not how fast you did it:
 - **Moving the cursor** by clicking or with the arrow keys becomes a `@goto`.
 - **Scrolling the editor** by hand becomes a `@scroll`. Scrolling that typing or a cursor move caused is left out, since playing those back scrolls the same way.
 - **Opening a file** becomes `@open`, with its path relative to the folder of the file in front when you started recording. Save As offers that folder for the script, so the paths stay right.
-- **Switching tabs** becomes `@tab`, **File ▸ New** becomes `@new`, **closing a tab** becomes `@close`, **showing or hiding a pane** becomes `@show` or `@hide`,  **scrolling a pane** becomes `@scroll` with a percentage, **changing a Customizer control** becomes `@set` (not typing, though the code changes too), and **exporting** becomes `@export`. An export made outside the recording's folder is written with its bare name, and the original path in a comment.
+- **Switching tabs** becomes `@tab`, **File ▸ New** becomes `@new`, **closing a tab** becomes `@close`, **showing or hiding a pane**, or **View ▸ Show Edges, Axes or Crosshairs**, becomes `@show` or `@hide`,  **scrolling a pane** becomes `@scroll` with a percentage, **changing a Customizer control** becomes `@set` (not typing, though the code changes too), and **exporting** becomes `@export`. An export made outside the recording's folder is written with its bare name, and the original path in a comment.
 - **Preview and Render** become `@preview` and `@render`.
 - **View-menu views** become `@view`.
 - **Turning and zooming** the camera become `@rotate` and `@zoom` once the camera has been still for 0.4 s. A zoom toward the pointer also moves the view's centre, which is written as `at X Y Z`.
