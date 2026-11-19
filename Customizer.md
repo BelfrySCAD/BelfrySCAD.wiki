@@ -119,11 +119,16 @@ nozzles = [0.4, 0.6];
 
 Every slider carries a spin box on its right. The slider only lands on step-sized positions, so the spin box is how you reach a value between them — type one and it sticks, with the slider moving to the nearest step. Typing a multi-digit number counts as one change, not one per keystroke.
 
-Changing a control writes the new value back to the source line **immediately**, preserving any trailing constraint comment.
+Changing a control does **not** change your code, as in OpenSCAD. The value is applied when the model renders, exports or runs in the debugger, and the source keeps its own value. Setting a control back to the source's value drops the change.
+
+- **Write to Source** puts the values you have set into the code, keeping any trailing constraint comment. It is one step to undo.
+- **Reset** goes back to the values in the source.
+
+The values belong to the tab and last until it is closed. To keep a set of them, save a preset.
 
 With **Automatic update** ticked — the checkbox beside the **+** button, on by default — a [Preview](Rendering#preview-and-render) then fires **two seconds after you stop editing**. The timer restarts on each change, so dragging a slider doesn't queue a render per pixel, and a render already in flight is canceled when a new edit lands.
 
-Unticked, the write-back still happens but nothing renders until you ask: what you want while tuning a model that takes minutes to build. The box is a preference, so it stays as you left it across sessions.
+Unticked, nothing renders until you ask: what you want while tuning a model that takes minutes to build. The box is a preference, so it stays as you left it across sessions.
 
 **F5** (Preview) and **F6** (Render) still work immediately at any time.
 
@@ -155,7 +160,7 @@ A **Presets** combo box with **`+`**, **`−`** and **Update** (disk icon) butto
 | **Update** (disk icon) | Overwrite the selected preset with the current values |
 | **`−`** | Delete the selected preset, after confirmation |
 
-Selecting a preset re-applies its values through the same write-back path as a manual edit — so it changes the source and triggers the same debounced Preview, if Automatic update is on.
+Selecting a preset sets its values as if you had changed the controls: the source is unchanged, and the same debounced Preview follows if Automatic update is on.
 
 Presets are stored in a **`<file>.json` sidecar** next to the `.scad` file, with values in OpenSCAD literal syntax:
 
