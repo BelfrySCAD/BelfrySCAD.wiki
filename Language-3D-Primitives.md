@@ -247,6 +247,15 @@ Welding is a **repair, applied only when the mesh needs it.** Coincident vertice
 
 Only a **closed** mesh — every edge shared by exactly two triangles — can become a solid. A closed one always does, however ugly: reversed winding, non-manifold vertices and self-intersections all build fine. (Reversed faces show their backs in magenta, which is a useful tell.)
 
+A closed mesh with **every** face reversed — inside out as a whole — is turned right side out before it is drawn, as OpenSCAD 2026.11 does, so it subtracts and exports like any other solid. It warns, since the fix belongs in the face list:
+
+```
+WARNING: polyhedron: the solid is inside out -- every face is wound backwards;
+drawing it turned right side out. Reverse the point order of every face to fix it
+```
+
+`import()` does the same for a mesh file. Only some faces reversed is left as given, magenta backs and all.
+
 An **open** mesh — one with boundary edges, typically because a face is missing — can't. It is still **drawn as a surface** so you can see what you built, alongside a console warning naming how many edges are open:
 
 ```

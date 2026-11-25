@@ -66,7 +66,7 @@ mesh_repair(0.0001) isosurface(...);
 
 Fixing whatever emitted the duplicate vertices is better still — repair costs a full pass over the geometry on every render.
 
-Note that a **closed** mesh always builds, no matter how badly wound or self-intersecting. If your polyhedron renders as a solid but looks inside-out, that's reversed winding, not this problem — OpenSCAD wants faces listed clockwise seen from outside.
+Note that a **closed** mesh always builds, no matter how badly wound or self-intersecting. If your polyhedron renders as a solid but looks inside-out, that's reversed winding, not this problem — OpenSCAD wants faces listed clockwise seen from outside. A solid whose faces are **all** wound backwards is turned right side out and drawn anyway, as OpenSCAD 2026.11 does, with the warning `the solid is inside out -- every face is wound backwards`; reverse the point order of every face to silence it. (BelfrySCAD 1.101 and earlier drew it as given, inside out.)
 
 ---
 

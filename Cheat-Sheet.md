@@ -188,6 +188,7 @@ Every statement, function and special variable on one page, with its arguments. 
 | | |
 |---|---|
 | `version()` `version_num()` | [OpenSCAD version](Language-Functions#other) this language matches |
+| `fragments(r)` | [Sides](Language-Functions#other) a circle of radius `r` gets from `$fn`/`$fa`/`$fs` |
 | `supported_feature("name")` † | [Level](Language-Extensions#feature-detection) of a named extension, or `0` |
 
 ## Special variables

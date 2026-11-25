@@ -270,6 +270,8 @@ echo(has_key(cfg, "name"));   // true
 for (k = cfg) echo(k, cfg[k]);   // iterating an object yields its keys
 ```
 
+`echo()` and `str()` print an object as `{ width : 20, height : 10, name : "plate" }`, the format OpenSCAD 2026.11 adopted; an empty one is `{ }`, and a key that is not a plain identifier is quoted (`{ "my key" : 1 }`). Two objects are **equal** when they hold the same keys with equal values, **in any order**, so `object(a = 1, b = 2) == object(b = 2, a = 1)` is `true`, as in OpenSCAD 2026.11. (BelfrySCAD 1.101 and earlier printed `{ width = 20; height = 10; … }` and compared keys in order.)
+
 ### Deriving one object from another
 
 An unnamed argument is either another object — whose keys are merged in — or a **list of entries**. Each entry is `[key, value]` to set, or the single-element `[key]` to **delete**:
@@ -278,14 +280,14 @@ An unnamed argument is either another object — whose keys are merged in — or
 base = object(a = 42, b = 53, c = 8);
 
 derived = object(base, [["d", 18], ["b"]]);
-echo(derived);        // { a = 42; c = 8; d = 18; }
+echo(derived);        // { a : 42, c : 8, d : 18 }
 ```
 
 Deleting removes the key outright rather than blanking it. Since an object keeps its keys in insertion order, that is observable — a key deleted and then set again lands at the **end**:
 
 ```openscad
-echo(object(base, [["b"], ["b", 99]]));   // { a = 42; c = 8; b = 99; }
-echo(object(base, [["b", 99], ["b"]]));   // { a = 42; c = 8; }
+echo(object(base, [["b"], ["b", 99]]));   // { a : 42, c : 8, b : 99 }
+echo(object(base, [["b", 99], ["b"]]));   // { a : 42, c : 8 }
 ```
 
 Deleting a key that isn't there is a silent no-op. A malformed entry — empty, longer than two elements, or with a non-string key — warns and makes the whole call `undef`.
@@ -293,7 +295,7 @@ Deleting a key that isn't there is a silent no-op. A malformed entry — empty, 
 Setting an existing key overwrites it **in place**, keeping its position:
 
 ```openscad
-echo(object(a = 42, b = 1, a = 99));      // { a = 99; b = 1; }
+echo(object(a = 42, b = 1, a = 99));      // { a : 99, b : 1 }
 ```
 
 ### Objects from elsewhere
@@ -418,6 +420,7 @@ WARNING: Can't find cross in 'bracket.dxf', layer 'datum'!
 | `version_num()` | That same version as `year*10000 + month*100 + day`, so `20260101` |
 | `version_num(v)` | Any `[y, m]` or `[y, m, d]` folded the same way, so `version_num([2019, 5, 0])` is `20190500` |
 | `parent_module(n)` | Name of the module `n` levels up the call stack |
+| `fragments(r)` / `fragments(d = …)` | How many sides a circle of that radius gets from the current `$fn`/`$fe`/`$fa`/`$fs` — the [same rule](Language-Special-Variables#resolution-fn-fe-fa-fs) `circle()` uses. `r` defaults to `1`, and the `$` variables can be passed in the call: `fragments(10, $fn = 6)` is `6`. New in OpenSCAD 2026.11 |
 | `supported_feature(name)` | **BelfrySCAD extension.** The level at which this build implements a named feature, or `0` — see [Language Extensions](Language-Extensions#feature-detection) |
 | `PI` | 3.14159… (a constant, not a function) |
 
@@ -432,6 +435,9 @@ if (version_num() >= version_num([2026, 1, 1])) echo("new enough");
 echo(PI);
 module a() { b(); }
 module b() { echo(parent_module(1)); }    // "a"
+
+echo(fragments(10));                         // 30, from the defaults $fa = 12, $fs = 2
+echo(fragments(r = 10, $fa = 1, $fs = 0.4)); // 158
 ```
 
 See also `$parent_modules` in [Special Variables](Language-Special-Variables).

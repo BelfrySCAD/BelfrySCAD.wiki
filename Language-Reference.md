@@ -47,7 +47,7 @@ This reference documents the language *as BelfrySCAD implements it* — where be
 | **Objects** | `object` `has_key` |
 | **Fonts** | `textmetrics` `fontmetrics` |
 | **DXF** | `dxf_dim` `dxf_cross` |
-| **Other** | `version` `version_num` `parent_module` `supported_feature`† |
+| **Other** | `version` `version_num` `parent_module` `fragments` `supported_feature`† |
 | **Constant** | `PI` |
 
 † Not in OpenSCAD — see [Language Extensions](Language-Extensions).
