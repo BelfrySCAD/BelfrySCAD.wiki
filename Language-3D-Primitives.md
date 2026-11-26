@@ -254,7 +254,7 @@ WARNING: polyhedron: the solid is inside out -- every face is wound backwards;
 drawing it turned right side out. Reverse the point order of every face to fix it
 ```
 
-`import()` does the same for a mesh file. Only some faces reversed is left as given, magenta backs and all.
+`import()` does the same for a mesh file, which OpenSCAD 2026.11 does not: there only `polyhedron()` is flipped, and an inside-out file imports inside out. Only some faces reversed is left as given, magenta backs and all.
 
 An **open** mesh — one with boundary edges, typically because a face is missing — can't. It is still **drawn as a surface** so you can see what you built, alongside a console warning naming how many edges are open:
 
