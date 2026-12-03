@@ -72,8 +72,9 @@ export_as("lid") translate([80, 0, 0]) lid();
 ```
 
 3MF, OBJ and AMF then hold one object per name, `jar` and `lid`, whatever their
-colors and however they touch. A named part is always split into its connected
-pieces, numbered `jar_1`, `jar_2`, ... when there are several.
+colors and however they touch. With **One object per disconnected piece** on, a
+named part is split into its connected pieces, numbered `jar_1`, `jar_2`, ...;
+with it off, each name is one object.
 
 **POV-Ray** is a scene rather than a mesh for a machine: one solid `mesh2` per
 object, in its colors, with a camera matching the viewport **at the moment you

@@ -376,8 +376,9 @@ Exported as 3MF, OBJ or AMF, that is two objects named `jar` and `lid`,
 whatever their colors and however they touch. The other formats have no object
 names, and write the geometry as they always have.
 
-- **A named part is always split into its connected pieces.** A part that comes
-  out as several objects — disconnected pieces, or several colors — is numbered
+- **A named part follows "One object per disconnected piece".** With it on, the
+  part is split into its connected pieces (before 1.105.2 it always was). A part
+  that comes out as several objects — disconnected pieces, or several colors — is numbered
   `jar_1`, `jar_2`, ...
 - **Geometry outside any `export_as()`** is split and named as before.
 - **The name survives** transforms, `color()`, the modifier characters,
