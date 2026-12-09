@@ -76,6 +76,12 @@ colors and however they touch. With **One object per disconnected piece** on, a
 named part is split into its connected pieces, numbered `jar_1`, `jar_2`, ...;
 with it off, each name is one object.
 
+Put one `export_as()` inside another to make **one object of several parts**:
+in 3MF the outer name is the object on the build plate and the inner names are
+its parts, so a multi-color model loads as one object whose parts stay aligned
+and can each take a filament. OrcaSlicer shows each part by its name. See
+[Nesting](Language-Extensions#nesting-one-object-made-of-parts).
+
 **POV-Ray** is a scene rather than a mesh for a machine: one solid `mesh2` per
 object, in its colors, with a camera matching the viewport **at the moment you
 chose Export** — so a POV-Ray render shows what was on screen. From the command
