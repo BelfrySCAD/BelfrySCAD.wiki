@@ -11,8 +11,8 @@ difference() {
 
 | Prefix | Name | Effect |
 |---|---|---|
-| `*` | disable | The statement produces no geometry at all |
-| `!` | show only | Only this subtree is shown; every sibling is suppressed |
+| `*` | disable | The statement is never evaluated and produces nothing |
+| `!` | show only | This subtree becomes the whole model |
 | `#` | highlight | Rendered normally, plus a translucent pink overlay |
 | `%` | background | Rendered as a translucent ghost, excluded from all operations |
 
@@ -27,7 +27,7 @@ union() {
 }
 ```
 
-Equivalent to commenting the statement out, but it stays syntactically part of the file — handy for toggling a branch on and off without disturbing the surrounding structure or breaking a `difference()`'s operand order.
+Equivalent to commenting the statement out, but it stays syntactically part of the file — handy for toggling a branch on and off without disturbing the surrounding structure or breaking a `difference()`'s operand order. A disabled statement is not an operand at all: `intersection() { cube(10); *sphere(8); }` is the cube.
 
 ---
 
@@ -40,11 +40,11 @@ difference() {
 }
 ```
 
-Isolates a subtree so you can look at it on its own. Everything not marked `!` (or `#`) disappears from the render.
+Makes the marked subtree **the whole model**. Everything else goes: its siblings, and every operation wrapped around it. So the example above gives the bare cylinder, not the cylinder somehow differenced; `translate([50,0,0]) !cube(5);` puts the cube at the origin; and `linear_extrude(10) !circle(10);` gives a 2D circle, because the extrude is an ancestor and ancestors are discarded.
 
-`!` works at any depth, not just at the top level. A `!`-marked child inside a `difference()`, `union()`, `hull()` or `minkowski()` is pulled out of that operation rather than participating in it — so the above shows the bare cylinder, not the cylinder somehow differenced.
+`!` works at any depth, not just at the top level. `#` and `%` inside the marked subtree keep their own effect.
 
-If several statements are marked `!`, all of them show.
+**Only one `!` counts.** With several, the first in the source wins and BelfrySCAD warns `More than one Root Modifier (!)`, as OpenSCAD does.
 
 ---
 
@@ -81,7 +81,7 @@ not union with the part, and it will not appear in an export.*
 translate([0,0,10]) my_part();
 ```
 
-The subtree is evaluated and displayed as a translucent ghost, but is **excluded from every operation** — `union`, `difference`, `intersection`, `hull` and `minkowski` all ignore it — and it is not exported.
+The subtree is evaluated and displayed as a translucent ghost, but is **excluded from every operation** — `union`, `difference`, `intersection`, `hull`, `minkowski`, the extrusions and `offset()` all ignore it — and it is not exported. A `%` child is not an operand at all, so in `difference() { %a; b; c; }` the minuend is `b`.
 
 Use it for reference geometry: a build-plate outline, the mating part your bracket has to clear, an envelope you must stay inside. Background geometry is also not selectable by clicking in the viewport, so it never gets in the way of picking the real model.
 

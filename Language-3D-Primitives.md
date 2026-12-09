@@ -65,11 +65,11 @@ By default the sphere is a stack of `max(2, ceil($fn_segments / 2))` latitude ri
 
 > **Mostly a BelfrySCAD extension** — feature name `sphere-styles`. Detect it with [`supported_feature("sphere-styles")`](Language-Extensions#feature-detection), which is `0` where it is missing. See [Language Extensions](Language-Extensions).
 >
-> **OpenSCAD is gaining `style=` too**, with just `"orig"` and `"octa"` (added upstream 2026-09-29; in the 2026.10 test builds, not yet in a release). Where the styles stand against it:
+> **OpenSCAD has `style=` too** from 2026.11, with just `"orig"` and `"octa"`. Where the styles stand against it:
 >
 > - `"orig"` is the same sphere in both.
 > - `"octa"` is built the same way in both (since BelfrySCAD 1.67.1), so the mesh matches OpenSCAD's to rounding. Earlier BelfrySCAD placed the interior vertices differently, up to 2% of the radius away.
-> - `"aligned"`, `"stagger"` and `"icosa"` exist only here. OpenSCAD warns about them and falls back to `"orig"`; releases before `style=` existed warn that `style` is not a parameter and ignore it.
+> - `"aligned"`, `"stagger"` and `"icosa"` exist only here. OpenSCAD 2026.11 warns (`sphere(style="icosa") is not "orig" or "octa", using "orig"`) and falls back to `"orig"`; releases before `style=` existed warn that `style` is not a parameter and ignore it.
 
 The same five styles as BOSL2's [`spheroid()`](https://github.com/BelfrySCAD/BOSL2/wiki/shapes3d.scad#functionmodule-spheroid). `"aligned"`, `"stagger"` and `"icosa"` are BOSL2's constructions exactly; `"octa"` is OpenSCAD's (see above), which has the same vertex count as BOSL2's but places the interior vertices differently.
 
@@ -235,7 +235,7 @@ Faces are listed **clockwise when viewed from outside** the solid (equivalently,
 ```openscad
 polyhedron(
     points = [[0,0,0], [10,0,0], [0,10,0], [0,0,10]],
-    faces  = [[0,2,1], [0,1,3], [1,2,3], [0,3,2]]
+    faces  = [[0,1,2], [0,3,1], [1,3,2], [0,2,3]]
 );
 ```
 
@@ -256,6 +256,8 @@ drawing it turned right side out. Reverse the point order of every face to fix i
 
 `import()` does the same for a mesh file. OpenSCAD 2026.11 flips both silently, but only once the solid takes part in a boolean; a lone inside-out object at the top level is exported inside out there. Only some faces reversed is left as given, magenta backs and all.
 
+Because of this, [`render()`](Language-Other-Modules#render)'s `volume` is never negative for such a mesh.
+
 An **open** mesh — one with boundary edges, typically because a face is missing — can't. It is still **drawn as a surface** so you can see what you built, alongside a console warning naming how many edges are open:
 
 ```
@@ -275,7 +277,7 @@ the generator, the gap to pass to
 
 The `from` clause names the line of your own script that reached it, which matters when the `polyhedron()` is inside a library — see [Troubleshooting](Troubleshooting#a-warning-points-into-a-library-not-my-code).
 
-Such a surface is display-only. It is skipped by `union()`, `difference()`, `intersection()`, `hull()` and `minkowski()` rather than merged into them, and its siblings in those operations are unaffected. It still exports, and ⌘-clicking it still selects it and highlights the source line.
+Such a surface is display-only. It is skipped by `union()`, `difference()`, `intersection()` and `minkowski()` rather than merged into them, and its siblings in those operations are unaffected. `hull()` can still use its points, and [`alpha_wrap()`](Language-Extensions#alpha_wrap) wraps its raw triangles. It still exports, and ⌘-clicking it still selects it and highlights the source line.
 
 [`mesh_repair()`](Language-Other-Modules#mesh_repair) can turn one into a real solid — welding near-coincident vertices, filling holes and fixing the winding — when the mesh is nearly right and you would rather patch it than fix whatever produced it.
 

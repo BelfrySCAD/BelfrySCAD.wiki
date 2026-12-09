@@ -1,6 +1,6 @@
 # Other Modules
 
-Topology, file loading, control and diagnostics.
+Topology, file loading, control and diagnostics. Modules marked **BelfrySCAD extension** are not in OpenSCAD; see [Language Extensions](Language-Extensions) for all of them, including [`alpha_wrap()`](Language-Extensions#alpha_wrap), [`export_as()`](Language-Extensions#export_as), [`levelset()`](Language-Extensions#levelset) and [`profile_time()`](Language-Extensions#profile_time), which are documented only there.
 
 ---
 
@@ -244,6 +244,7 @@ Loads an external file. What you get depends on the extension and on whether you
 | `id` | named only | `undef` | SVG only — import one element by its `id` |
 | `class` | named only | `undef` | SVG only — import every element carrying that class. **Not an OpenSCAD parameter** — see below |
 | `repair` | named only | `false` | Try to make a broken 3D mesh manifold. **Not an OpenSCAD parameter** — see below |
+| `tolerance` | named only | `GRID_FINE` | With `repair`, how far apart two vertices may be and still be welded. **Not an OpenSCAD parameter** |
 
 ### As a geometry statement
 
@@ -388,12 +389,13 @@ first, because the same watertight-but-ugly trade applies here.
 import("scanned-part.stl", repair=true, tolerance=0.001);
 ```
 
-> **`repair` is not an OpenSCAD parameter.** A script that uses it won't run
-> in OpenSCAD, which is why it's off by default. Repair is also
+> **`repair` is not an OpenSCAD parameter.** OpenSCAD warns `variable "repair" not specified as parameter`
+> and imports the mesh unrepaired, which is why it's off by default. Guard it with
+> `supported_feature("mesh-repair")`. Repair is also
 > best-effort: a hole with a tangled boundary can be filled with geometry
 > that is watertight but not what you wanted. Check the result.
 
-SVG support covers `<path>`, `<polygon>`, `<polyline>`, `<rect>`, `<circle>` and `<ellipse>`, with a `transform` stack (translate/scale/rotate/matrix). Bézier curves are flattened to 32 segments. `<defs>` and `<symbol>` are skipped.
+SVG support covers `<path>` (every command, elliptical arcs included), `<polygon>`, `<polyline>`, `<line>`, `<rect>`, `<circle>` and `<ellipse>`, with nested `transform=` attributes. Shapes inside `<defs>` are drawn only where a `<use>` places them.
 
 ### As an expression
 
@@ -509,11 +511,11 @@ obj = render() { ... };              // expression — MEASURES, draws nothing
 
 ### As a statement
 
-Accepted for OpenSCAD compatibility and passes its children through unchanged. In OpenSCAD it forces full CSG evaluation of a subtree during preview; BelfrySCAD has no preview mode, so every render is already a full CSG render and there is nothing for this to do.
+Accepted for OpenSCAD compatibility and passes its children through unchanged. In OpenSCAD it forces full CSG evaluation of a subtree during the OpenCSG preview; BelfrySCAD's Preview and Render both do the full CSG already, so there is nothing for this to do. `convexity` is accepted and ignored.
 
 ### As an expression — measuring your own geometry
 
-> **BelfrySCAD extension** — feature name `render-expr`. Detect it with [`supported_feature("render-expr")`](Language-Extensions#feature-detection). Unlike most extensions, it changes what *parses*, and **no guard can help with that**: OpenSCAD reads the whole file before running any of it, so a file holding this form anywhere, even inside an `if` that never runs, does not load there at all. Keep it in files only BelfrySCAD will open; a library that must also load in OpenSCAD cannot use it.
+> **BelfrySCAD extension** — feature name `render-expr`, level `2` (the object carries `_type`). Detect it with [`supported_feature("render-expr")`](Language-Extensions#feature-detection). Unlike most extensions, it changes what *parses*, and **no guard can help with that**: OpenSCAD reads the whole file before running any of it, so a file holding this form anywhere, even inside an `if` that never runs, does not load there at all. Keep it in files only BelfrySCAD will open; a library that must also load in OpenSCAD uses [`render_module()`](Language-Extensions#render_module) instead, which is an ordinary function call.
 
 In expression position, `render()` builds its children's geometry, measures it, and **discards the geometry** — nothing is drawn. It evaluates to an [object](Language-Functions#objects) holding both the measurements and the mesh itself.
 
@@ -534,10 +536,13 @@ polyhedron(part);         // the mesh goes straight back in
 
 #### Keys
 
+The keys come in this order, and `echo()` prints them in it.
+
 For 3D geometry:
 
 | Key | Meaning |
 |---|---|
+| `_type` | Always `"geom"`, so a script can tell a measurement from any other object |
 | `vertices` | List of `[x, y, z]` points |
 | `faces` | List of index lists, **clockwise from outside** — the [`polyhedron`](Language-3D-Primitives#polyhedron) convention |
 | `vnf` | `[vertices, faces]` as one list, the shape BOSL2 functions take |
@@ -547,10 +552,13 @@ For 3D geometry:
 | `boundingbox` | `[[minx, miny, minz], [maxx, maxy, maxz]]` |
 | `dim` | `3` |
 
+(`vnf` comes last, after `dim`.)
+
 For 2D geometry:
 
 | Key | Meaning |
 |---|---|
+| `_type` | `"geom"` |
 | `vertices` | List of `[x, y]` points |
 | `paths` | List of index lists, one closed contour each — the [`polygon`](Language-2D-Primitives#polygon) convention |
 | `area` | Enclosed area |
@@ -558,7 +566,7 @@ For 2D geometry:
 | `boundingbox` | `[[minx, miny], [maxx, maxy]]` |
 | `dim` | `2` |
 
-When there is no geometry at all, `dim` is `0`, the measurements are `0`, and `boundingbox` is `undef` — not an empty box, which would poison any arithmetic done with it.
+When there is no geometry at all, you get the 3D key set with `dim` `0`, the measurements `0`, empty `vertices` and `faces`, and `boundingbox` `undef` — not an empty box, which would poison any arithmetic done with it.
 
 #### It never draws, anywhere
 
@@ -588,7 +596,8 @@ This falls out of OpenSCAD's own grammar — `cube(1);` *is* the child statement
 
 - `genus` is Manifold's, for the whole result. A cube with a **sealed internal cavity** reports `-1`, not `0`, because its boundary has two separate surfaces. A through-hole reports `1`.
 - The mesh is always built, even if you only read `.volume`. Building it costs one small allocation per vertex and per face; the measurements themselves are essentially free.
-- Geometry built for measurement is never drawn and never appears in an export, but it *is* real CSG work — a measurement of an expensive model costs what drawing it would.
+- Geometry built for measurement is never drawn and never appears in an export, but it *is* real CSG work — a measurement of an expensive model costs what drawing it would. It does go into the [geometry cache](Rendering#the-geometry-cache), so a later real render of the same subtree can reuse it.
+- A closed mesh that is inside out is turned right side out (with a warning) when it is built, so `volume` is not negative for one.
 
 ---
 
@@ -642,7 +651,7 @@ When the [Debugger](Debugger) is running, a failing assertion breaks into the de
 breakpoint(condition = true)
 ```
 
-**BelfrySCAD-specific.** Pauses the [Debugger](Debugger) at this point in the source. Outside a debug session it does nothing at all, so it is safe to leave in a file.
+**BelfrySCAD-specific.** Pauses the [Debugger](Debugger) at this point in the source. Outside a debug session it does nothing at all, so it is safe to leave in a file. A `condition` that is given and false skips the pause. It has no feature name; OpenSCAD warns `Ignoring unknown module 'breakpoint'` and carries on.
 
 ```openscad
 for (i = [0:100]) {

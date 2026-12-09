@@ -86,7 +86,7 @@ polygon(
 
 **Fill rule.** Polygons are filled with the even-odd rule, matching OpenSCAD: the interior is filled regardless of contour winding direction, and a contour nested inside another becomes a hole. This means clockwise-wound polygons — which some libraries produce, notably BOSL2's `teardrop2d()` — fill correctly rather than coming out empty.
 
-`convexity` is accepted and ignored; it is only a preview hint in OpenSCAD and BelfrySCAD has no preview mode.
+`convexity` is accepted and ignored; it is only a hint for OpenSCAD's OpenCSG preview, which BelfrySCAD does not have.
 
 ---
 
@@ -136,8 +136,7 @@ text("Hi", em=10);     // the same as text("Hi", size=7.2)
 ```
 
 Give one or the other. With both, `size` is ignored with a warning. `em` is
-new in OpenSCAD too and not yet in a stable release, so running such a script
-there needs a nightly build (it is in the 2026.10 test builds). The same argument works on
+new in OpenSCAD too, from 2026.11. The same argument works on
 [`textmetrics()` and `fontmetrics()`](Language-Functions#font-functions).
 
 The result is an ordinary 2D shape — extrude it, offset it, subtract it, or use it as a boolean operand like any other.

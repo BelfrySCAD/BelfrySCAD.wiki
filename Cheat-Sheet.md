@@ -11,6 +11,8 @@ Every statement, function and special variable on one page, with its arguments. 
 | `var = value;` | [Variable](Language-Syntax#variables). Assigned once; the last assignment in a scope wins |
 | `var = cond ? a : b;` | [Conditional](Language-Syntax#operators) |
 | `var = function (x) x + 1;` | [Function literal](Language-Syntax#function-literals) |
+| `f = function cos;`  `f = function_ref("cos");` † | [A named function as a value](Language-Extensions#functions-and-modules-as-values) |
+| `m = module box;`  `m = module_ref("box");`  `m = module (s) { cube(s); };` † | [A module as a value](Language-Extensions#functions-and-modules-as-values); call it as `m(2);` |
 | `module name(a, b = 2) { ... }` | [Module](Language-Syntax#modules) |
 | `function name(a, b = 2) = expr;` | [Function](Language-Syntax#functions) |
 | `include <file.scad>` | [Run](Language-Syntax#include-and-use) the file's statements here, as if pasted in |
@@ -22,9 +24,10 @@ Every statement, function and special variable on one page, with its arguments. 
 | | |
 |---|---|
 | `+ - * / % ^` | [Arithmetic](Language-Syntax#operators). `*` on vectors is the dot product, and multiplies matrices |
+| `\| & ~ << >>` | [Bitwise](Language-Syntax#bitwise-operators) or, and, not, shifts, on whole numbers |
 | `< <= == != >= >` | Comparison |
 | `&& \|\| !` | Logical |
-| `v[i]`  `s[i]`  `obj.key` | [Index](Language-Syntax#indexing) a list or string, or read an object's key. Out of range is `undef`, not an error |
+| `v[i]`  `s[i]`  `v.x` `v.y` `v.z`  `obj.key` | [Index](Language-Syntax#indexing) a list or string, or read an object's key. Out of range is `undef`, not an error |
 
 ## Values and lists
 
@@ -49,7 +52,7 @@ Every statement, function and special variable on one page, with its arguments. 
 | `let (a = 1, b = a * 2) { ... }` | [Local names](Language-Syntax#let), as a statement or an expression |
 | `assert(cond, message)` | [Stop](Language-Other-Modules#assert) with an error when `cond` is false. Also an expression: `assert(cond, msg) expr` |
 | `echo(...)` | [Print](Language-Other-Modules#echo) to the console. Also an expression: `echo(...) expr` |
-| `breakpoint(cond = true)` | [Pause](Language-Other-Modules#breakpoint) the debugger here |
+| `breakpoint(cond = true)` † | [Pause](Language-Other-Modules#breakpoint) the debugger here |
 
 ## 2D
 
@@ -75,7 +78,7 @@ Every statement, function and special variable on one page, with its arguments. 
 | `cylinder(h, r1, r2, …)`  `cylinder(h, d = …)`  `cylinder(h, d1, d2, …)` | Cone, or by diameter |
 | `polyhedron(points, faces)` | [Polyhedron](Language-3D-Primitives#polyhedron) |
 | `polyhedron(vnf)`  `polyhedron(obj)` † | …from a BOSL2 VNF or a [`render()` object](Language-Extensions#polyhedron-from-a-vnf-or-object) |
-| `import("file.stl", convexity, center, repair = false, tolerance)` | [3D import](Language-Other-Modules#import): STL, OBJ, OFF, AMF, 3MF |
+| `import("file.stl", convexity, center, repair = false, tolerance)` | [3D import](Language-Other-Modules#import): STL, OBJ, OFF, AMF, 3MF (`repair`, `tolerance` †) |
 | `surface(file, center = false, invert = false)` | [Heightmap](Language-Other-Modules#surface) from a data file or image |
 | `levelset(f, bounds, isovalue, edge)` † | [Implicit surface](Language-Extensions#levelset) from a function or a field of values |
 
@@ -97,7 +100,7 @@ Every statement, function and special variable on one page, with its arguments. 
 | `resize([x, y, z], auto = false)` | [Resize](Language-Transformations#resize) to a size; `0` keeps that axis, unless `auto` |
 | `mirror([x, y, z])` | [Mirror](Language-Transformations#mirror) across the plane with this normal |
 | `multmatrix(m)` | [Apply](Language-Transformations#multmatrix) a 4×4, 4×3 or 3×3 matrix |
-| `color("name"/"#rrggbb"/[r, g, b, a], alpha = 1)` | [Colour](Language-Transformations#color). See [Colors](Colors) |
+| `color("name"/"xkcd:name"/"#rrggbb"/[r, g, b, a], alpha = 1)` | [Colour](Language-Transformations#color) |
 | `hull()` | [Convex hull](Language-Other-Modules#hull) of the children |
 | `minkowski()` | [Minkowski sum](Language-Other-Modules#minkowski): round or grow a shape by another |
 | `minkowski_difference()` † | [Erode](Language-Extensions#minkowski_difference) the first child by the rest |
@@ -124,7 +127,8 @@ Every statement, function and special variable on one page, with its arguments. 
 | | |
 |---|---|
 | `render(convexity = 1) { ... }` | [Build](Language-Other-Modules#render) the children's geometry now |
-| `obj = render() { ... };` † | [Measure](Language-Extensions#render-as-an-expression) the children without drawing them: `obj.volume` `area` `genus` `boundingbox` `vertices` `faces` `dim` |
+| `obj = render() { ... };` † | [Measure](Language-Extensions#render-as-an-expression) the children without drawing them: `obj.volume` `area` `genus` `boundingbox` `vertices` `faces` `vnf` `dim` |
+| `obj = render_module("name", args…);` † | [The same measurement](Language-Extensions#render_module) of one module call, as a plain function call that parses in OpenSCAD |
 | `simplify(tolerance) { ... }` † | [Fewer triangles](Language-Extensions#simplify), moving the surface at most `tolerance` |
 | `mesh_repair(tolerance) { ... }` † | [Weld and close](Language-Extensions#mesh_repair) a broken mesh |
 | `alpha_wrap(alpha, offset) { ... }` † | [Shrink-wrap](Language-Extensions#alpha_wrap) the children in one closed skin, bridging gaps narrower than about `2*alpha`; `points=` wraps a point cloud instead |
@@ -165,7 +169,7 @@ Every statement, function and special variable on one page, with its arguments. 
 
 | | |
 |---|---|
-| `is_undef(x)` `is_bool(x)` `is_num(x)` `is_string(x)` `is_list(x)` `is_function(x)` `is_object(x)` | [Type tests](Language-Functions#type-checks). `is_undef()` is also the silent way to test whether a variable exists |
+| `is_undef(x)` `is_bool(x)` `is_num(x)` `is_string(x)` `is_list(x)` `is_function(x)` `is_object(x)` `is_module(x)` † | [Type tests](Language-Functions#type-checks). `is_undef()` is also the silent way to test whether a variable exists |
 
 ## Objects
 

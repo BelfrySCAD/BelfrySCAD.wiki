@@ -5,8 +5,8 @@ Functions return values. They can appear anywhere an expression can.
 > **Argument names are ignored by most built-in functions.** As in OpenSCAD,
 > `sin(a=90)`, `pow(y=3, x=2)` and `max(a=1, b=5)` read their arguments in
 > the order written, whatever they are called: 1, 9 and 5. Only
-> `textmetrics()`, `fontmetrics()`, `import()`, `dxf_dim()` and
-> `dxf_cross()` also match arguments by name.
+> `textmetrics()`, `fontmetrics()`, `import()`, `dxf_dim()`, `dxf_cross()`,
+> `fragments()` and `object()` also match arguments by name.
 
 ---
 
@@ -174,9 +174,11 @@ so check `singular` before using `x` (which is `undef` in that case):
 echo(linear_solve([[1,2],[2,4]], [1,2]).singular);   // true
 ```
 
-Square systems only, and a non-square or non-numeric matrix warns and returns
-`undef`. Full details, including a four-unknown worked example and the
-tolerance used to decide singularity:
+A non-square system is solved too: more equations than unknowns gives the
+least-squares fit, fewer gives the minimum-norm solution, and `det` is `undef`
+for either. A non-numeric or ragged matrix warns and returns `undef`. Full
+details, including a four-unknown worked example and the tolerance used to
+decide singularity:
 **[Language Extensions](Language-Extensions#linear_solve)**.
 
 ---
@@ -225,8 +227,9 @@ echo(search(3, [[1,"a"],[2,"b"],[3,"c"]]));     // [2]
 | `is_num(x)` | `x` is a number |
 | `is_string(x)` | `x` is a string |
 | `is_list(x)` | `x` is a list or vector |
-| `is_function(x)` | `x` is a function *literal* value |
+| `is_function(x)` | `x` is a function value |
 | `is_object(x)` | `x` is an object |
+| `is_module(x)` | **BelfrySCAD extension** (`module-ref`). `x` is a [module value](Language-Extensions#functions-and-modules-as-values) |
 
 ```openscad
 module part(size) {
@@ -238,7 +241,7 @@ module part(size) {
 Two things to know:
 
 - **`is_num(nan)` is `false`**, even though `nan` is numerically a float. `inf` and `-inf` both pass. This matches OpenSCAD.
-- **`is_function(f)` is `false` for a named function** `f` declared with `function f(x) = …`. Only values created by a function literal (`g = function (x) …`) satisfy it.
+- **`is_function(f)` is `false` for a named function** `f` declared with `function f(x) = …`, written by bare name: `f` alone is an unknown variable, not the function. A function literal (`g = function (x) …`) satisfies it, and so do the extensions `function f` and `function_ref("f")`, which make a named function into a value. A module value is not a function: `is_function()` is `false` for one and `is_module()` `true`.
 
 ### Not built in
 
@@ -248,7 +251,7 @@ Two things to know:
 
 ## Objects
 
-> Feature name **`object-function`** — `supported_feature("object-function")` is `1` here. Objects are always available in BelfrySCAD; upstream OpenSCAD has them only behind `--enable=object-function`, so a script that needs them should [check](Language-Extensions#feature-detection) rather than assume.
+> Feature name **`object-function`** — `supported_feature("object-function")` is `1` here. Objects are always available in BelfrySCAD. Upstream OpenSCAD had them only behind `--enable=object-function` until 2026.11, where `object()` works without it, so a script meant for older releases should [check](Language-Extensions#feature-detection) rather than assume.
 
 An object is a keyed container, comparable to a dictionary.
 
@@ -307,11 +310,11 @@ cfg = import("dimensions.json");
 cube([cfg.x, cfg.y, cfg.z]);
 ```
 
-[`render()` in expression position](Language-Other-Modules#as-an-expression--measuring-your-own-geometry) also returns an object — the measurements and mesh of geometry you have just built.
+[`render()` in expression position](Language-Other-Modules#as-an-expression--measuring-your-own-geometry) and [`render_module()`](Language-Extensions#render_module) also return an object — the measurements and mesh of geometry you have just built — as does [`linear_solve()`](#linear_solve).
 
-Both can be inspected in the [Object viewer](Data-Viewers#objectviewer).
+All of them can be inspected in the [Object viewer](Data-Viewers#objectviewer).
 
-> Objects are an experimental feature in OpenSCAD (`--enable=object-function`). They are always available in BelfrySCAD.
+> Objects are an experimental feature in OpenSCAD before 2026.11 (`--enable=object-function`). They are always available in BelfrySCAD.
 
 ---
 
@@ -416,12 +419,15 @@ WARNING: Can't find cross in 'bracket.dxf', layer 'datum'!
 
 | Function | Result |
 |---|---|
-| `version()` | Version as `[year, month, day]` — `[2026, 1, 1]`, the OpenSCAD release BelfrySCAD tracks |
+| `version()` | Version as `[year, month, day]` — `[2026, 1, 1]`, the OpenSCAD release BelfrySCAD tracks. For the evaluator's own version, read [`$_BELFRYSCAD`](Language-Special-Variables#which-evaluator-_belfryscad) |
 | `version_num()` | That same version as `year*10000 + month*100 + day`, so `20260101` |
 | `version_num(v)` | Any `[y, m]` or `[y, m, d]` folded the same way, so `version_num([2019, 5, 0])` is `20190500` |
 | `parent_module(n)` | Name of the module `n` levels up the call stack |
 | `fragments(r)` / `fragments(d = …)` | How many sides a circle of that radius gets from the current `$fn`/`$fe`/`$fa`/`$fs` — the [same rule](Language-Special-Variables#resolution-fn-fe-fa-fs) `circle()` uses. `r` defaults to `1`, and the `$` variables can be passed in the call: `fragments(10, $fn = 6)` is `6`. New in OpenSCAD 2026.11 |
 | `supported_feature(name)` | **BelfrySCAD extension.** The level at which this build implements a named feature, or `0` — see [Language Extensions](Language-Extensions#feature-detection) |
+| `function_ref(name)` | **BelfrySCAD extension.** The named function, user or builtin, as a function value — see [Language Extensions](Language-Extensions#functions-and-modules-as-values) |
+| `module_ref(name)` | **BelfrySCAD extension.** The named module, user or builtin, as a module value |
+| `render_module(name, args…)` | **BelfrySCAD extension.** Runs a user module and returns what `render()` would measure — see [Language Extensions](Language-Extensions#render_module) |
 | `PI` | 3.14159… (a constant, not a function) |
 
 ```openscad
@@ -464,16 +470,15 @@ echo(cos(undef));       // undef
 echo(acos([1,2]));      // undef
 ```
 
-Too few arguments is a type error too, rather than a call against an implicit zero:
+The wrong number of arguments is a type error too, rather than a call against an implicit zero or a silent drop, with OpenSCAD's warning:
 
 ```openscad
 echo(abs());            // undef
 echo(pow(2));           // undef
+echo(abs(1, 2));        // undef -- WARNING: abs() number of parameters does not match: expected 1, found 2
 ```
 
 This is what makes a misspelled variable show up as an obvious `undef` rather than quietly becoming `0` and producing plausible-looking geometry.
-
-Extra trailing arguments are ignored, where OpenSCAD rejects the call — the one remaining difference in this area, and a harmless one.
 
 ## Behavior with `nan` and `inf`
 

@@ -186,7 +186,9 @@ color([1, 0, 0, 0.25])  cube(5);     // translucent
 color("green", 0.5)     cube(5);
 ```
 
-All standard CSS color names are recognized. Color is inherited by every descendant, and an inner `color()` overrides an outer one. Exported 3MF files carry per-object color; STL and OBJ do not.
+Names are case-insensitive: every CSS color name (plus `rebeccapurple`), and the 949 names of the xkcd color survey written `xkcd:<name>` (`color("xkcd:dark mint")`), as in OpenSCAD. Hex is `#rgb`, `#rgba`, `#rrggbb` or `#rrggbbaa`, alpha last. See [Colors](Colors).
+
+Color is inherited by every descendant, and an inner `color()` overrides an outer one. Color is carried into [export](Exporting) by 3MF, AMF, OBJ (with a `.mtl`), PLY, VRML and X3D; STL and OFF are geometry only. As in OpenSCAD, a face that a `difference()` cuts takes the color of the child that cut it, or OpenSCAD's cut-face green when that child has no color. **Cut faces** in [Preferences ▸ Viewport](Preferences#viewport-tab) gives cut faces the color of the object that was cut instead.
 
 ---
 

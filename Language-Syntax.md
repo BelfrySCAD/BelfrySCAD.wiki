@@ -21,7 +21,8 @@ Block comments of the form `/* [Name] */` on their own line are also read by the
 | Vector / list | `[1, 2, 3]`, `[[0,0],[1,0]]` | Heterogeneous lists are allowed: `[1, "a", true]` |
 | Range | `[0:10]`, `[0:0.5:10]` | `[start:end]` or `[start:step:end]`; every part must be a number, or the range is `undef` and warns. See [Backwards ranges](#backwards-ranges) |
 | Undefined | `undef` | The result of any unset variable or failed operation |
-| Function literal | `function (x) x*x` | First-class; assignable and callable |
+| Function | `function (x) x*x`, `function cos` | First-class; assignable and callable. `function NAME` is a [BelfrySCAD extension](Language-Extensions#functions-and-modules-as-values) |
+| Module | `module (s) { cube(s); }`, `module box` | **BelfrySCAD extension**: a module as a value, called as a statement. See [Language Extensions](Language-Extensions#functions-and-modules-as-values) |
 | Object | `object(a=1, b=2)` | Key/value container; see [Functions](Language-Functions#objects) |
 
 ### Truthiness
@@ -62,9 +63,12 @@ In order of increasing precedence:
 | `&&` | Logical and (short-circuits) |
 | `==` `!=` | Equality |
 | `<` `<=` `>` `>=` | Comparison |
+| `\|` | Bitwise or |
+| `&` | Bitwise and |
+| `<<` `>>` | Shift left / right |
 | `+` `-` | Add / subtract (also vector-wise, and `+` concatenates nothing — use `concat`) |
 | `*` `/` `%` | Multiply / divide / modulo (see below — `%` is not the modulo most languages give you) |
-| `!` | Logical not |
+| `!` `~` | Logical not, bitwise not |
 | `-` `+` | Unary sign |
 | `^` | Exponentiation (right-associative) |
 | `[i]` `.name` | Index / member access |
@@ -113,6 +117,18 @@ WARNING: undefined operation (undefined + number)
 
 Note that a bad value *inside* a vector is not a top-level failure and stays quiet: `[1,"a"] * 2` is `[2, undef]`, no warning.
 
+### Bitwise operators
+
+`|`, `&`, `~`, `<<` and `>>` work on ordinary numbers, as in OpenSCAD (added there in 2025): each operand is truncated toward zero to a 64-bit integer, the operation is done in two's complement, and the result is a number again. `>>` of a negative number keeps the sign. A shift amount outside `0 … 63`, or an operand that is not a number, gives `undef` with a warning.
+
+```openscad
+echo(5 | 2, 6 & 3, 1 << 4, ~0, -16 >> 2);   // 7, 2, 16, -1, -4
+echo(3 & 1 == 1);                          // true: & binds tighter than ==
+echo(1 + 1 << 2);                          // 8: + binds tighter than <<
+```
+
+Unlike C, `&` and `|` bind more tightly than the comparisons, so `x & 1 == 0` means `(x & 1) == 0`.
+
 ### Indexing
 
 ```openscad
@@ -123,7 +139,7 @@ s = "abc";
 s[1]        // "b"
 ```
 
-Vectors of 2–4 elements also accept `.x` `.y` `.z` — but only via the standard library convention, not the core language. Use indexes.
+`.x`, `.y` and `.z` read elements 0, 1 and 2 of a list, as in OpenSCAD: `v.y` is `v[1]`. Past the end they are `undef`, like an index.
 
 ## Control flow
 
@@ -301,7 +317,7 @@ shifted(20) { cube(5); sphere(3); }
 
 #### `separate=true` — children as separate statements
 
-> **BelfrySCAD extension** — feature name `separate-children`. Detect it with [`supported_feature("separate-children")`](Language-Extensions#feature-detection), which is `0` where it is missing. Note OpenSCAD does not *reject* the argument, it silently ignores it, so this is the only way a script can tell.
+> **BelfrySCAD extension** — feature name `separate-children`. Detect it with [`supported_feature("separate-children")`](Language-Extensions#feature-detection), which is `0` where it is missing. OpenSCAD does not *reject* the argument: it warns `variable "separate" not specified as parameter`, ignores it and renders something else, so a guard is the only way a script can refuse to run there.
 
 `children()` hands its children over as **one** operand, so this does not do what it looks like:
 
@@ -390,7 +406,7 @@ function apply(f, v) = [for (x = v) f(x)];
 echo(apply(sq, [1,2,3]));          // [1, 4, 9]
 ```
 
-`is_function(x)` is true for a function *literal* value. It is **false** for a named function referenced by bare name (`is_function(fib)` → `false`), matching OpenSCAD.
+`is_function(x)` is true for a function value. A named function referenced by bare name is not a value at all: `fib` alone is an unknown variable (a warning and `undef`), so `is_function(fib)` is `false`, matching OpenSCAD. To get a named function as a value, write `function fib` or `function_ref("fib")`, both [BelfrySCAD extensions](Language-Extensions#functions-and-modules-as-values).
 
 ## List comprehensions
 
@@ -424,7 +440,9 @@ use <helpers.scad>
 | Top-level variable assignments | imported | **not** imported |
 | Top-level geometry in the file | **rendered** | not rendered |
 
-Angle brackets search the OpenSCAD library directory (see [Libraries](Libraries)); quotes (`include "f.scad"`) resolve relative to the including file.
+Angle brackets search, in order: the directory of the including file, each directory in `OPENSCADPATH` (`:`-separated, `;` on Windows), the user's libraries folder, and the libraries installed beside the program, as OpenSCAD does. `OPENSCADPATH` adds to the last two rather than replacing them. See [Libraries](Libraries).
+
+A `use`d file's top-level assignments are evaluated **once** per run. OpenSCAD re-evaluates them on every call into the file, which is slow and gives the same answer; an `echo()` in such an assignment therefore prints once here and once per call there.
 
 Because `include` brings in top-level assignments, a library's defaults can be overridden simply by assigning after the include.
 

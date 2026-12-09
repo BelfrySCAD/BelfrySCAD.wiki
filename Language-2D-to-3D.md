@@ -199,8 +199,6 @@ union() {
 
 Holes in the input shape are handled correctly and produce interior valleys.
 
-> **`method="straight"` is not implemented.** It is accepted, but warns (`Unknown roof method ... Using 'voronoi'`) and falls back to the voronoi construction. The two differ only on shapes with reflex corners.
-
 `$fa` / `$fs` control how finely curved sections of the roof are discretised.
 
 ---

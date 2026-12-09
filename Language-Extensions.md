@@ -1,16 +1,18 @@
 # Language Extensions
 
-Sixteen things BelfrySCAD's language can do that OpenSCAD's cannot. Everything
+What BelfrySCAD's language can do that OpenSCAD's cannot. Everything
 else on the [language pages](Language-Reference) behaves as OpenSCAD does;
 where it falls short instead, that is a
 [difference](Language-Reference#differences-from-openscad) rather than an
 addition.
 
-A script using anything here will not run correctly in OpenSCAD — and **OpenSCAD will not always tell you**. It rejects an unknown *module*, but silently ignores an unknown *argument*: `children(separate=true)` runs there and quietly does something else. [Feature detection](#feature-detection) is how a script says out loud what it needs.
+A script using anything here will not run correctly in OpenSCAD — and **OpenSCAD does not stop**. An unknown *module* warns and draws nothing; an unknown *argument* warns (`variable "separate" not specified as parameter`) and is ignored, so `children(separate=true)` runs there and renders something else. A warning in a long log is easy to miss. [Feature detection](#feature-detection) is how a script refuses outright.
 
 | | What it adds | `supported_feature()` |
 |---|---|---|
 | [`render()` as an expression](#render-as-an-expression) | Measure geometry you just built | `render-expr` |
+| [`render_module()`](#render_module) | The same measurement, as a call OpenSCAD can parse | `render-module` |
+| [Functions and modules as values](#functions-and-modules-as-values) | `function cos`, `function_ref()`, `module box`, `module_ref()`, module literals | `function-ref`, `module-ref` |
 | [`children(separate=true)`](#childrenseparatetrue) | Splice forwarded children in as separate statements | `separate-children` |
 | [`minkowski_difference()`](#minkowski_difference) | Erosion — the inverse of `minkowski()` | `minkowski-diff` |
 | [`offset()` of a solid](#offset-of-a-solid) | Grow or shrink a solid: rounded, sharp or chamfered | `offset-3d` |
@@ -26,6 +28,8 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 | [`linear_solve()`](#linear_solve) | Solve a linear system, and get its determinant | `linear-solve` |
 | [`levelset()`](#levelset) | Build a shape or solid from a field of values, or a function | `levelset` |
 | [`profile_time()`](#profile_time) | Time a block of geometry, or an expression | `profile-time` |
+| [`breakpoint()`](Language-Other-Modules#breakpoint) | Pause the [Debugger](Debugger) from the script | — |
+| [Experimental upstream, always on here](#experimental-upstream-always-on-here) | `object()`, `roof()`, `$fe` | `object-function`, `roof-op`, `discretization-by-error` |
 | [Feature detection](#feature-detection) | Ask, from a script, whether any of the above exist | — |
 
 
@@ -33,7 +37,7 @@ A script using anything here will not run correctly in OpenSCAD — and **OpenSC
 
 ## `render()` as an expression
 
-> Feature name **`render-expr`** — `supported_feature("render-expr")` is `1` here, `0` where it is missing. Unlike the other extensions, it changes what *parses*, and **no guard can help with that**: OpenSCAD reads the whole file before running any of it, so a file holding this form anywhere, even inside an `if` that never runs, does not load there at all. Keep it in files only BelfrySCAD will open; a library that must also load in OpenSCAD cannot use it.
+> Feature name **`render-expr`** — `supported_feature("render-expr")` is `2` here (`1` before the object gained its `_type` key), `0` where it is missing. Unlike most extensions, it changes what *parses*, and **no guard can help with that**: OpenSCAD reads the whole file before running any of it, so a file holding this form anywhere, even inside an `if` that never runs, does not load there at all. Keep it in files only BelfrySCAD will open; a library that must also load in OpenSCAD uses [`render_module()`](#render_module) instead.
 
 **The problem it solves:** a script can build a shape but cannot ask anything
 about it. Volume, surface area, whether it is watertight, where its bounding
@@ -52,7 +56,8 @@ if (part.genus != 0) echo("warning: this part has through-holes");
 
 It builds its children, measures them, and then **discards the geometry** —
 nothing is drawn. The result is an [object](Language-Functions#objects)
-carrying the measurements *and* the mesh, so it can go straight back in:
+carrying the measurements *and* the mesh, with `_type` set to `"geom"` so a
+script can tell it from any other object. It can go straight back in:
 
 ```openscad
 polyhedron(part);        // re-draw what was measured
@@ -63,6 +68,113 @@ Full reference: [Other Modules ▸ As an expression](Language-Other-Modules#as-a
 > **Costs a keyword.** `render` is a reserved word here, so it cannot be a
 > variable, module, function, argument or member name. And `obj = render() cube(1);`
 > does not parse — the braced form `render() { cube(1); }` is required.
+
+---
+
+## `render_module()`
+
+> Feature name **`render-module`** — `supported_feature("render-module")` is `1` here, `0` where it is missing.
+
+**The problem it solves:** [`render()` as an expression](#render-as-an-expression)
+is new syntax, so a file containing it cannot even be loaded by OpenSCAD, and a
+library meant for both can never use it. `render_module()` is the same
+measurement written as an ordinary function call, which OpenSCAD parses:
+
+```openscad
+module bracket(w, h = 10) { cube([w, 20, h]); }
+
+m = render_module("bracket", 40, h = 5);   // as if: render() { bracket(40, h = 5); }
+echo(m.volume);                            // 4000
+```
+
+The first argument is the module's name, as a string; the rest are bound as
+the call `bracket(40, h = 5)` would bind them, `$` arguments included, with the
+same warning for an argument the module does not declare. The result is the
+same object `render()` returns, and nothing is drawn.
+
+- **The module is looked up from where the call is written**, as a module call
+  there would find it, so a module declared inside the calling module is found.
+- **The module gets no children** (`$children` is `0`). Wrap it in a module of
+  your own to supply some.
+- **Only user modules.** A built-in name (`render_module("cube", 2)`), a name
+  that is not a string, or no such module warns and returns `undef`.
+
+Guarded, a library can use it in OpenSCAD's presence without a single warning
+there, since `&&` never reaches the unknown function:
+
+```openscad
+size = !is_undef($_SUPPORTED_FEATURE) && supported_feature("render-module")
+     ? render_module("bracket", 40).boundingbox[1]
+     : [40, 20, 10];                       // what OpenSCAD has to assume
+```
+
+---
+
+## Functions and modules as values
+
+> Feature names **`function-ref`** and **`module-ref`** — each is `1` here, `0` where it is missing.
+
+**The problem it solves:** in OpenSCAD only a function *literal* is a value. A
+named function, built-in or your own, cannot be passed to another function
+without wrapping it (`function(x) cos(x)`), and a module cannot be passed at all,
+so a "draw this shape at each of these points" helper has to hard-code the shape
+or lean on `children()`.
+
+### Functions
+
+```openscad
+f = function cos;              // syntax: the function cos, as a value
+g = function_ref("cos");       // the same value, as a plain call
+
+function apply(fn, v) = [for (x = v) fn(x)];
+echo(apply(function sqrt, [4, 9]));     // [2, 3]
+echo(f(60), is_function(f), f == g);    // 0.5, true, true
+```
+
+Both find the name as a call written there would: a user function first (so
+yours shadows a same-named built-in), then a built-in. `str()` prints one as
+`function cos`, and two references are equal when they name the same function.
+`function NAME` is only ever a whole expression, so compare it in parentheses:
+`(function cos) == g`. `import` cannot be referenced, and `levelset()` will not
+take a reference as its field (wrap it in a literal).
+
+### Modules
+
+```openscad
+module box(s) cube(s);
+
+m   = module box;                      // syntax
+m2  = module_ref("cube");              // a plain call; built-ins work too
+lit = module (s) { cube(s); translate([s + 1, 0, 0]) children(); };   // a module literal
+
+m(2);                                  // called like any module
+translate([5, 0, 0]) lit(2) sphere(1); // a literal can take children
+echo(is_module(m), is_function(m));    // true, false
+```
+
+A module value is called as a **statement**, exactly like a module, with
+arguments and children. It is reached only when the name is neither a user
+module nor a built-in one: modules always win, so no script that ran before
+changes meaning. A literal captures the variables visible where it is written,
+as a function literal does, and recursion through a module value goes as deep as
+through a named module. The literal's body must be braced.
+
+- `is_module()` is `true` for a module value; `is_function()` is `false`.
+- `str()` prints `module box`, or a literal's own source.
+- Calling one as a function (`x = m(2);`) warns `A module cannot be called as a
+  function` and gives `undef`.
+- `children` cannot be referenced: it means nothing outside the module whose
+  children it forwards.
+
+`function NAME`, `module NAME` and module literals are new **syntax** and do not
+load in OpenSCAD. `function_ref()` and `module_ref()` are plain calls, so a
+portable file can guard them:
+
+```openscad
+f = !is_undef($_SUPPORTED_FEATURE) && supported_feature("function-ref")
+  ? function_ref("cos")
+  : function (x) cos(x);
+```
 
 ---
 
@@ -109,9 +221,9 @@ intersection.
 Full reference: [Syntax ▸ separate=true](Language-Syntax#separatetrue--children-as-separate-statements).
 
 > **Costs `$children` parity.** This is the one place `$children` differs from
-> OpenSCAD. Worse, OpenSCAD does not reject `separate=true` — it silently
-> ignores it, so a script using this runs there and quietly produces
-> different geometry.
+> OpenSCAD. Worse, OpenSCAD does not reject `separate=true`: it warns
+> `variable "separate" not specified as parameter`, ignores the argument, and
+> produces different geometry.
 
 > OpenSCAD can only do this through the global `--enable=lazy-union`, which
 > also reinterprets `for`, `if`, `let` and the top-level union. This is
@@ -411,7 +523,7 @@ part("jar") jar();
 part("lid") translate([80, 0, 0]) lid();
 ```
 
-See [Exporting](Exporting#naming-the-parts).
+A missing or empty name warns and leaves the children unnamed. See [Exporting](Exporting#naming-the-parts).
 
 ---
 
@@ -431,9 +543,9 @@ sphere(r = 10, style = "icosa");
 
 Full reference: [3D Primitives ▸ style=](Language-3D-Primitives#style).
 
-> OpenSCAD is adding `style=` with `"orig"` and `"octa"` (2026.10 test builds);
-> both render the same there as here. The other three styles exist only here,
-> and fall back to `"orig"` in OpenSCAD. See
+> OpenSCAD 2026.11 has `style=` with `"orig"` and `"octa"`; both render the
+> same there as here. The other three styles exist only here, and warn and fall
+> back to `"orig"` in OpenSCAD. See
 > [3D Primitives ▸ style=](Language-3D-Primitives#style).
 
 ---
@@ -825,7 +937,7 @@ to the box you asked for, at any resolution, with no ragged border where the
 surface runs out of the box. A surface that leaves the box, like a gyroid
 filling it, therefore ends on a flat face rather than a torn one.
 
-> Feature name **`levelset`** — `supported_feature("levelset")` is `2` here (`1` before per-axis `edge`, BelfrySCAD 1.70.6 and earlier), `0` where it is missing.
+> Feature name **`levelset`** — `supported_feature("levelset")` is `3` here (`2`: `edge` may be a per-axis vector; `3`: `edge` alone places a field array, without `bounds`), `0` where it is missing.
 
 ---
 
@@ -921,18 +1033,31 @@ See [Other Modules ▸ Importing part of an SVG](Language-Other-Modules#importin
 for the full rules — enclosing transforms, and what happens when a filter
 matches nothing.
 
-> **`layer=` is not offered for SVG.** SVG has no layer concept; what a drawing
-> program calls a layer is a `<g>` carrying vendor-specific attributes, so the
-> upstream `layer=` filter only matches files from one particular editor.
-> `class=` works on any SVG.
+> **`layer=` also works for SVG**, as in OpenSCAD, but only for Inkscape's
+> layers (a `<g>` with `inkscape:groupmode="layer"`, matched by its
+> `inkscape:label`), since SVG itself has no layers. `class=` works on any SVG.
+
+---
+
+## Experimental upstream, always on here
+
+Three OpenSCAD features that need an `--enable=` flag in some or all OpenSCAD
+releases are always available in BelfrySCAD. Each has a feature name, so a
+script can check rather than assume:
+
+| Feature name | Level | What |
+|---|---|---|
+| `object-function` | 1 | [`object()`](Language-Functions#objects). Behind `--enable=object-function` in OpenSCAD before 2026.11; available without it in 2026.11-RC1 |
+| `roof-op` | 1 | [`roof()`](Language-2D-to-3D#roof), both `method="voronoi"` and `method="straight"`. Behind `--enable=roof` in OpenSCAD, including 2026.11-RC1 |
+| `discretization-by-error` | 1 | [`$fe`](Language-Special-Variables#resolution-fn-fe-fa-fs). Behind `--enable=discretization-by-error` in OpenSCAD |
 
 ---
 
 ## Feature detection
 
-**The problem it solves:** the extensions above fail differently in OpenSCAD, and the quiet failures are the dangerous ones. An unknown module is an error you will see. An unknown *argument* is silently dropped — `children(separate=true)` renders the wrong shape there with no warning at all.
+**The problem it solves:** the extensions above fail differently in OpenSCAD, and the quiet failures are the dangerous ones. An unknown module draws nothing and an unknown *argument* is dropped; both only warn, and the model still comes out. `children(separate=true)` renders the wrong shape there with nothing but a `variable "separate" not specified as parameter` line to say so.
 
-**What it cannot do:** guard new *syntax*. Two forms are not ordinary calls — [`render()` as an expression](#render-as-an-expression) and the expression form of [`profile_time()`](#profile_time) — and OpenSCAD rejects a file holding either before any check runs, even one inside an `if` that is never taken. Detection works for everything else on this page, which OpenSCAD parses as plain calls and arguments.
+**What it cannot do:** guard new *syntax*. Several forms are not ordinary calls — [`render()` as an expression](#render-as-an-expression), the expression form of [`profile_time()`](#profile_time), and `function NAME`, `module NAME` and module literals from [functions and modules as values](#functions-and-modules-as-values) — and OpenSCAD rejects a file holding any of them before any check runs, even one inside an `if` that is never taken. Detection works for everything else on this page, which OpenSCAD parses as plain calls and arguments; [`render_module()`](#render_module), `function_ref()` and `module_ref()` exist so that the syntax-only features have a guardable spelling.
 
 Three things to ask with, all readable from OpenSCAD as well, so the same file works in both:
 
@@ -953,45 +1078,52 @@ if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
 
 **That is completely silent in OpenSCAD** — right branch, no warning. `is_undef()` is the one way to read a variable there without a complaint about it being unknown, and `&&` short-circuits, so the unknown function is never reached either. Written the shorter way (`if ($_SUPPORTED_FEATURE && …)`) it still works, but costs one `Ignoring unknown variable` line.
 
-`supported_feature()` returns the **level** at which this build implements a feature, or `0` for one it does not — including a name it has never heard of, so probing for something from a future release is always safe. A level rather than a yes/no, so a feature whose behavior changes later can be told from its earlier self.
+`supported_feature()` returns the **level** at which this build implements a feature, or `0` for one it does not — including a name it has never heard of, so probing for something from a future release is always safe. A level rather than a yes/no, so a feature whose behavior changes later can be told from its earlier self: ask `supported_feature("levelset") >= 2` for a per-axis `edge`.
 
-| Name | Feature |
-|---|---|
-| `render-expr` | [`render()` as an expression](#render-as-an-expression) |
-| `polyhedron-vnf` | [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) |
-| `separate-children` | [`children(separate=true)`](#childrenseparatetrue) |
-| `minkowski-diff` | [`minkowski_difference()`](#minkowski_difference) |
-| `sphere-styles` | [`sphere(style=)`](#spherestyle) |
-| `export-name` | [`$export_name`](#export_name) |
-| `export-as` | [`export_as()`](#export_as) |
-| `simplify-op` | [`simplify()`](#simplify) |
-| `mesh-repair` | [`mesh_repair()`](#mesh_repair), and `import(..., tolerance=)` |
-| `expr-import` | [`import()` in expressions](#import-in-expressions) |
-| `svg-class` | [`import(svg, class=)`](#importsvg-class) |
-| `object-function` | `object()` — experimental upstream, always on here |
-| `roof-op` | `roof()` — `method="voronoi"` only |
-| `discretization-by-error` | [`$fe`](Language-Special-Variables#resolution-fn-fe-fa-fs) — experimental upstream, always on here |
-| `linear-solve` | [`linear_solve()`](#linear_solve) |
-| `levelset` | [`levelset()`](#levelset) |
-| `profile-time` | [`profile_time()`](#profile_time) |
-| `alpha-wrap` | [`alpha_wrap()`](#alpha_wrap) |
-| `offset-3d` | [`offset()` of a solid](#offset-of-a-solid) |
+Every name BelfrySCAD knows, with its current level:
 
-Everything listed is at level `1` today, except `alpha-wrap`, which is at `2` since `points=`. Nineteen names in all — every extension on this page has one.
+| Name | Level | Feature |
+|---|---|---|
+| `render-expr` | 2 | [`render()` as an expression](#render-as-an-expression). 2: the object has `_type = "geom"` |
+| `render-module` | 1 | [`render_module()`](#render_module) |
+| `function-ref` | 1 | [`function NAME` and `function_ref()`](#functions-and-modules-as-values) |
+| `module-ref` | 1 | [`module NAME`, `module_ref()`, module literals, `is_module()`](#functions-and-modules-as-values) |
+| `polyhedron-vnf` | 1 | [`polyhedron()` from a VNF or object](#polyhedron-from-a-vnf-or-object) |
+| `separate-children` | 1 | [`children(separate=true)`](#childrenseparatetrue) |
+| `minkowski-diff` | 1 | [`minkowski_difference()`](#minkowski_difference) |
+| `offset-3d` | 1 | [`offset()` of a solid](#offset-of-a-solid) |
+| `simplify-op` | 1 | [`simplify()`](#simplify) |
+| `mesh-repair` | 1 | [`mesh_repair()`](#mesh_repair), and `import(..., repair=, tolerance=)` |
+| `alpha-wrap` | 2 | [`alpha_wrap()`](#alpha_wrap). 2: `points=` |
+| `expr-import` | 1 | [`import()` in expressions](#import-in-expressions) |
+| `svg-class` | 1 | [`import(svg, class=)`](#importsvg-class) |
+| `export-name` | 1 | [`$export_name`](#export_name) |
+| `export-as` | 1 | [`export_as()`](#export_as) |
+| `sphere-styles` | 1 | [`sphere(style=)`](#spherestyle) |
+| `linear-solve` | 1 | [`linear_solve()`](#linear_solve) |
+| `levelset` | 3 | [`levelset()`](#levelset). 2: per-axis `edge`; 3: `edge` alone places a field array |
+| `profile-time` | 1 | [`profile_time()`](#profile_time) |
+| `object-function` | 1 | `object()` — [experimental upstream](#experimental-upstream-always-on-here), always on here |
+| `roof-op` | 1 | `roof()` — [experimental upstream](#experimental-upstream-always-on-here), both methods |
+| `discretization-by-error` | 1 | `$fe` — [experimental upstream](#experimental-upstream-always-on-here), always on here |
 
-The useful shape is an assert, which turns a silent wrong render into a clear stop:
+Twenty-two names in all. [`breakpoint()`](Language-Other-Modules#breakpoint) has none: it is harmless where it is missing, since OpenSCAD only warns about the unknown module.
+
+The useful shape is an assert, which turns a wrong render into a clear stop:
 
 ```openscad
-assert(supported_feature("separate-children"),
-       "this model needs BelfrySCAD -- children(separate=true) is silently ignored elsewhere");
+assert(!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"),
+       "this model needs children(separate=true), which OpenSCAD ignores");
 ```
 
 Or degrade instead of failing:
 
 ```openscad
 module frame() {
-    if (supported_feature("separate-children")) difference() children(separate=true);
-    else difference() { children(0); children([1:$children-1]); }
+    if (!is_undef($_SUPPORTED_FEATURE) && supported_feature("separate-children"))
+        difference() children(separate=true);
+    else
+        difference() { children(0); children([1:$children-1]); }
 }
 ```
 

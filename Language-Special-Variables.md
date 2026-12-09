@@ -55,8 +55,6 @@ $fa = draft ? 6 : 1;
 $fs = draft ? 1 : 0.3;
 ```
 
-> OpenSCAD's `$preview` is **not** available: BelfrySCAD has no preview mode, so there is nothing for it to distinguish. It evaluates to `undef` (falsy), which means `$preview ? a : b` in an imported library correctly takes the render branch.
-
 ---
 
 ## Animation: `$t`
@@ -151,15 +149,13 @@ module attach_or_not() {
 
 ## Preview: `$preview`
 
-Always **`false`**.
-
-BelfrySCAD has no preview mode — every render is a full CSG render (see [Rendering](Rendering)) — so the branch guarded by `$preview` is the one that never runs here:
+**`true`** in a Preview (F5), **`false`** in a Render (F6), which every export makes first, as in OpenSCAD. Both do the full CSG — there is no OpenCSG-style quick preview (see [Rendering](Rendering#preview-and-render)) — so `$preview` and how `#` and `%` are drawn are the only differences:
 
 ```openscad
-if ($preview) fast_stand_in(); else the_real_thing();   // always the real thing
+if ($preview) fast_stand_in(); else the_real_thing();   // the real thing in a Render
 ```
 
-It is defined rather than left `undef` on purpose. Against `undef` the common `$preview ? cheap : real` idiom would still take the cheap branch, but by accident rather than by rule — and warn about an unknown variable on the way.
+It is defined rather than left `undef` on purpose. Against `undef` the common `$preview ? cheap : real` idiom would take the real branch by accident rather than by rule, and warn about an unknown variable on the way.
 
 ---
 
