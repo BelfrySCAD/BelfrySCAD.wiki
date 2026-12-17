@@ -2,7 +2,7 @@
 
 A chat assistant that can read your installed libraries and open scripts, look at the rendered viewport, measure the geometry, read the console, and propose edits — which you review as a diff before anything changes.
 
-Open it with **View ▸ Show AI Chat**. It is hidden by default and tabbed with Animate and Customizer.
+Open it with **Window ▸ Show AI Chat**. It is hidden by default and tabbed with Animate and Customizer.
 
 **Nothing is ever written to disk unprompted.** Proposals are queued for your approval; accepted edits land as one undo step you can take straight back.
 
