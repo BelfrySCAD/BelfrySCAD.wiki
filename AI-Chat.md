@@ -394,6 +394,30 @@ The anchor matters at *accept* time, not just when the change is proposed. The m
 
 ---
 
+## Using BelfrySCAD from other AI apps
+
+*BelfrySCAD 1.115.0 and later.*
+
+Claude Code, the Copilot CLI, an IDE agent or any other app that speaks MCP can use the same tools as the chat pane: read your open scripts (unsaved edits included), render, look at the viewport, measure, drive the debugger and propose edits.
+
+1. Tick **Preferences ▸ AI ▸ Let other AI apps use BelfrySCAD's tools (MCP)**. It is off by default.
+2. Click **Copy** next to the command shown under it, and run it once in a terminal:
+
+   ```bash
+   claude mcp add --transport http belfryscad http://127.0.0.1:47823/mcp --header "Authorization: Bearer <your token>"
+   ```
+
+   Other MCP clients take the same URL and header.
+3. Keep BelfrySCAD open while you use it: the tools are there only while it runs.
+
+What to expect:
+
+- **It works on the window you are using.** Each call sees the active BelfrySCAD window as it is at that moment.
+- **Edits still come to you for review.** A proposed change appears in the chat pane's review bar, and the pane's [permission mode](#permission-modes) decides whether it waits for you, applies at once, or is refused (Plan).
+- **Two tools are left out:** asking you a question and scheduling a follow-up, which only make sense inside the pane's own conversation.
+- **The command holds a secret token.** Requests without it are refused, so another program on your computer can't use the tools unless you give it the token. Don't share it.
+- **Port in use?** Change **Port** in the same place, then run the new command.
+
 ## Notes
 
 - **Snapshots are per turn.** The context — open scripts, console tail, viewport image — is captured on the GUI thread when you press send. An edit you make mid-turn isn't visible until the next one.
