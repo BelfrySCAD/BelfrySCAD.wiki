@@ -418,6 +418,24 @@ What to expect:
 - **The command holds a secret token.** Requests without it are refused, so another program on your computer can't use the tools unless you give it the token. Don't share it.
 - **Port in use?** Change **Port** in the same place, then run the new command.
 
+## Reporting a problem: the traffic log
+
+*BelfrySCAD 1.116.0 and later.*
+
+When the chat misbehaves, the most useful thing for a bug report is a record of exactly what BelfrySCAD sent to the AI service and what came back. The traffic log keeps one.
+
+1. Tick **Preferences ▸ AI ▸ Log AI traffic to a file (for bug reports)**. It is off by default.
+2. Repeat whatever went wrong.
+3. Click **Show File** to open the folder holding `ai-traffic.log`, and attach that file to your [bug report](https://github.com/BelfrySCAD/BelfrySCAD/issues/new/choose).
+4. Untick the box when you are done.
+
+What to expect:
+
+- **It covers every provider**, the Claude and Copilot command-line tools included.
+- **It never holds API keys.** Pictures are shortened to a note of their size.
+- **It does hold your conversation**: your messages, the AI's replies and the scripts it read. Read it before attaching it if any of that is private.
+- **It stays small.** Past 5 MB it starts again, keeping the previous file as `ai-traffic.1.log`.
+
 ## Notes
 
 - **Snapshots are per turn.** The context — open scripts, console tail, viewport image — is captured on the GUI thread when you press send. An edit you make mid-turn isn't visible until the next one.
