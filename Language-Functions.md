@@ -310,9 +310,27 @@ cfg = import("dimensions.json");
 cube([cfg.x, cfg.y, cfg.z]);
 ```
 
+`import()` of a `.scad` file gives a whole library as an object, its modules, functions and values in `mod`, `fn` and `val` sections, so its names never collide with yours: see [Libraries as objects](Language-Extensions#libraries-as-objects).
+
+```openscad
+b = import("BOSL2/std.scad");
+b.cuboid([10, 20, 30], rounding=2);
+```
+
 [`render()` in expression position](Language-Other-Modules#as-an-expression--measuring-your-own-geometry) and [`render_module()`](Language-Extensions#render_module) also return an object — the measurements and mesh of geometry you have just built — as does [`linear_solve()`](#linear_solve).
 
 All of them can be inspected in the [Object viewer](Data-Viewers#objectviewer).
+
+### Methods and `self`
+
+A function or module literal stored in an object can refer to that object as `self`: reading it off the object binds it, so it still knows its object when passed around. To change a value, return a new object made from `self`:
+
+```openscad
+counter = object(n = 0, incr = function(by = 1) object(self, n = self.n + by));
+echo(counter.incr().incr(5).n);   // 6
+```
+
+This is a BelfrySCAD extension: see [`self`](Language-Extensions#self).
 
 > Objects are an experimental feature in OpenSCAD before 2026.11 (`--enable=object-function`). They are always available in BelfrySCAD.
 

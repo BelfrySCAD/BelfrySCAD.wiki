@@ -45,7 +45,7 @@ This reference documents the language *as BelfrySCAD implements it* — where be
 | **Trig** | `sin` `cos` `tan` `asin` `acos` `atan` `atan2` |
 | **String/list** | `str` `chr` `ord` `concat` `len` `search` |
 | **Type checks** | `is_undef` `is_bool` `is_num` `is_string` `is_list` `is_function` `is_object` `is_module`† |
-| **Objects** | `object` `has_key` |
+| **Objects** | `object` `has_key` `self`† |
 | **Fonts** | `textmetrics` `fontmetrics` |
 | **DXF** | `dxf_dim` `dxf_cross` |
 | **References** | `function_ref`† `module_ref`† `render_module`† |

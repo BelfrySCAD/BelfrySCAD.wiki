@@ -93,6 +93,19 @@ $slop = 0.1;               // override BOSL2's default clearance
 
 Use `use <>` for your own helper files, so their example geometry doesn't render into your model.
 
+### `import()`: a library as one value
+
+Both `include` and `use` pour a library's names in beside your own, so a library's `box()` and yours, or two libraries' `box()`es, collide. BelfrySCAD can import a library as **one value** instead:
+
+```openscad
+b = import("BOSL2/std.scad");
+b.cuboid([10, 20, 30], rounding=2);   // BOSL2's module
+v = b.cyl(h=10, r=2);                 // BOSL2's function
+echo(b.UP);                           // BOSL2's value
+```
+
+It is found as `use` finds a library, loaded once however many times you import it, and nothing leaks either way. It is a BelfrySCAD extension that OpenSCAD cannot parse: see [Libraries as objects](Language-Extensions#libraries-as-objects) for the details and for how to guard it.
+
 ---
 
 ## Read-only library files
