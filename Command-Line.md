@@ -26,7 +26,7 @@ The option set deliberately mirrors OpenSCAD's, so existing build scripts and Ma
 
 | Option | |
 |---|---|
-| `-o`, `--output FILE` | Render headlessly and export to FILE (`.3mf` `.stl` `.obj` `.amf` `.off` `.ply` `.wrl` `.x3d` `.pov` `.svg` `.pdf` `.dxf` `.png`) |
+| `-o`, `--output FILE` | Render headlessly and export to FILE (`.3mf` `.stl` `.obj` `.amf` `.off` `.ply` `.wrl` `.x3d` `.pov` `.svg` `.pdf` `.dxf` `.csg` `.step` `.png`; `.step` needs FreeCAD installed) |
 | `--export-format FORMAT` | `asciistl` or `binstl` — overrides `.stl` format (default `binstl`) *(export only)* |
 | `-q`, `--quiet` | Print nothing but errors *(export only)* |
 | `--split-components` | Give every disjoint piece its own object in `.3mf` `.amf` `.obj` `.ply` `.wrl` `.x3d` *(export only)* |

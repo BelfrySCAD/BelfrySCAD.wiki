@@ -36,6 +36,8 @@ F7 is OpenSCAD's Export as STL key; here it is whatever format you used last.
 | **SVG** | `.svg` | stroke/fill | **2D only.** Millimeters at 1:1 — see below |
 | **PDF** | `.pdf` | stroke/fill | **2D only.** Centered on a paper size, with a ruler |
 | **DXF** | `.dxf` | no | **2D only.** Closed polylines for CAD and cutters |
+| **CSG** | `.csg` | **yes** | The model as plain OpenSCAD calls, 2D or 3D, with its shapes kept exact |
+| **STEP** | `.step` | no | **Needs [FreeCAD](https://www.freecad.org) installed.** Exact solids for other CAD programs |
 
 ### Color survives in the more capable formats
 
@@ -93,7 +95,7 @@ single-material print and nothing else — export one and every color in your
 model is gone.
 
 Every format above is offered by both **File ▸ Export…** and the command line's
-`-o`. The dialog's list, the CLI's, and the evaluator's are one list now: they
+`-o` (STEP only when FreeCAD is found). The dialog's list, the CLI's, and the evaluator's are one list now: they
 are read from the writer table rather than restated, so a format that can be
 written can always be reached.
 
@@ -189,6 +191,49 @@ feeds a cutter. There are no options.
 
 ---
 
+## CSG: the model as plain OpenSCAD calls
+
+A `.csg` file is what your script builds, with the script gone: no variables,
+modules or loops, just `cube()`, `cylinder()`, `difference()` and so on with
+their final numbers. OpenSCAD writes the same kind of file, and opens this one.
+A cylinder stays a radius and a height rather than a mesh, so a program that
+reads it, such as FreeCAD, can work with the real shape.
+
+`text()` and BelfrySCAD's own extensions, such as 3D `offset()` and
+`alpha_wrap()`, have no plain call that would come out the same everywhere, so
+they are written as finished polygons and polyhedra, and the console names them.
+
+---
+
+## STEP, through FreeCAD
+
+With [FreeCAD](https://www.freecad.org) installed, BelfrySCAD can export
+**STEP**, the format most other CAD programs read. It runs FreeCAD in the
+background; FreeCAD's window never opens, and its settings aren't touched. A
+progress box with a **Cancel** button shows while it works.
+
+```bash
+belfryscad -o part.step model.scad
+```
+
+- **Cylinders stay true cylinders**, and other primitives and booleans stay
+  exact. A shape with `$fn` under 16 is taken to be a polygon on purpose, so
+  `$fn = 6` stays a hexagon.
+- **Some shapes come out with flat faces**: `hull()`, `minkowski()`, `resize()`,
+  `projection()`, `text()`, twisted `linear_extrude()` and BelfrySCAD's own
+  extensions. The console names the ones in your model.
+- **The result is checked.** The STEP file's volume is compared with the
+  model's. If it is wrong, the whole model is written with flat faces instead,
+  and a warning says so. If that is wrong too, no file is written.
+- **Very detailed models can take minutes**, because FreeCAD handles each flat
+  face as its own surface.
+- **3D only, and no colors.**
+
+STEP isn't listed in the dialog when FreeCAD isn't found. The Flatpak build can
+never offer it, since a sandboxed app can't run programs installed outside it.
+
+---
+
 ## Export options
 
 ![PDF export options](images/export-options-pdf.png)
@@ -203,7 +248,7 @@ with nothing to choose:
 | SVG | Stroke width, fill |
 | STL | ASCII instead of binary |
 | 3MF, AMF, OBJ, PLY, VRML, X3D | What the print is for; separate pieces |
-| OFF, DXF, POV-Ray | *nothing — no dialog appears* |
+| OFF, DXF, POV-Ray, CSG, STEP | *nothing — no dialog appears* |
 
 Your answers become the next export's defaults, so the second export opens on
 what the first one used — and [Quick Export](#quick-export) uses them without
@@ -399,5 +444,5 @@ See [Command Line](Command-Line) for every option, and [Animation](Animation) fo
 
 ## What isn't supported
 
-**STEP and other B-rep formats.** Manifold produces triangle meshes; STEP is a boundary representation of exact surfaces. Exporting a faceted mesh as STEP is possible but produces a solid made of thousands of tiny planar faces — of very limited use to any downstream CAD tool. It remains under investigation rather than promised.
+**STEP import, and STEP without FreeCAD.** Manifold, the geometry engine, produces triangle meshes, while STEP describes exact surfaces. Doing that ourselves would mean bundling OpenCASCADE, a very large library, so [export goes through an installed FreeCAD](#step-through-freecad) and import isn't planned.
 

@@ -111,7 +111,7 @@ On Windows and Linux every menu and menu item has an **Alt-key mnemonic**, the u
 | Save As… | ⇧⌘S — refused onto a file another tab or window has open: close that one first |
 | Save All | ⌥⌘S — every modified tab in the window; an untitled one asks for a name, and canceling stops the rest |
 | Reload | ⌘R — re-reads the current file from disk (asks first if that would discard edits); does not render — **Design ▸ Reload and Preview** (F4) does both |
-| Export… | ⌘E — 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, POV-Ray, and SVG / PDF / DXF for 2D — see [Exporting](Exporting). If what is on screen is a Preview, it makes a Render first |
+| Export… | ⌘E — 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, POV-Ray, CSG, SVG / PDF / DXF for 2D, and STEP if FreeCAD is installed — see [Exporting](Exporting). If what is on screen is a Preview, it makes a Render first |
 | Quick Export… | **F7** — the save dialog already set to the format you exported last, written with that format's saved options and no options dialog. Before your first export it is a full Export… |
 | Export as Image… | saves the viewport as a PNG |
 | Play Demo Script… | types a script into the editor and drives the view, for a live demo or a recording — see [Demo Scripts](Demo-Scripts) |

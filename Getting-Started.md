@@ -133,7 +133,7 @@ Library files open read-only, so **Go to Definition** into BOSL2 can't accidenta
 
 ## 7. Export
 
-**File ▸ Export…** writes 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D or POV-Ray (and SVG, PDF or DXF for a 2D model). 3MF is the default because it keeps your model's colors — which is what a multimaterial slicer needs; STL and OFF store geometry only. See [Exporting](Exporting). Export writes a Render: if nothing has been rendered yet, or what is on screen is a Preview, it makes a Render first and then carries on. **File ▸ Quick Export…** (**F7**) repeats the last export's format and options, asking only for the name.
+**File ▸ Export…** writes 3MF, STL, OBJ, AMF, OFF, PLY, VRML, X3D, POV-Ray or CSG (SVG, PDF or DXF for a 2D model, and STEP if FreeCAD is installed). 3MF is the default because it keeps your model's colors — which is what a multimaterial slicer needs; STL and OFF store geometry only. See [Exporting](Exporting). Export writes a Render: if nothing has been rendered yet, or what is on screen is a Preview, it makes a Render first and then carries on. **File ▸ Quick Export…** (**F7**) repeats the last export's format and options, asking only for the name.
 
 For batch or scripted work, use the [command line](Command-Line):
 
