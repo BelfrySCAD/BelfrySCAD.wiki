@@ -348,14 +348,19 @@ In a Preview, a `%` or `#` face lying flat on a solid face tints it evenly, rath
 
 ## Measuring
 
-Two toolbar toggles — a **linear dimension** icon and an **angle** icon —
-or **Design ▸ Measure**. They are the same two commands in both places, so
-the toolbar and the menu always agree.
+Three toolbar toggles, also under **Design ▸ Measure**. They are the same
+commands in both places, so the toolbar and the menu always agree.
+
+| Tool | You click | It reports |
+|---|---|---|
+| **Distance Between Two Points** | two points | the distance, with ΔX / ΔY / ΔZ |
+| **Angle Between Three Points** | three points, the vertex second | the angle, and both leg lengths |
+| **Edges and Faces** | two points, edges or faces | [everything the pair defines](#edges-and-faces) |
 
 **Only one can be active at a time**, and clicking the active one puts the
 tool down.
 
-Both are **disabled until something has been rendered** — there is nothing
+All are **disabled until something has been rendered** — there is nothing
 to measure before that. The Design menu entries gray out with them, since
 they are the same commands.
 
@@ -384,7 +389,7 @@ lands on — the cursor turns into a pointing hand over it.
 
 Escape clears measurements even when the tool is off, since that is when
 they are most likely just clutter. A click that misses the model adds
-nothing.
+nothing, unless it is [inside a hole](#hole-centers).
 
 ### What a click snaps to
 
@@ -396,6 +401,8 @@ corner gives a measurement that looks precise and is wrong.
 | 1 | **Vertex** | Wins near a corner even when an edge is nearer the cursor — near a corner, the edges through it always are |
 | 2 | **Feature edge** | Only edges where the surface actually turns |
 | 3 | **Face** | The surface point itself, for a click out in the open |
+
+A click inside a hole can also snap to [the hole's center](#hole-centers).
 
 The console records which was used, so a surprising number is explicable.
 
@@ -411,6 +418,76 @@ through such a corner grazes the surface and misses it. When the exact ray
 finds nothing, nearby pixels are tried outward; the snap is still chosen
 against your real cursor position, so probing cannot drag the result
 sideways.
+
+### Hole centers
+
+*BelfrySCAD versions after 1.120.0.*
+
+Click inside a hole to measure from its exact **center**, with any of the
+three tools. To check the spacing between two holes, click in one, then in
+the other:
+
+```openscad
+$fn = 48;
+difference() {
+    cube([60, 40, 5]);
+    translate([12, 12, -1]) cylinder(d = 10, h = 10);
+    translate([46, 28, -1]) cylinder(d = 14, h = 10);
+}
+```
+
+With **Edges and Faces**, the console then shows:
+
+```
+selection 1 point [12, 12, 5] [hole cp] diameter 10
+selection 2 point [46, 28, 5] [hole cp] diameter 14
+distance: 37.5766  (dx 34, dy 16, dz 0) from [12, 12, 5] to [46, 28, 5]
+```
+
+- **Where to click.** If you can see straight through the hole, anywhere
+  inside it will do. If its wall or another part shows behind, click near
+  the center.
+- **The rim still snaps.** A vertex or edge wins when it is nearer the
+  cursor than the center is.
+- **Which point it is.** The center lies in the plane of the face the hole
+  is in: the top of a plate when you look from above, the underside when you
+  look from below.
+- **Any shape of hole works**, square holes and slots included. Edges and
+  Faces also gives the **diameter** of a round one, measured over its
+  corners, so it matches the `d` you gave `circle()` or `cylinder()`.
+- **Blind holes.** In Edges and Faces, clicking the middle of the floor
+  picks the floor's own center, `[face cp]`, at the bottom of the hole.
+- **Curved surfaces.** A hole drilled into the side of a cylinder is not
+  found, because it has no flat rim.
+
+### Edges and Faces
+
+This tool selects whole edges and faces as well as points. What a click
+would select is highlighted as you hover, in this order of priority:
+
+1. a **vertex**
+2. an **edge's midpoint**, reported as `[edge cp]`, or a **face's center**,
+   `[face cp]`
+3. the **edge** itself
+4. the **face** itself
+
+A hole's center, `[hole cp]`, is offered as [described above](#hole-centers).
+
+The first selection is reported at once: a point's position, an edge's length
+and ends, or a face's normal, area and center. The second completes the
+measurement:
+
+| Pair | Reports |
+|---|---|
+| point and point | the distance, with dx / dy / dz |
+| point and edge | the shortest distance to the edge, and to its infinite line |
+| point and face | the distance to the face's plane, negative behind it |
+| edge and edge | the shortest distance, and the angle between them (0–90°) |
+| edge and face | the angle to the face's plane, and the distance when parallel |
+| face and face | the angle between the normals, and the distance between the planes when parallel |
+
+A **face** is a flat, connected area, so the side of a cube is one face and
+each facet of a cylinder is its own.
 
 ### Measurements do not survive a render
 

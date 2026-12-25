@@ -174,7 +174,7 @@ Undo, Redo, Cut, Copy, Paste, Select All, then:
 | Send to Slicer | **F8** — opens the current render in your slicer as a 3MF, colors and parts intact — see [Exporting](Exporting#send-to-slicer) |
 | Choose Slicer… | which slicer Send to Slicer uses |
 | Run Tests… | pick a directory of `.scadtest` files and open the Testing pane — see [Testing and Coverage](Testing-and-Coverage) |
-| Measure ▸ | Distance Between Two Points, Angle Between Three Points, Clear Measurements — see [Viewport and Navigation](Viewport-and-Navigation#measuring) |
+| Measure ▸ | Distance Between Two Points, Angle Between Three Points, Edges and Faces, Clear Measurements — see [Viewport and Navigation](Viewport-and-Navigation#measuring) |
 | Check Validity | checks the last render's mesh — each part, and the merged mesh an export would write — and reports problems to the Console |
 | Dump CSG Tree to Console | the resolved CSG tree, as text |
 | Flush Caches | discards the geometry cache — for benchmarking, or if you suspect a stale result |
@@ -229,7 +229,7 @@ Three toolbars, each movable and each hidden on its own from the Window menu:
 
 - **Editor** — New · Open · Save · Export · Quick Export | Undo · Redo | Preview · Render · Debug
 - **3D View** — Top, Bottom, Left, Right, Front, Back, Isometric, View All, Center
-- **Tools** — Perspective · Spin · Stereo · Animate | Measure Distance · Measure Angle
+- **Tools** — Perspective · Spin · Stereo · Animate | Measure Distance · Measure Angle · Measure Edges and Faces
 
 The [transform gizmo](Viewport-and-Navigation#transform-gizmos) tools — Translate, Rotate, Scale — are not on a toolbar: they appear in the viewport, down its left edge, once geometry is selected.
 
