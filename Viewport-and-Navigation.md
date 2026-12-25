@@ -421,7 +421,7 @@ sideways.
 
 ### Hole centers
 
-*BelfrySCAD versions after 1.120.0.*
+*BelfrySCAD 1.121.0 and later.*
 
 Click inside a hole to measure from its exact **center**, with any of the
 three tools. To check the spacing between two holes, click in one, then in
