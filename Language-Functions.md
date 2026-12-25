@@ -445,7 +445,7 @@ WARNING: Can't find cross in 'bracket.dxf', layer 'datum'!
 | `supported_feature(name)` | **BelfrySCAD extension.** The level at which this build implements a named feature, or `0` — see [Language Extensions](Language-Extensions#feature-detection) |
 | `function_ref(name)` | **BelfrySCAD extension.** The named function, user or builtin, as a function value — see [Language Extensions](Language-Extensions#functions-and-modules-as-values) |
 | `module_ref(name)` | **BelfrySCAD extension.** The named module, user or builtin, as a module value |
-| `render_module(name, args…)` | **BelfrySCAD extension.** Runs a user module and returns what `render()` would measure — see [Language Extensions](Language-Extensions#render_module) |
+| `render_module(name \| module, args…)` | **BelfrySCAD extension.** Runs a user module and returns what `render()` would measure — see [Language Extensions](Language-Extensions#render_module) |
 | `PI` | 3.14159… (a constant, not a function) |
 
 ```openscad
